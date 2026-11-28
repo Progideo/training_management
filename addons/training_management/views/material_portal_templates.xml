@@ -1,6 +1,6 @@
 <odoo>
     <template id="portal_materials" name="Private PDFs">
-        <h2 id="training-materials">Private PDFs</h2>
+        <h2 id="training-materials" class="h4">Materials</h2>
         <p t-if="not materials">No private PDF is currently available.</p>
         <ul class="list-group">
             <li t-foreach="materials" t-as="material" class="list-group-item">
@@ -9,31 +9,82 @@
         </ul>
     </template>
     <template id="portal_training" name="My Training Details">
-        <t t-call="portal.portal_layout" additional_title.translate="My courses"><a href="/my/trainings">My courses</a><h1 t-out="name"/>
-            <p t-if="access_end">Access until: <t t-out="access_end"/></p>
-            <nav aria-label="Training sections" class="d-flex flex-wrap gap-3 mb-3">
-                <a href="#training-activities">Activities</a><a href="#training-schedule">Schedule</a><a href="#training-materials">PDFs</a><a href="#training-help">Private help</a>
-            </nav>
-            <div class="card p-3 mb-4">
-                <h2 class="h5">Activities to complete</h2>
-                <p t-if="not any(a['available'] and not a['complete'] for a in learning['activities'])">No available activity is waiting for completion.</p>
-                <ul class="mb-0">
-                    <t t-foreach="learning['activities']" t-as="a">
-                        <li t-if="a['available'] and not a['complete']"><a t-att-href="'#learning-activity-%s' % a['id']" t-out="a['name']"/><span t-if="a['deadline']"> · <t t-out="a['deadline']"/></span></li>
-                    </t>
-                </ul>
+        <t t-call="website.layout" additional_title="name">
+            <div id="wrap" class="o_training_courses o_training_page">
+                <div class="container py-4">
+                    <nav aria-label="Training navigation" class="mb-3 o_not_editable small"><a href="/my/trainings">My courses</a></nav>
+                    <!-- Summary of the training. -->
+                    <section class="o_training_page_banner p-4 mb-4">
+                        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                            <span t-if="summary['label']" t-attf-class="o_training_course_tag o_training_course_tag_#{summary['kind']}" t-out="summary['label']"/>
+                            <span class="small" t-out="name"/>
+                        </div>
+                        <h1 class="mb-2" t-out="summary['programme'] or name"/>
+                        <p class="mb-3"><t t-out="summary['facts']"/><t t-if="summary['facts'] and summary['dates']"> · </t><t t-out="summary['dates']"/></p>
+                        <dl class="o_training_page_facts d-flex flex-wrap gap-4 mb-0">
+                            <div t-if="summary['trainers']"><dt>Trainer</dt><dd t-out="summary['trainers']"/></div>
+                            <div t-if="summary['progress']"><dt>Activities</dt><dd><t t-out="summary['progress']"/> <span class="small">required done</span></dd></div>
+                            <div t-if="access_end"><dt>Access to materials</dt><dd><t t-out="access_end"/></dd></div>
+                        </dl>
+                    </section>
+                    <nav aria-label="Training sections" class="o_training_courses_roles d-flex flex-wrap gap-2 mb-4">
+                        <a href="#training-schedule">Schedule</a><a href="#training-materials">Materials</a><a href="#training-activities">Activities</a><a href="#training-help">Private help</a>
+                    </nav>
+                    <div class="row g-4">
+                        <div class="col-lg-8 d-flex flex-column gap-4">
+                            <section t-if="next_session" id="training-next" class="o_training_courses_block o_training_page_next p-4">
+                                <h2 class="h4">Next session</h2>
+                                <p class="fw-bold mb-1"><t t-out="next_session['name']"/> — <t t-out="next_session['when']"/></p>
+                                <p t-if="next_session['location']" class="mb-2" t-out="next_session['location']"/>
+                                <a t-if="next_session['meeting_url']" t-att-href="next_session['meeting_url']" rel="noopener noreferrer" class="btn btn-primary rounded-0">Join the virtual classroom</a>
+                                <p t-elif="next_session['remote']" class="mb-0 small">The link to join is available from <t t-out="next_session['opens']"/>.</p>
+                            </section>
+                            <t t-if="page_todo" t-call="training_management.courses_block" block_id="'training-todo'" block_class="'o_training_courses_todo'" rows="page_todo" count_badge="True" more_url="False" rows_shown="5" title.translate="To do" more_label.translate="Show all actions"/>
+                            <section id="training-schedule" class="o_training_courses_block">
+                                <h2 class="h4">Schedule and attendance</h2>
+                                <p t-if="not sessions" class="o_training_empty_schedule">No scheduled session.</p>
+                                <div t-else="" class="table-responsive">
+                                    <table class="table align-middle o_training_agenda">
+                                        <thead><tr><th scope="col">Session</th><th scope="col">Place</th><th scope="col">Morning</th><th scope="col">Afternoon</th></tr></thead>
+                                        <tbody>
+                                            <tr t-foreach="agenda" t-as="day">
+                                                <td><strong t-out="day['name']"/><div class="small"><t t-out="day['date']"/> · <t t-out="day['hours']"/></div></td>
+                                                <td t-out="day['location']"/>
+                                                <td t-out="day['morning']"/>
+                                                <td t-out="day['afternoon']"/>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <p t-if="sessions" class="mb-0 d-flex flex-wrap gap-3">
+                                    <a t-att-href="'/my/trainings/%s/attendance' % learning['id']" class="btn btn-outline-primary rounded-0">My attendance</a>
+                                    <a href="/my/training-signature" class="btn btn-outline-primary rounded-0">My signature</a>
+                                </p>
+                            </section>
+                            <section id="training-materials-block" class="o_training_courses_block">
+                                <t t-call="training_management.portal_materials"/>
+                                <a t-if="programme_url" t-att-href="programme_url" class="btn btn-outline-primary rounded-0 mt-2">Download Programme PDF</a>
+                            </section>
+                            <t t-set="is_tutor" t-value="False"/>
+                            <t t-call="training_management.portal_learning_activities"/>
+                        </div>
+                        <aside class="col-lg-4 d-flex flex-column gap-4">
+                            <section t-if="evaluations" id="training-evaluations" class="o_training_courses_block">
+                                <h2 class="h5">Evaluations</h2>
+                                <ul class="list-unstyled mb-0">
+                                    <li t-foreach="evaluations" t-as="evaluation" class="mb-2">
+                                        <a t-att-href="evaluation['url']" class="fw-bold" t-out="evaluation['name']"/>
+                                        <div class="small"><t t-out="evaluation['state']"/> · <t t-out="evaluation['dates']"/></div>
+                                    </li>
+                                </ul>
+                            </section>
+                            <div id="training-evaluations-more"/>
+                            <t t-call="training_management.portal_learning_help"/>
+                            <t t-call="training_management.portal_training_more_links"/>
+                        </aside>
+                    </div>
+                </div>
             </div>
-            <h2>Applicable programme</h2><p t-out="programme"/>
-            <a t-if="programme_url" t-att-href="programme_url" class="btn btn-outline-primary mb-3">Download Programme PDF</a>
-            <h2 id="training-schedule">Schedule</h2><p t-if="not sessions" class="o_training_empty_schedule">No scheduled session.</p>
-            <ul class="list-group mb-3">
-                <li t-foreach="sessions" t-as="session" class="list-group-item">
-                <strong t-out="session['name']"/><p><t t-out="session['start']"/> → <t t-out="session['end']"/> (<t t-out="session['timezone']"/>)</p>
-                <p>Reference timezone: <t t-out="session['reference_timezone']"/></p><p t-out="session['location']"/>
-                <a t-if="session['meeting_url']" t-att-href="session['meeting_url']" rel="noopener noreferrer">Join remote session</a>
-            </li>
-            </ul><t t-call="training_management.portal_materials"/>
-            <t t-call="training_management.portal_training_more_links"/>
         </t>
     </template>
     <template id="portal_trainer_materials" inherit_id="portal_trainer_session" name="Assigned Session PDFs">

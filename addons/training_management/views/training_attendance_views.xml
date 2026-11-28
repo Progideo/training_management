@@ -144,7 +144,7 @@
     </record>
     <template id="portal_training_attendance_link" inherit_id="portal_training" name="Participant Attendance Link">
         <xpath expr="//h2[1]" position="before">
-            <p t-if="sessions"><a t-att-href="'/my/trainings/%s/attendance' % learning['id']" class="btn btn-outline-primary">My attendance</a></p>
+            <!-- The agenda of the training page links to the attendance page. -->
         </xpath>
     </template>
     <template id="portal_trainer_attendance_link" inherit_id="portal_trainer_session" name="Trainer Attendance Link">

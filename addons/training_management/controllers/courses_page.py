@@ -440,3 +440,154 @@ class TrainingCoursesMixin:
                 }
             )
         return items
+
+    # ------------------------------------------------------------ training page
+    JOIN_BEFORE_MINUTES = 15
+
+    def _training_page_values(self, enrollment, learning):
+        """Summary, next session, to-do, agenda with attendance and evaluations of one enrollment."""
+        env = request.env
+        now = fields.Datetime.now()
+        delivery = enrollment.delivery_id
+        tz = env.user.tz or delivery.timezone or "UTC"
+        row = self._course_training_row(enrollment, now)
+        sessions = delivery.session_ids.filtered(lambda s: not s.cancelled and s.start_at and s.end_at).sorted(
+            "start_at"
+        )
+        trainers = sessions.instructor_id
+        hours = enrollment.program_id.duration_hours
+        days = len(
+            {fields.Datetime.context_timestamp(env.user.with_context(tz=tz), s.start_at).date() for s in sessions}
+        )
+        facts = [
+            part
+            for part in (
+                env._("%(count)s days", count=days) if days > 1 else (env._("1 day") if days else ""),
+                env._("%(hours)s h", hours=("%g" % hours)) if hours else "",
+            )
+            if part
+        ]
+        return {
+            "summary": {
+                "label": row["label"],
+                "kind": row["kind"],
+                "programme": enrollment.program_id.title,
+                "facts": " · ".join(facts),
+                "dates": row["detail"].split(" · ")[0] if sessions else "",
+                "trainers": ", ".join(trainers.mapped("name")),
+                "progress": "%s / %s" % (learning["complete"], learning["required"]) if learning["required"] else "",
+            },
+            "next_session": self._training_next_session(sessions, tz, now),
+            "page_todo": self._training_page_todo(enrollment, learning, now),
+            "agenda": self._training_agenda(enrollment, sessions, tz),
+            "evaluations": self._training_evaluations(enrollment),
+        }
+
+    def _training_next_session(self, sessions, tz, now):
+        env = request.env
+        session = sessions.filtered(lambda s: s.end_at >= now)[:1]
+        if not session:
+            return False
+        opens = fields.Datetime.subtract(session.start_at, minutes=self.JOIN_BEFORE_MINUTES)
+        return {
+            "name": session.name,
+            "when": "%s · %s – %s"
+            % (
+                format_datetime(env, session.start_at, tz=tz, dt_format="EEE d MMM"),
+                format_datetime(env, session.start_at, tz=tz, dt_format="HH:mm"),
+                format_datetime(env, session.end_at, tz=tz, dt_format="HH:mm"),
+            ),
+            "location": session.location or session.room_id.name or "",
+            "remote": bool(session.meeting_url),
+            # The link is given only from shortly before the start until the end of the session.
+            "meeting_url": session.meeting_url if session.meeting_url and opens <= now <= session.end_at else False,
+            "opens": format_datetime(env, opens, tz=tz, dt_format="EEE d MMM · HH:mm") if session.meeting_url else "",
+        }
+
+    def _training_page_todo(self, enrollment, learning, now):
+        env = request.env
+        items = self._todo_attendance(enrollment, now) + [
+            item for item in self._todo_evaluations(enrollment, now) if item["role"] == "participant"
+        ]
+        for activity in learning["activities"]:
+            if activity["available"] and not activity["complete"] and not activity["optional"]:
+                items.append(
+                    {
+                        "role": "participant",
+                        "tag": activity["deadline"] and env._("Before %(date)s", date=activity["deadline"]) or "",
+                        "urgent": False,
+                        "title": activity["name"],
+                        "detail": activity["criterion_label"],
+                        "url": "#learning-activity-%s" % activity["id"],
+                        "button": env._("Open page"),
+                        "sort": now,
+                    }
+                )
+        for item in items:
+            item.update(
+                kind="regularize" if item["urgent"] else "upcoming",
+                label=item["tag"],
+                name=item["title"],
+                primary=item["urgent"],
+                progress=False,
+            )
+        return items
+
+    def _training_agenda(self, enrollment, sessions, tz):
+        from .attendance_portal import AttendancePortal  # noqa: PLC0415
+
+        env = request.env
+        learning = env["training.learning.service"]
+        states = {}
+        if learning._is_participant(enrollment) and sessions:
+            for row in AttendancePortal()._participant_rows(sessions, enrollment):
+                key = row["period_key"]
+                if key != "legacy":
+                    states[key] = row["state"]
+        rows = []
+        for session in sessions:
+            day = fields.Datetime.context_timestamp(env.user.with_context(tz=tz), session.start_at).date().isoformat()
+            rows.append(
+                {
+                    "name": session.name,
+                    "date": format_datetime(env, session.start_at, tz=tz, dt_format="EEE d MMM"),
+                    "hours": "%s – %s"
+                    % (
+                        format_datetime(env, session.start_at, tz=tz, dt_format="HH:mm"),
+                        format_datetime(env, session.end_at, tz=tz, dt_format="HH:mm"),
+                    ),
+                    "location": session.location
+                    or session.room_id.name
+                    or (env._("Virtual classroom") if session.meeting_url else ""),
+                    "morning": states.get(f"{day}-am", ""),
+                    "afternoon": states.get(f"{day}-pm", ""),
+                }
+            )
+        return rows
+
+    def _training_evaluations(self, enrollment):
+        env = request.env
+        service = env["training.evaluation.service"]
+        rows = []
+        for row in (
+            env["training.evaluation.assignment"]
+            .sudo()
+            .search(service._visible_domain() + [("enrollment_id", "=", enrollment.id)], order="opens_at, id")
+        ):
+            rows.append(
+                {
+                    "name": row.evaluation_id.name or row.name,
+                    "state": service._state_label(row),
+                    "dates": "%s → %s"
+                    % (
+                        format_date(
+                            env, fields.Datetime.context_timestamp(env.user, row.opens_at).date(), date_format="d MMM"
+                        ),
+                        format_date(
+                            env, fields.Datetime.context_timestamp(env.user, row.due_at).date(), date_format="d MMM"
+                        ),
+                    ),
+                    "url": f"/my/training-evaluations/{row.id}",
+                }
+            )
+        return rows

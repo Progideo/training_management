@@ -214,3 +214,5 @@ rule_closure_event_company,Closure history company,training.closure.event,,crud,
 access_closure_change_coordinator,Change closure coordinator,training.closure.change,training_management.group_training_coordinator,crud,
 access_closure_change_quality,Change closure quality,training.closure.change,training_management.group_training_quality,crud,
 access_training_mail_digest_system,Training mail digest,training.mail.digest,base.group_system,r,
+access_course_activity_coordinator,Learning activity templates coordinator,training.course.activity,training_management.group_training_coordinator,crud,
+rule_course_activity_company,Learning activity templates company,training.course.activity,,crud,"[('company_id', 'in', company_ids + [False])] if user.active else [('id', '=', 0)]"

@@ -59,6 +59,7 @@ class TrainingParticipantPortal(TrainingCoursesMixin, http.Controller):
 
         values["learning"] = learning_values(enrollment)
         values["training_links"] = request.env["training.portal.navigation"]._links()
+        values.update(self._training_page_values(enrollment, values["learning"]))
         return self._private(request.render("training_management.portal_training", values))
 
     @staticmethod
