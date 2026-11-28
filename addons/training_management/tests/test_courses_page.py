@@ -163,3 +163,23 @@ class TestCoursesPage(AttendanceCase, HttpCase):
         menu.with_context(lang="fr_FR").name = "Espace formation"
         menu._training_courses_menu_labels()
         self.assertEqual(menu.with_context(lang="fr_FR").name, "Espace formation")
+
+    def test_supervisor_sees_only_assigned_trainings(self):
+        delivery, _session, _enrollment = self.scheduled()
+        other, _other_session, _other_enrollment = self.scheduled()
+        supervisor = new_test_user(
+            self.env,
+            login="courses.supervisor",
+            groups="base.group_portal,training_management.group_training_supervisor",
+            name="Fictional supervisor",
+        )
+        delivery.sudo().evaluation_supervisor_ids = supervisor
+        self.assertTrue(self.env["training.portal.navigation"].with_user(supervisor)._has_courses())
+        tree = self.page(supervisor)
+        rows = tree.xpath("//section[@id='courses_supervision']//a[contains(@class, 'btn')]/@href")
+        self.assertEqual(rows, [f"/my/training-dashboard/{delivery.id}"])
+        self.assertNotIn(f"/my/training-dashboard/{other.id}", self.url_open("/my/trainings").text)
+        self.assertEqual(self.url_open(f"/my/training-dashboard/{delivery.id}").status_code, 200)
+        # A participant or a trainer without the role has no supervision block.
+        self.assertFalse(self.page(self.portal).xpath("//section[@id='courses_supervision']"))
+        self.assertFalse(self.page(self.portal_b).xpath("//section[@id='courses_supervision']"))

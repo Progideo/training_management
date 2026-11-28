@@ -7,6 +7,7 @@ Modules add their own sections or actions by overriding ``_courses_todo`` or
 """
 
 from odoo import fields
+from odoo.exceptions import AccessError
 from odoo.http import request
 from odoo.tools.misc import format_date, format_datetime
 
@@ -51,12 +52,14 @@ class TrainingCoursesMixin:
             item.setdefault("name", item["title"])
             item.setdefault("primary", item["urgent"])
             item.setdefault("progress", False)
+        supervision = self._course_supervision_rows(now)
         roles = [
             role
             for role, present in (
                 ("participant", bool(trainings or online)),
                 ("trainer", bool(sessions)),
                 ("company", bool(company)),
+                ("supervisor", bool(supervision)),
             )
             if present
         ]
@@ -92,6 +95,7 @@ class TrainingCoursesMixin:
             "rows_shown": ROWS_SHOWN,
             "tutoring": tutoring,
             "paths": paths,
+            "supervision": supervision,
             "training_links": links,
         }
 
@@ -177,6 +181,59 @@ class TrainingCoursesMixin:
             "primary": kind == "ongoing",
             "progress": round(100 * done / total) if total and kind == "ongoing" else False,
         }
+
+    def _course_supervision_rows(self, now):
+        """Trainings the person supervises or reviews for quality, each linked to its follow-up dashboard.
+
+        Only the trainings explicitly assigned to the person, never all trainings of the operator.
+        """
+        from ..models.training_evaluation import QUALITY, SUPERVISOR  # noqa: PLC0415
+
+        env = request.env
+        user = env.user
+        rights = []
+        if user.has_group(SUPERVISOR):
+            rights.append([("evaluation_supervisor_ids", "in", user.ids)])
+        if user.has_group(QUALITY):
+            rights.append([("evaluation_quality_id", "=", user.id)])
+        if not rights or user._is_public():
+            return []
+        domain = ["|"] * (len(rights) - 1) + [term for right in rights for term in right]
+        domain = [
+            ("company_id", "in", env.companies.ids),
+            ("state", "in", ("confirmed", "ongoing", "delivered")),
+        ] + domain
+        dashboard = env["training.dashboard.service"]
+        rows = []
+        for delivery in env["training.delivery"].sudo().search(domain, order="id desc", limit=50):
+            try:
+                dashboard._delivery(delivery.id)
+            except AccessError:
+                continue
+            sessions = delivery.session_ids.filtered(lambda s: not s.cancelled and s.start_at and s.end_at).sorted(
+                "start_at"
+            )
+            if sessions and sessions[-1].end_at < now:
+                label, kind = env._("Finished"), "done"
+            elif sessions and sessions[0].start_at <= now:
+                label, kind = env._("Ongoing"), "ongoing"
+            else:
+                label, kind = env._("Upcoming"), "upcoming"
+            tz = delivery.timezone or user.tz or "UTC"
+            rows.append(
+                {
+                    "label": label,
+                    "kind": kind,
+                    "name": delivery.name,
+                    "detail": self._course_dates(sessions[0].start_at, sessions[-1].end_at, tz) if sessions else "",
+                    "url": f"/my/training-dashboard/{delivery.id}",
+                    "button": env._("Follow-up"),
+                    "primary": kind == "ongoing",
+                    "progress": False,
+                    "sort": sessions[0].start_at if sessions else now,
+                }
+            )
+        return sorted(rows, key=lambda row: ({"ongoing": 0, "upcoming": 1, "done": 2}[row["kind"]], row["sort"]))
 
     def _course_session_rows(self, now):
         from .trainer_portal import TrainingTrainerPortal  # noqa: PLC0415

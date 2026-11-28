@@ -132,6 +132,31 @@ class TrainingPortalNavigation(models.AbstractModel):
             return False
         return (
             self._attends()
+            or self._supervises()
             or bool(self.env["training.company.service"]._grants())
             or self.env["training.my.courses"]._has_courses()
+        )
+
+    @api.private
+    def _supervises(self):
+        """Whether the person supervises or reviews for quality at least one assigned training."""
+        from .training_evaluation import QUALITY, SUPERVISOR  # noqa: PLC0415
+
+        user = self.env.user
+        rights = []
+        if user.has_group(SUPERVISOR):
+            rights.append([("evaluation_supervisor_ids", "in", user.ids)])
+        if user.has_group(QUALITY):
+            rights.append([("evaluation_quality_id", "=", user.id)])
+        if not rights or not user.active or user._is_public():
+            return False
+        domain = ["|"] * (len(rights) - 1) + [term for right in rights for term in right]
+        return bool(
+            self.env["training.delivery"]
+            .sudo()
+            .search_count(
+                [("company_id", "in", user.company_ids.ids), ("state", "in", ("confirmed", "ongoing", "delivered"))]
+                + domain,
+                limit=1,
+            )
         )
