@@ -1,5 +1,6 @@
 """« My courses »: one page per signed-in person, menu entry, landing page and « My account » cards."""
 
+from datetime import timedelta
 from unittest.mock import patch
 
 from lxml import html
@@ -186,16 +187,17 @@ class TestCoursesPage(AttendanceCase, HttpCase):
 
     def test_finished_training_stays_with_read_only_page(self):
         delivery, _session, enrollment = self.scheduled()
+        later = enrollment.access_end + timedelta(days=1)
         # The access period is over: the training is no longer active but stays in « My courses ».
-        enrollment.sudo().write({"access_start": "2019-01-01 00:00:00", "access_end": "2020-01-01 00:00:00"})
-        self.assertEqual(enrollment.sudo()._effective_state(), "expired")
-        tree = self.page(self.portal)
-        rows = tree.xpath(f"//section[@id='courses_trainings']//a[@href='/my/trainings/{enrollment.id}']")
-        self.assertTrue(rows, "a finished training stays listed")
-        self.assertTrue(
-            tree.xpath("//section[@id='courses_trainings']//*[contains(@class, 'o_training_course_tag_done')]")
-        )
-        response = self.url_open(f"/my/trainings/{enrollment.id}")
+        with patch("odoo.fields.Datetime.now", return_value=later):
+            self.assertEqual(enrollment.sudo()._effective_state(), "expired")
+            tree = self.page(self.portal)
+            rows = tree.xpath(f"//section[@id='courses_trainings']//a[@href='/my/trainings/{enrollment.id}']")
+            self.assertTrue(rows, "a finished training stays listed")
+            self.assertTrue(
+                tree.xpath("//section[@id='courses_trainings']//*[contains(@class, 'o_training_course_tag_done')]")
+            )
+            response = self.url_open(f"/my/trainings/{enrollment.id}")
         self.assertEqual(response.status_code, 200)
         self.assertIn("no-store", response.headers["Cache-Control"])
         page = html.fromstring(response.content)
@@ -209,9 +211,8 @@ class TestCoursesPage(AttendanceCase, HttpCase):
 
     def test_revoked_training_is_not_kept(self):
         _delivery, _session, enrollment = self.scheduled()
-        enrollment.sudo().write(
-            {"access_state": "revoked", "access_start": "2019-01-01 00:00:00", "access_end": "2020-01-01 00:00:00"}
-        )
-        tree = self.page(self.portal)
-        self.assertFalse(tree.xpath(f"//a[@href='/my/trainings/{enrollment.id}']"))
-        self.assertEqual(self.url_open(f"/my/trainings/{enrollment.id}").status_code, 404)
+        enrollment.action_revoke_access(reason="Fictional revoke")
+        with patch("odoo.fields.Datetime.now", return_value=enrollment.sudo().access_end + timedelta(days=1)):
+            tree = self.page(self.portal)
+            self.assertFalse(tree.xpath(f"//a[@href='/my/trainings/{enrollment.id}']"))
+            self.assertEqual(self.url_open(f"/my/trainings/{enrollment.id}").status_code, 404)
