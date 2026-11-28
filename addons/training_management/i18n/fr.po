@@ -9975,8 +9975,10 @@ msgid "Feedback expected"
 msgstr "Questionnaire attendu"
 
 #. module: training_management
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
 #: model_terms:ir.ui.view,arch_db:training_management.portal_session_more_links
+#: code:addons/training_management/controllers/courses_page.py:0
 msgid "Follow-up"
 msgstr "Suivi"
 
@@ -16049,3 +16051,18 @@ msgstr "Tous mes parcours"
 #: code:addons/training_management/controllers/courses_page.py:0
 msgid "%(done)s of %(total)s modules completed · %(hours)s h"
 msgstr "%(done)s modules terminés sur %(total)s · %(hours)s h"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_trainings
+msgid "I am supervising"
+msgstr "Je supervise"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_trainings
+msgid "All the trainings I supervise"
+msgstr "Toutes les formations que je supervise"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_trainings
+msgid "My roles"
+msgstr "Mes rôles"
