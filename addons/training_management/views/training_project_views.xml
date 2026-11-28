@@ -63,7 +63,7 @@
             </xpath>
         </field>
     </record>
-    <template id="portal_project_content" inherit_id="portal_learning_content" name="Projets pratiques privés">
+    <template id="portal_project_content" inherit_id="portal_learning_activities" name="Projets pratiques privés">
         <xpath expr="//h3[@t-out=&quot;a['name']&quot;]" position="after">
             <t t-if="a['project']">
                 <h4>Livrable attendu</h4>
@@ -84,6 +84,8 @@
             <attribute name="tabindex">-1</attribute>
             <attribute name="autofocus">autofocus</attribute>
         </xpath>
+    </template>
+    <template id="portal_project_help" inherit_id="portal_learning_help" name="Projets pratiques privés : échanges">
         <xpath expr="//div[@t-out=&quot;entry['body']&quot;]" position="after">
             <t t-if="entry['project_snapshot']">
                 <p>Grille conservée : <t t-out="entry['project_snapshot']['rubric']['name']"/> · version <t t-out="entry['project_snapshot']['rubric']['id']"/></p>

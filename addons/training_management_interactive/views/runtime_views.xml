@@ -1,5 +1,5 @@
 <odoo>
- <template id="portal_interactive_activity" inherit_id="training_management.portal_learning_content" name="Interactive formative activity">
+ <template id="portal_interactive_activity" inherit_id="training_management.portal_learning_activities" name="Interactive formative activity">
   <xpath expr="//h3[@t-out=&quot;a['name']&quot;]" position="after">
    <p t-if="not is_tutor and a.get('interactive_url')"><a class="btn btn-primary" t-att-href="a['interactive_url']">Ouvrir l’activité interactive</a></p>
    <p t-if="a.get('interactive_withdrawn')" class="alert alert-warning">Contenu retiré pour sécurité. Contactez la coordination.</p>

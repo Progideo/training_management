@@ -71,7 +71,7 @@ class TrainingCourseActivity(models.Model):
 
 
 class TrainingCourse(models.Model):
-    _inherit = "training.course"
+    _inherit = "training.course"  # pylint: disable=consider-merging-classes-inherited  # activity templates kept with their model
 
     learning_activity_template_ids = fields.One2many(
         "training.course.activity", "course_id", string="Learning Activity Templates", groups=COORDINATOR
