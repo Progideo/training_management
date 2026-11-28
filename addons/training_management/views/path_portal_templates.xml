@@ -1,5 +1,5 @@
 <odoo>
-    <template id="portal_path_home" inherit_id="training_management.portal_trainings" name="Participant Learning Paths">
+    <template id="portal_path_home" inherit_id="training_management.portal_training_more_links" name="Participant Learning Paths">
         <xpath expr="//div[@id='training_personal_links']" position="inside"><t t-if="training_links.get('paths')">
             <div class="card p-3 my-2"><a href="/my/training-paths">My learning paths</a></div>
         </t></xpath>
@@ -10,7 +10,7 @@
     </template>
     <template id="portal_training_paths" name="My Learning Paths">
         <t t-call="portal.portal_layout" additional_title.translate="My learning paths">
-            <a href="/my/trainings">My training</a><h1>My learning paths</h1>
+            <a href="/my/trainings">My courses</a><h1>My learning paths</h1>
             <p t-if="not paths">No learning path is currently assigned.</p>
             <ul class="list-group">
                 <li t-foreach="paths" t-as="path" class="list-group-item">

@@ -7,18 +7,24 @@ séparée de « Mon compte ».
 
 - **« Mes cours »** (`/my/trainings`) regroupe, en lignes pleine largeur :
   « À faire maintenant », « Mes formations avec formateur », « J'anime »,
-  « Mon entreprise », et « Mes cours en ligne » fourni par un module autonome
+  « Mon entreprise », « Mes parcours » (une ligne par parcours vers sa page de suivi), et « Mes cours en ligne » fourni par un module autonome
   (eLearning) via le modèle commun `training.my.courses` du catalogue, sans
   dépendance à Training Management. Cinq lignes au plus par bloc ; « Toutes… » déplie ou
-  renvoie à la liste complète. Les autres pages restent accessibles en bas
-  (« Autres pages »), par les points d'extension existants.
+  renvoie à la liste complète. Lignes encadrées séparées par un espace,
+  étiquettes à plat (En cours, À venir, Terminée, À régulariser).
+- **Pages liées** (décision du 28 nov.) : plus de rubrique « Autres pages ».
+  Les pages du participant (documents, examens, satisfaction, réclamations,
+  publications, parcours, mise en pratique, tutorat) sont liées depuis chaque
+  formation (`portal_training_more_links`) ; celles du formateur (évaluations
+  à valider, accompagnements) depuis chaque séance (`portal_session_more_links`),
+  avec le tableau de suivi de la formation. Un tuteur a le bloc « J'accompagne ».
 - **« À faire maintenant »** : présences à signer (demi-journées commencées,
   sans déclaration), présences signées à contrôler (formateur, 30 derniers jours),
   évaluations ouvertes à remettre, évaluations remises à valider, plans de mise
   en pratique prévus. Chaque action renvoie à la page qui l'autorise. Un module
   ajoute ses actions en surchargeant `_courses_todo` du contrôleur participant.
 - **Menu principal** : entrée « Mes cours » ajoutée une fois par site (installation
-  ou migration 20.0.3.9.0), affichée seulement à une personne connectée ayant un
+  ou migration 20.0.3.9.0), placée juste après l'entrée du catalogue, affichée seulement à une personne connectée ayant un
   cours (`training.portal.navigation._has_courses`).
 - **Après connexion** : un utilisateur portail ayant un cours arrive sur « Mes cours » ;
   les autres gardent le comportement d'Odoo. Les utilisateurs internes vont au back-office.

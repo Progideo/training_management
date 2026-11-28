@@ -1,5 +1,5 @@
 <odoo>
-    <template id="tutoring_home_link" inherit_id="training_management.portal_trainings" name="Tutoring Reservations">
+    <template id="tutoring_home_link" inherit_id="training_management.portal_training_more_links" name="Tutoring Reservations">
         <xpath expr="//div[@id='training_personal_links']" position="inside">
             <t t-if="training_links.get('bookings')">
                 <div class="card p-3 my-2"><a href="/my/training-bookings">Tutoring reservations</a></div>

@@ -1839,3 +1839,8 @@ msgstr "Mes tentatives d’examen blanc"
 #: model_terms:ir.ui.view,arch_db:training_management_survey.exam_start
 msgid "Mock Exam Attempts"
 msgstr "Tentatives d’examen blanc"
+
+#. module: training_management_survey
+#: model_terms:ir.ui.view,arch_db:training_management_survey.exam_start
+msgid "My courses"
+msgstr "Mes cours"

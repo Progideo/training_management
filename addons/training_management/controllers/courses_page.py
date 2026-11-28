@@ -26,10 +26,31 @@ class TrainingCoursesMixin:
             key=lambda row: (row["order"], row["sort"]),
         )
         sessions = self._course_session_rows(now)
-        company = env["training.company.service"]._rows()
+        company = [
+            {
+                "label": row["state"],
+                "kind": "upcoming",
+                "name": row["name"],
+                "detail": row["customer"],
+                "url": "/my/company-trainings/%s" % row["id"],
+                "button": env._("Manage"),
+                "primary": False,
+                "progress": False,
+            }
+            for row in env["training.company.service"]._rows()
+        ]
         contributions = env["training.my.courses"]
         online = sorted(contributions._online_rows(), key=lambda row: (not row["ongoing"], row["sort"]))
+        for row in online:
+            row.setdefault("kind", "ongoing" if row["ongoing"] else "upcoming")
+            row.setdefault("primary", row["ongoing"])
         todo = sorted(self._courses_todo(active, now) + contributions._todo(), key=lambda item: item["sort"])
+        for item in todo:
+            item.setdefault("kind", "regularize" if item["urgent"] else "upcoming")
+            item.setdefault("label", item["tag"])
+            item.setdefault("name", item["title"])
+            item.setdefault("primary", item["urgent"])
+            item.setdefault("progress", False)
         roles = [
             role
             for role, present in (
@@ -39,6 +60,24 @@ class TrainingCoursesMixin:
             )
             if present
         ]
+        paths = [self._course_path_row(path) for path in env["training.path.portal"]._rows()]
+        links = env["training.portal.navigation"]._links()
+        tutoring = (
+            [
+                {
+                    "label": env._("Tutoring"),
+                    "kind": "upcoming",
+                    "name": env._("Participants I follow"),
+                    "detail": "",
+                    "url": "/my/training-tutoring",
+                    "button": env._("Open page"),
+                    "primary": False,
+                    "progress": False,
+                }
+            ]
+            if links.get("tutoring")
+            else []
+        )
         upcoming = [row for row in trainings if row["next_at"]]
         return {
             "todo": todo,
@@ -51,7 +90,9 @@ class TrainingCoursesMixin:
             "mixed_roles": len(roles) > 1,
             "next_session": min(upcoming, key=lambda row: row["next_at"]) if upcoming else False,
             "rows_shown": ROWS_SHOWN,
-            "training_links": env["training.portal.navigation"]._links(),
+            "tutoring": tutoring,
+            "paths": paths,
+            "training_links": links,
         }
 
     # ------------------------------------------------------------------ rows
@@ -101,7 +142,10 @@ class TrainingCoursesMixin:
             "name": delivery.name,
             "programme": enrollment.program_id.title,
             "status": status,
+            "kind": status,
             "label": label,
+            "button": env._("Open page"),
+            "primary": status == "ongoing",
             "order": order,
             "sort": sessions[0].start_at if sessions else now,
             "detail": " · ".join(details),
@@ -109,6 +153,29 @@ class TrainingCoursesMixin:
             "next_at": nxt.start_at if nxt and status != "done" else False,
             "next_label": format_datetime(env, nxt.start_at, tz=tz, dt_format="EEE d MMM · HH:mm") if nxt else "",
             "url": f"/my/trainings/{enrollment.id}",
+        }
+
+    @staticmethod
+    def _course_path_row(path):
+        env = request.env
+        done, total = path["completed"], path["total"]
+        if total and done >= total:
+            label, kind = env._("Finished"), "done"
+        elif done:
+            label, kind = env._("Ongoing"), "ongoing"
+        else:
+            label, kind = env._("Upcoming"), "upcoming"
+        return {
+            "label": label,
+            "kind": kind,
+            "name": path["name"],
+            "detail": env._(
+                "%(done)s of %(total)s modules completed · %(hours)s h", done=done, total=total, hours=path["hours"]
+            ),
+            "url": "/my/training-paths/%s" % path["id"],
+            "button": env._("Open page"),
+            "primary": kind == "ongoing",
+            "progress": round(100 * done / total) if total and kind == "ongoing" else False,
         }
 
     def _course_session_rows(self, now):
@@ -132,6 +199,10 @@ class TrainingCoursesMixin:
                     "name": session.delivery_id.name,
                     "detail": " · ".join(filter(None, [session.name, hours])),
                     "ongoing": session.start_at <= now,
+                    "kind": "ongoing" if session.start_at <= now else "upcoming",
+                    "button": env._("Open page"),
+                    "primary": False,
+                    "progress": False,
                     "url": f"/my/training-sessions/{session.id}",
                 }
             )

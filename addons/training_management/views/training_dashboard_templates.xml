@@ -37,9 +37,9 @@
             </ul>
         </section>
     </template>
-    <template id="portal_dashboard_link" inherit_id="training_management.portal_trainings" name="Operational training dashboard link">
+    <template id="portal_dashboard_link" inherit_id="training_management.portal_session_more_links" name="Operational training dashboard link">
         <xpath expr="//div[@id='training_responsibility_links']" position="inside">
-            <t t-if="training_links.get('dashboard')"><a href="/my/training-dashboard" class="d-block py-2">Operational training dashboard</a></t>
+            <!-- Each session page links to the dashboard of its own training. -->
         </xpath>
     </template>
     <template id="portal_dashboard_deliveries" name="Operational Training Dashboards">

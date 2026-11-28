@@ -1,5 +1,5 @@
 <odoo>
-    <template id="practice_home" inherit_id="training_management.portal_trainings" name="Post-training Practice Navigation">
+    <template id="practice_home" inherit_id="training_management.portal_training_more_links" name="Post-training Practice Navigation">
         <xpath expr="//div[@id='training_personal_links']" position="inside"><t t-if="training_links.get('practice')"><div class="card p-3 my-2"><a href="/my/training-practice">My practice plans</a></div></t></xpath>
     </template>
     <template id="practice_from_trainings" inherit_id="portal_trainings" name="Practice Plans Navigation">
@@ -9,7 +9,7 @@
     <template id="practice_portal" name="My Practice Plans">
         <t t-call="portal.portal_layout" additional_title.translate="My practice plans">
             <div class="container py-4">
-                <a href="/my/trainings">My training</a><h1>My practice plans</h1>
+                <a href="/my/trainings">My courses</a><h1>My practice plans</h1>
                 <p>Optional evidence and trainer comments remain private. Your employer receives only a separately agreed and authorized summary.</p>
                 <div t-if="error" id="practice_error" role="alert" tabindex="-1" autofocus="autofocus" class="alert alert-danger o_training_feedback" t-out="error"/>
                 <p t-if="not rows">No practice action is currently assigned.</p>

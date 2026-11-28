@@ -5,6 +5,7 @@ from unittest.mock import patch
 from lxml import html
 
 from odoo.tests import HttpCase, new_test_user, tagged
+from odoo.tools.translate import load_language
 
 from .test_attendance import AttendanceCase
 
@@ -28,6 +29,10 @@ class TestCoursesPage(AttendanceCase, HttpCase):
         rows = tree.xpath("//section[@id='courses_trainings']//a[@href='/my/trainings/%s']" % enrollment.id)
         self.assertTrue(rows)
         self.assertIn(delivery.name, rows[0].text_content())
+        button = tree.xpath(
+            f"//section[@id='courses_trainings']//a[contains(@class, 'btn')][@href='/my/trainings/{enrollment.id}']"
+        )
+        self.assertTrue(button and button[0].text_content().strip(), "each row ends with a labelled button")
         todo = tree.xpath(f"//section[@id='courses_todo']//a[@href='/my/trainings/{enrollment.id}/attendance']")
         self.assertTrue(todo, "an elapsed half-day without declaration is to sign")
         # The trainer section and its link belong to trainers only.
@@ -47,10 +52,15 @@ class TestCoursesPage(AttendanceCase, HttpCase):
 
     def test_trainer_sees_upcoming_sessions(self):
         # The fixture session ends at the frozen current time: still listed as current.
-        _delivery, session, _enrollment = self.scheduled()
+        delivery, session, _enrollment = self.scheduled()
         tree = self.page(self.portal_b)
         self.assertTrue(tree.xpath(f"//section[@id='courses_sessions']//a[@href='/my/training-sessions/{session.id}']"))
         self.assertTrue(tree.xpath("//section[@id='courses_sessions']//a[@href='/my/training-sessions']"))
+        self.assertFalse(tree.xpath("//section[contains(@class, 'o_training_courses_links')]"), "no « Other pages »")
+        # The follow-up dashboard of the training is linked from its session page.
+        self.authenticate(self.portal_b.login, self.portal_b.login)
+        page = html.fromstring(self.url_open(f"/my/training-sessions/{session.id}").content)
+        self.assertTrue(page.xpath(f"//a[@href='/my/training-dashboard/{delivery.id}']"))
 
     def test_person_without_course(self):
         outsider = self.outsider()
@@ -70,6 +80,14 @@ class TestCoursesPage(AttendanceCase, HttpCase):
         menu = menus.search([("website_id", "=", website.id), ("url", "=", "/my/trainings")])
         self.assertEqual(len(menu), 1, "added once per website")
         self.assertEqual(menu.parent_id, website.menu_id)
+        catalogue = website.menu_id.child_id.filtered(
+            lambda m: (
+                (m.url or "").startswith("/formations")
+                or any((c.url or "").startswith("/formations") for c in m.child_id)
+            )
+        )[:1]
+        if catalogue:
+            self.assertEqual(menu.sequence, catalogue.sequence + 1, "placed right after the catalogue")
         self.assertTrue(menu.with_user(self.portal).is_visible)
         self.assertTrue(menu.with_user(self.portal_b).is_visible)
         self.assertFalse(menu.with_user(self.outsider()).is_visible)
@@ -129,3 +147,19 @@ class TestCoursesPage(AttendanceCase, HttpCase):
             tree = self.page(outsider)
             self.assertTrue(tree.xpath("//section[@id='courses_online']//a[@href='/my/learning/1']"))
             self.assertFalse(tree.xpath("//p[contains(@class, 'o_training_courses_empty')]"))
+
+    def test_menu_entry_is_translated(self):
+        load_language(self.cr, "fr_FR")
+        menus = self.env["website.menu"]
+        menus.search([("url", "=", "/my/trainings")]).unlink()
+        menus._training_courses_menu()
+        menu = menus.search([("url", "=", "/my/trainings")], limit=1)
+        self.assertEqual(menu.with_context(lang="fr_FR").name, "Mes cours")
+        self.assertEqual(menu.with_context(lang="en_US").name, "My courses")
+        # A label already in English (20.0.3.9.0) is translated; one edited in the site editor is kept.
+        menu.with_context(lang="fr_FR").name = "My training"
+        menu._training_courses_menu_labels()
+        self.assertEqual(menu.with_context(lang="fr_FR").name, "Mes cours")
+        menu.with_context(lang="fr_FR").name = "Espace formation"
+        menu._training_courses_menu_labels()
+        self.assertEqual(menu.with_context(lang="fr_FR").name, "Espace formation")

@@ -9,7 +9,7 @@
         </ul>
     </template>
     <template id="portal_training" name="My Training Details">
-        <t t-call="portal.portal_layout" additional_title.translate="My training"><a href="/my/trainings">My training</a><h1 t-out="name"/>
+        <t t-call="portal.portal_layout" additional_title.translate="My courses"><a href="/my/trainings">My courses</a><h1 t-out="name"/>
             <p t-if="access_end">Access until: <t t-out="access_end"/></p>
             <nav aria-label="Training sections" class="d-flex flex-wrap gap-3 mb-3">
                 <a href="#training-activities">Activities</a><a href="#training-schedule">Schedule</a><a href="#training-materials">PDFs</a><a href="#training-help">Private help</a>
@@ -33,6 +33,7 @@
                 <a t-if="session['meeting_url']" t-att-href="session['meeting_url']" rel="noopener noreferrer">Join remote session</a>
             </li>
             </ul><t t-call="training_management.portal_materials"/>
+            <t t-call="training_management.portal_training_more_links"/>
         </t>
     </template>
     <template id="portal_trainer_materials" inherit_id="portal_trainer_session" name="Assigned Session PDFs">

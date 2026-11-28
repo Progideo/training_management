@@ -1,5 +1,5 @@
 <odoo>
-  <template id="exam_home" inherit_id="training_management.portal_trainings" name="My Mock Exams">
+  <template id="exam_home" inherit_id="training_management.portal_training_more_links" name="My Mock Exams">
     <xpath expr="//div[@id='training_personal_links']" position="inside">
       <t t-if="training_links.get('exams')">
         <div class="card p-3 my-2">
@@ -43,7 +43,7 @@
     <t t-call="portal.portal_layout" additional_title.translate="Mock Exam Attempts">
       <t t-call="training_management.portal_training_navigation" />
       <div class="container py-4">
-        <a t-att-href="back">My training</a>
+        <a t-att-href="back">My courses</a>
         <h1 t-out="title" />
         <p>Mock exam — no official certification.</p>
         <p>Duration: <t t-out="duration" /> minutes. Time runs continuously after confirmation, including while disconnected.</p>

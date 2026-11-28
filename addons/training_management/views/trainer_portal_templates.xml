@@ -41,6 +41,8 @@
                     <p class="text-break" t-out="participant['instruction']"/>
                 </li>
             </ul>
+            <p t-if="dashboard_url" class="my-3"><a t-att-href="dashboard_url" class="btn btn-outline-primary">Training follow-up dashboard</a></p>
+            <t t-call="training_management.portal_session_more_links"/>
         </t>
     </template>
 </odoo>
