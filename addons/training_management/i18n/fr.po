@@ -15849,7 +15849,7 @@ msgstr "Toutes mes formations"
 #. odoo-python
 #: model_terms:ir.ui.view,arch_db:training_management.portal_trainings
 #: code:addons/training_management/controllers/courses_page.py:0
-#: model_terms:ir.ui.view,arch_db:training_management.portal_learning_activities
+#: model_terms:ir.ui.view,arch_db:training_management.portal_learning_content
 msgid "Open page"
 msgstr "Ouvrir"
 

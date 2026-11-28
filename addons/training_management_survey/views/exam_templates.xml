@@ -24,7 +24,7 @@
       <t t-call="portal.pager" />
     </t>
   </template>
-  <template id="learning_exam_link" inherit_id="training_management.portal_learning_activities" name="Mock Exam Access">
+  <template id="learning_exam_link" inherit_id="training_management.portal_learning_content" name="Mock Exam Access">
     <xpath expr="//p[@t-if=&quot;a['criterion'] == 'evaluation'&quot;]" position="replace">
       <p t-if="a['criterion'] == 'evaluation' and not a['complete']">
         <t t-if="a.get('exam_obligation') == 'optional'">Optional exam: it does not block completion.</t>

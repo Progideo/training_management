@@ -27,11 +27,7 @@
         </t>
     </template>
     <template id="portal_learning_content" name="Learning and Private Help">
-        <t t-call="training_management.portal_learning_activities"/>
-        <t t-call="training_management.portal_learning_help"/>
-    </template>
-    <template id="portal_learning_activities" name="Learning activities">
-        <section id="training-activities" class="mt-4" aria-label="Learning activities">
+        <section t-if="learning_part != 'help'" id="training-activities" class="mt-4" aria-label="Learning activities">
             <h2>Activities and progress</h2>
             <div t-if="learning['error']" class="alert alert-danger o_training_feedback" role="alert" t-out="learning['error']" tabindex="-1"/>
             <t t-if="learning['required']">
@@ -63,9 +59,7 @@
                 <t t-if="not is_tutor" t-call="training_management.portal_learning_work_form" a="a" learning="learning" learning_action="learning_action" is_tutor="is_tutor"/>
             </div>
         </section>
-    </template>
-    <template id="portal_learning_help" name="Private work and help">
-        <section id="training-help" class="mt-4" aria-label="Private work and help">
+        <section t-if="learning_part != 'activities'" id="training-help" class="mt-4" aria-label="Private work and help">
             <h2>Private work and help</h2>
             <p t-if="not learning['has_tutor']" class="alert alert-info" role="status">A tutor has not yet been assigned. Your request will be kept; contact coordination for tutor assignment.</p>
             <p>Only the participant and the currently assigned tutor can read these exchanges.</p>
