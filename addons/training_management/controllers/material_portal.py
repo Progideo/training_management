@@ -21,8 +21,17 @@ class TrainingParticipantPortal(TrainingCoursesMixin, http.Controller):
     @http.route("/my/trainings/<int:enrollment_id>", type="http", auth="user", website=True, methods=["GET"])
     def training(self, enrollment_id, **kwargs):
         enrollment = request.env["training.document.policy"]._enrollments().filtered(lambda e: e.id == enrollment_id)
-        if not enrollment or enrollment._effective_state() != "active":
+        if not enrollment:
             raise request.not_found()
+        if enrollment._effective_state() != "active":
+            # A finished training keeps a read-only page; any other inactive enrollment stays hidden.
+            if not self._course_finished(enrollment):
+                raise request.not_found()
+            return self._private(
+                request.render(
+                    "training_management.portal_training_finished", self._training_finished_values(enrollment)
+                )
+            )
         delivery = enrollment.delivery_id
         tz = request.env.user.tz or delivery.timezone
         sessions = [

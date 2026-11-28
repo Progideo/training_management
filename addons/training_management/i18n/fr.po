@@ -3715,6 +3715,7 @@ msgstr "Envoyer les convocations / modifications"
 #: model:ir.model.fields,field_description:training_management.field_training_attendance_edit__session_id
 #: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
 #: model_terms:ir.ui.view,arch_db:training_management.portal_training
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_finished
 msgid "Session"
 msgstr "Séance"
 
@@ -5685,6 +5686,7 @@ msgstr "Arrivée (minutes après le début)"
 #: model:ir.model.fields,field_description:training_management.field_training_dashboard_line__attendance
 #: model_terms:ir.ui.view,arch_db:training_management.dashboard_participant
 #: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_matrix
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_finished
 msgid "Attendance"
 msgstr "Présences"
 
@@ -14396,6 +14398,7 @@ msgstr ""
 #: model:ir.model.fields.selection,name:training_management.selection__training_attendance_edit__halfday__pm
 #: model_terms:ir.ui.view,arch_db:training_management.attendance_matrix_table
 #: model_terms:ir.ui.view,arch_db:training_management.portal_training
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_finished
 msgid "Afternoon"
 msgstr "Après-midi"
 
@@ -14486,6 +14489,7 @@ msgstr ""
 #: model:ir.model.fields.selection,name:training_management.selection__training_attendance_edit__halfday__am
 #: model_terms:ir.ui.view,arch_db:training_management.attendance_matrix_table
 #: model_terms:ir.ui.view,arch_db:training_management.portal_training
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_finished
 msgid "Morning"
 msgstr "Matin"
 
@@ -14823,6 +14827,7 @@ msgstr "Catalogue des formations"
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.portal_training_navigation
 #: model_terms:ir.ui.view,arch_db:training_management.portal_training
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_finished
 msgid "Training navigation"
 msgstr "Navigation des formations"
 
@@ -16020,6 +16025,7 @@ msgstr "Tous mes cours en ligne"
 #: model_terms:ir.ui.view,arch_db:training_management.portal_training_paths
 #: code:addons/training_management/models/website_menu.py:0
 #: model:portal.entry,name:training_management.portal_entry_courses
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_finished
 msgid "My courses"
 msgstr "Mes cours"
 
@@ -16088,6 +16094,7 @@ msgstr "Mes rôles"
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.portal_training
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_finished
 msgid "Trainer"
 msgstr "Formateur"
 
@@ -16128,6 +16135,7 @@ msgstr "Agenda et présences"
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.portal_training
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_finished
 msgid "Place"
 msgstr "Lieu"
 
@@ -16198,3 +16206,34 @@ msgstr "Seul le coordinateur de formation peut gérer les activités modèles."
 #: model_terms:ir.ui.view,arch_db:training_management.view_training_course_form_activities
 msgid "Learning Activities"
 msgstr "Activités"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/controllers/courses_page.py:0
+msgid "View"
+msgstr "Consulter"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_finished
+msgid "This training is finished. Its materials and activities are no longer available."
+msgstr "Cette formation est terminée. Ses supports et ses activités ne sont plus disponibles."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_finished
+msgid "No session."
+msgstr "Aucune séance."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_finished
+msgid "Evaluation results"
+msgstr "Résultats des évaluations"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_finished
+msgid "End-of-training documents"
+msgstr "Documents de fin de formation"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_finished
+msgid "Your certificate will appear here once it has been issued."
+msgstr "Votre attestation apparaîtra ici dès qu'elle aura été émise."

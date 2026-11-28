@@ -66,3 +66,16 @@ Décisions du 28 novembre 2026 :
   formateur, facultative, échéance, préalables), puis adaptables sur la
   réalisation. Ni les réalisations existantes ni un modèle modifié ensuite ne
   changent. Le PDF lié et le seuil d'évaluation se règlent sur la réalisation.
+
+## Formations terminées
+
+Une inscription reste dans « Mes cours » quand son accès a été ouvert puis que la
+formation est clôturée, l'inscription clôturée ou la période d'accès échue. Elle
+porte l'étiquette « Terminée », se place après les formations actives, de la plus
+récente à la plus ancienne, et son bouton s'intitule « Consulter ».
+
+Sa page est en lecture seule : synthèse, présences par demi-journée, état des
+évaluations sans lien, et documents de fin de formation que la politique des
+documents autorise. Supports, activités, aide privée, actions à faire et liens
+d'émargement n'y figurent plus. Une inscription annulée, remplacée, suspendue ou
+révoquée n'est pas reprise et sa page reste introuvable.
