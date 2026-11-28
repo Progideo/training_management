@@ -7,7 +7,7 @@ séparée de « Mon compte ».
 
 - **« Mes cours »** (`/my/trainings`) regroupe, en lignes pleine largeur :
   « À faire maintenant », « Mes formations avec formateur », « J'anime »,
-  « Mon entreprise », et « Mes cours en ligne » fourni par un module autonome
+  « Mon entreprise », « Mes parcours » (une ligne par parcours vers sa page de suivi), et « Mes cours en ligne » fourni par un module autonome
   (eLearning) via le modèle commun `training.my.courses` du catalogue, sans
   dépendance à Training Management. Cinq lignes au plus par bloc ; « Toutes… » déplie ou
   renvoie à la liste complète. Lignes encadrées séparées par un espace,

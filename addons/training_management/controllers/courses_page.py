@@ -60,6 +60,7 @@ class TrainingCoursesMixin:
             )
             if present
         ]
+        paths = [self._course_path_row(path) for path in env["training.path.portal"]._rows()]
         links = env["training.portal.navigation"]._links()
         tutoring = (
             [
@@ -90,6 +91,7 @@ class TrainingCoursesMixin:
             "next_session": min(upcoming, key=lambda row: row["next_at"]) if upcoming else False,
             "rows_shown": ROWS_SHOWN,
             "tutoring": tutoring,
+            "paths": paths,
             "training_links": links,
         }
 
@@ -151,6 +153,29 @@ class TrainingCoursesMixin:
             "next_at": nxt.start_at if nxt and status != "done" else False,
             "next_label": format_datetime(env, nxt.start_at, tz=tz, dt_format="EEE d MMM · HH:mm") if nxt else "",
             "url": f"/my/trainings/{enrollment.id}",
+        }
+
+    @staticmethod
+    def _course_path_row(path):
+        env = request.env
+        done, total = path["completed"], path["total"]
+        if total and done >= total:
+            label, kind = env._("Finished"), "done"
+        elif done:
+            label, kind = env._("Ongoing"), "ongoing"
+        else:
+            label, kind = env._("Upcoming"), "upcoming"
+        return {
+            "label": label,
+            "kind": kind,
+            "name": path["name"],
+            "detail": env._(
+                "%(done)s of %(total)s modules completed · %(hours)s h", done=done, total=total, hours=path["hours"]
+            ),
+            "url": "/my/training-paths/%s" % path["id"],
+            "button": env._("Open page"),
+            "primary": kind == "ongoing",
+            "progress": round(100 * done / total) if total and kind == "ongoing" else False,
         }
 
     def _course_session_rows(self, now):

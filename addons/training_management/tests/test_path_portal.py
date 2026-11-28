@@ -158,6 +158,8 @@ class TestPathPortalHTTP(PathPortalCase, HttpCase):
         self.assertEqual(tree.xpath("//progress/@value"), ["0"])
         self.assertTrue(any(label in detail.text for label in ("Prerequisites pending", "Prérequis en attente")))
         self.assertIn("/my/training-paths", self.url_open(f"/my/trainings/{first.enrollment_id.id}").text)
+        courses = html.fromstring(self.url_open("/my/trainings").content)
+        self.assertTrue(courses.xpath(f"//section[@id='courses_paths']//a[@href='/my/training-paths/{path.id}']"))
         self.assertEqual(self.url_open(f"/my/training-paths/{path.id}", data={"attempt": "1"}).status_code, 405)
 
     def test_foreign_withdrawn_anonymous_and_parameter_forgery(self):

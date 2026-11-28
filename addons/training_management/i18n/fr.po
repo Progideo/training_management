@@ -11955,6 +11955,7 @@ msgstr "Motif du retrait"
 #: model_terms:ir.ui.view,arch_db:training_management.portal_paths_from_trainings
 #: model_terms:ir.ui.view,arch_db:training_management.portal_training_paths
 #: model_terms:ir.ui.view,arch_db:training_management.portal_training_path
+#: model_terms:ir.ui.view,arch_db:training_management.portal_trainings
 msgid "My learning paths"
 msgstr "Mes parcours"
 
@@ -16037,3 +16038,14 @@ msgstr "Tutorat"
 #: code:addons/training_management/controllers/courses_page.py:0
 msgid "Participants I follow"
 msgstr "Participants que j'accompagne"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_trainings
+msgid "All my learning paths"
+msgstr "Tous mes parcours"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/controllers/courses_page.py:0
+msgid "%(done)s of %(total)s modules completed · %(hours)s h"
+msgstr "%(done)s modules terminés sur %(total)s · %(hours)s h"
