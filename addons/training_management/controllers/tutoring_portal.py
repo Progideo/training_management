@@ -40,7 +40,7 @@ class TutoringPortal(http.Controller):
                         {
                             "participant": b.enrollment_id.participant_id.name,
                             "name": b.slot_id.name,
-                            "start": format_datetime(request.env, b.slot_id.start_at, tz=tz),
+                            "start": format_datetime(request.env, b.slot_id.start_at, tz=tz, dt_format="short"),
                             "state": b.state,
                             "meeting_url": b.slot_id.meeting_url if b.state == "confirmed" else False,
                         }

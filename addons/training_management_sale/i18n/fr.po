@@ -2919,3 +2919,8 @@ msgstr "Seuls les commerciaux et la facturation peuvent autoriser des contacts s
 #: code:addons/training_management_sale/wizard/training_invoice_contacts.py:0
 msgid "Portal access granted to: %s"
 msgstr "Accès au portail accordé à : %s"
+
+#. module: training_management_sale
+#: model_terms:ir.ui.view,arch_db:training_management_sale.report_saleorder_path
+msgid "Training path:"
+msgstr "Parcours de formation :"
