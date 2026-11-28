@@ -75,6 +75,14 @@ class TestCoursesPage(AttendanceCase, HttpCase):
         menu = menus.search([("website_id", "=", website.id), ("url", "=", "/my/trainings")])
         self.assertEqual(len(menu), 1, "added once per website")
         self.assertEqual(menu.parent_id, website.menu_id)
+        catalogue = website.menu_id.child_id.filtered(
+            lambda m: (
+                (m.url or "").startswith("/formations")
+                or any((c.url or "").startswith("/formations") for c in m.child_id)
+            )
+        )[:1]
+        if catalogue:
+            self.assertEqual(menu.sequence, catalogue.sequence + 1, "placed right after the catalogue")
         self.assertTrue(menu.with_user(self.portal).is_visible)
         self.assertTrue(menu.with_user(self.portal_b).is_visible)
         self.assertFalse(menu.with_user(self.outsider()).is_visible)
