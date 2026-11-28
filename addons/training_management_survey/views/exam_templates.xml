@@ -43,7 +43,7 @@
     <t t-call="portal.portal_layout" additional_title.translate="Mock Exam Attempts">
       <t t-call="training_management.portal_training_navigation" />
       <div class="container py-4">
-        <a t-att-href="back">My training</a>
+        <a t-att-href="back">My courses</a>
         <h1 t-out="title" />
         <p>Mock exam — no official certification.</p>
         <p>Duration: <t t-out="duration" /> minutes. Time runs continuously after confirmation, including while disconnected.</p>

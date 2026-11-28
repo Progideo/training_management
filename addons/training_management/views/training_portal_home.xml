@@ -5,28 +5,45 @@
         <xpath expr="//div[hasclass('o_portal_docs')]" position="inside"><t/></xpath>
     </template>
 
-    <!-- One full-width row: status label, title, detail, optional progress, action. -->
+    <!-- One framed full-width row: flat status label, title, detail, optional progress, action. -->
     <template id="courses_row" name="My courses: row">
-        <div t-attf-class="o_training_course_row d-flex flex-wrap align-items-center gap-3 p-3 border-bottom #{row_class or ''}">
-            <span t-if="tag" t-attf-class="o_training_course_tag badge #{tag_class or 'text-bg-light'}" t-out="tag"/>
+        <div class="o_training_course_row d-flex flex-wrap align-items-center gap-3 p-3">
+            <span t-if="row['label']" t-attf-class="o_training_course_tag o_training_course_tag_#{row['kind']}" t-out="row['label']"/>
             <div class="flex-grow-1 o_training_course_text">
-                <a t-att-href="url" class="fw-bold text-reset text-decoration-none" t-out="title"/>
-                <div t-if="detail" class="small text-muted" t-out="detail"/>
-                <div t-if="progress is not False and progress is not None" class="progress mt-2" role="progressbar"
-                     t-att-aria-valuenow="progress" aria-valuemin="0" aria-valuemax="100" style="height: .4rem; max-width: 24rem;">
-                    <div class="progress-bar" t-attf-style="width: #{progress}%"/>
+                <a t-att-href="row['url']" class="fw-bold text-reset text-decoration-none" t-out="row['name']"/>
+                <div t-if="row['detail']" class="small text-muted" t-out="row['detail']"/>
+                <div t-if="row['progress'] is not False and row['progress'] is not None" class="progress mt-2 rounded-0" role="progressbar"
+                     t-att-aria-valuenow="row['progress']" aria-valuemin="0" aria-valuemax="100" style="height: .4rem; max-width: 24rem;">
+                    <div class="progress-bar" t-attf-style="width: #{row['progress']}%"/>
                 </div>
             </div>
-            <a t-att-href="url" t-attf-class="btn #{'btn-primary' if primary else 'btn-outline-primary'}" t-out="button"/>
+            <a t-att-href="row['url']" t-attf-class="btn rounded-0 #{'btn-primary' if row['primary'] else 'btn-outline-primary'}" t-out="row['button']"/>
         </div>
     </template>
 
+    <!-- A titled block: the first rows, then the others in a disclosure or behind a link. -->
+    <template id="courses_block" name="My courses: block">
+        <section t-att-id="block_id" t-attf-aria-labelledby="#{block_id}_title" t-attf-class="o_training_courses_block #{block_class or ''}">
+            <h2 t-att-id="'%s_title' % block_id" class="h4"><t t-out="title"/> <span t-if="count_badge" class="badge rounded-0 text-bg-warning" t-out="len(rows)"/></h2>
+            <div class="o_training_course_rows">
+                <t t-foreach="rows[:rows_shown]" t-as="row"><t t-call="training_management.courses_row"/></t>
+            </div>
+            <details t-if="len(rows) > rows_shown and not more_url">
+                <summary class="py-2 fw-bold text-primary"><t t-out="more_label"/> <span class="badge rounded-0 text-bg-light" t-out="len(rows)"/></summary>
+                <div class="o_training_course_rows">
+                    <t t-foreach="rows[rows_shown:]" t-as="row"><t t-call="training_management.courses_row"/></t>
+                </div>
+            </details>
+            <p t-if="more_url" class="mt-2 mb-0"><a t-att-href="more_url" t-out="more_label"/></p>
+        </section>
+    </template>
+
     <template id="portal_trainings" name="My Training">
-        <t t-call="website.layout" additional_title.translate="My training">
+        <t t-call="website.layout" additional_title.translate="My courses">
             <div id="wrap" class="o_training_courses">
                 <div class="container py-4 d-flex flex-column gap-4">
                     <section class="d-flex flex-wrap justify-content-between align-items-end gap-2">
-                        <h1 class="mb-0">My training</h1>
+                        <h1 class="mb-0">My courses</h1>
                         <p t-if="next_session" class="mb-0">Next session: <strong t-out="next_session['next_label']"/> — <span t-out="next_session['name']"/></p>
                     </section>
                     <p t-if="mixed_roles" class="mb-0 small text-muted o_training_courses_roles">
@@ -34,63 +51,11 @@
                         <t t-if="'trainer' in roles"> · <a href="#courses_sessions">I am teaching</a></t>
                         <t t-if="'company' in roles"> · <a href="#courses_company">My company</a></t>
                     </p>
-
-                    <section t-if="todo" id="courses_todo" aria-labelledby="courses_todo_title" class="o_training_courses_block o_training_courses_todo p-3 rounded bg-light">
-                        <h2 id="courses_todo_title" class="h4">To do now <span class="badge text-bg-warning" t-out="len(todo)"/></h2>
-                        <t t-foreach="todo[:rows_shown]" t-as="item">
-                            <t t-call="training_management.courses_row" tag="item['tag']" tag_class="'text-bg-warning' if item['urgent'] else 'text-bg-light'"
-                               title="item['title']" detail="item['detail']" url="item['url']" button="item['button']" primary="item['urgent']" progress="False"/>
-                        </t>
-                        <details t-if="len(todo) > rows_shown">
-                            <summary class="py-2 fw-bold text-primary">Show all actions <span class="badge text-bg-light" t-out="len(todo)"/></summary>
-                            <t t-foreach="todo[rows_shown:]" t-as="item">
-                                <t t-call="training_management.courses_row" tag="item['tag']" tag_class="'text-bg-warning' if item['urgent'] else 'text-bg-light'"
-                                   title="item['title']" detail="item['detail']" url="item['url']" button="item['button']" primary="item['urgent']" progress="False"/>
-                            </t>
-                        </details>
-                    </section>
-
-                    <section t-if="trainings" id="courses_trainings" aria-labelledby="courses_trainings_title" class="o_training_courses_block">
-                        <h2 id="courses_trainings_title" class="h4">My instructor-led trainings</h2>
-                        <t t-foreach="trainings[:rows_shown]" t-as="row">
-                            <t t-call="training_management.courses_row" tag="row['label']" tag_class="'text-bg-primary' if row['status'] == 'ongoing' else 'text-bg-light'"
-                               title="row['name']" detail="row['detail']" url="row['url']"  primary="row['status'] == 'ongoing'" progress="row['progress']"><t t-set="button">Open page</t></t>
-                        </t>
-                        <details t-if="len(trainings) > rows_shown">
-                            <summary class="py-2 fw-bold text-primary">All my trainings <span class="badge text-bg-light" t-out="len(trainings)"/></summary>
-                            <t t-foreach="trainings[rows_shown:]" t-as="row">
-                                <t t-call="training_management.courses_row" tag="row['label']" tag_class="'text-bg-primary' if row['status'] == 'ongoing' else 'text-bg-light'"
-                                   title="row['name']" detail="row['detail']" url="row['url']"  primary="row['status'] == 'ongoing'" progress="row['progress']"><t t-set="button">Open page</t></t>
-                            </t>
-                        </details>
-                    </section>
-
-                    <section t-if="online" id="courses_online" aria-labelledby="courses_online_title" class="o_training_courses_block">
-                        <h2 id="courses_online_title" class="h4">My online courses</h2>
-                        <t t-foreach="online[:rows_shown]" t-as="row">
-                            <t t-call="training_management.courses_row" tag="row['label']" tag_class="'text-bg-primary' if row['ongoing'] else 'text-bg-light'"
-                               title="row['name']" detail="row['detail']" url="row['url']" button="row['button']" primary="row['ongoing']" progress="row['progress']"/>
-                        </t>
-                        <p t-if="online_url and len(online) > rows_shown" class="mt-2 mb-0"><a t-att-href="online_url">All my online courses</a></p>
-                    </section>
-
-                    <section t-if="sessions" id="courses_sessions" aria-labelledby="courses_sessions_title" class="o_training_courses_block">
-                        <h2 id="courses_sessions_title" class="h4">I am teaching</h2>
-                        <t t-foreach="sessions[:rows_shown]" t-as="row">
-                            <t t-call="training_management.courses_row" tag="row['label']" tag_class="'text-bg-primary' if row['ongoing'] else 'text-bg-light'"
-                               title="row['name']" detail="row['detail']" url="row['url']"  primary="False" progress="False"><t t-set="button">Open page</t></t>
-                        </t>
-                        <p class="mt-2 mb-0"><a href="/my/training-sessions">All my sessions</a></p>
-                    </section>
-
-                    <section t-if="company" id="courses_company" aria-labelledby="courses_company_title" class="o_training_courses_block">
-                        <h2 id="courses_company_title" class="h4">My company</h2>
-                        <t t-foreach="company[:rows_shown]" t-as="row">
-                            <t t-call="training_management.courses_row" tag="row['state']" tag_class="'text-bg-light'"
-                               title="row['name']" detail="row['customer']" url="'/my/company-trainings/%s' % row['id']"  primary="False" progress="False"><t t-set="button">Manage</t></t>
-                        </t>
-                        <p t-if="len(company) > rows_shown" class="mt-2 mb-0"><a href="/my/company-trainings">All company files</a></p>
-                    </section>
+                    <t t-if="todo" t-call="training_management.courses_block" block_id="'courses_todo'" block_class="'o_training_courses_todo'" rows="todo" count_badge="True" more_url="False" title.translate="To do now" more_label.translate="Show all actions"/>
+                    <t t-if="trainings" t-call="training_management.courses_block" block_id="'courses_trainings'" rows="trainings" count_badge="False" more_url="False" title.translate="My instructor-led trainings" more_label.translate="All my trainings"/>
+                    <t t-if="online" t-call="training_management.courses_block" block_id="'courses_online'" rows="online" count_badge="False" more_url="online_url if len(online) &gt; rows_shown else False" title.translate="My online courses" more_label.translate="All my online courses"/>
+                    <t t-if="sessions" t-call="training_management.courses_block" block_id="'courses_sessions'" rows="sessions" count_badge="False" more_url="'/my/training-sessions'" title.translate="I am teaching" more_label.translate="All my sessions"/>
+                    <t t-if="company" t-call="training_management.courses_block" block_id="'courses_company'" rows="company" count_badge="False" more_url="'/my/company-trainings' if len(company) &gt; rows_shown else False" title.translate="My company" more_label.translate="All company files"/>
 
                     <div id="courses_more_sections"/>
 

@@ -26,10 +26,31 @@ class TrainingCoursesMixin:
             key=lambda row: (row["order"], row["sort"]),
         )
         sessions = self._course_session_rows(now)
-        company = env["training.company.service"]._rows()
+        company = [
+            {
+                "label": row["state"],
+                "kind": "upcoming",
+                "name": row["name"],
+                "detail": row["customer"],
+                "url": "/my/company-trainings/%s" % row["id"],
+                "button": env._("Manage"),
+                "primary": False,
+                "progress": False,
+            }
+            for row in env["training.company.service"]._rows()
+        ]
         contributions = env["training.my.courses"]
         online = sorted(contributions._online_rows(), key=lambda row: (not row["ongoing"], row["sort"]))
+        for row in online:
+            row.setdefault("kind", "ongoing" if row["ongoing"] else "upcoming")
+            row.setdefault("primary", row["ongoing"])
         todo = sorted(self._courses_todo(active, now) + contributions._todo(), key=lambda item: item["sort"])
+        for item in todo:
+            item.setdefault("kind", "regularize" if item["urgent"] else "upcoming")
+            item.setdefault("label", item["tag"])
+            item.setdefault("name", item["title"])
+            item.setdefault("primary", item["urgent"])
+            item.setdefault("progress", False)
         roles = [
             role
             for role, present in (
@@ -101,7 +122,10 @@ class TrainingCoursesMixin:
             "name": delivery.name,
             "programme": enrollment.program_id.title,
             "status": status,
+            "kind": status,
             "label": label,
+            "button": env._("Open page"),
+            "primary": status == "ongoing",
             "order": order,
             "sort": sessions[0].start_at if sessions else now,
             "detail": " · ".join(details),
@@ -132,6 +156,10 @@ class TrainingCoursesMixin:
                     "name": session.delivery_id.name,
                     "detail": " · ".join(filter(None, [session.name, hours])),
                     "ongoing": session.start_at <= now,
+                    "kind": "ongoing" if session.start_at <= now else "upcoming",
+                    "button": env._("Open page"),
+                    "primary": False,
+                    "progress": False,
                     "url": f"/my/training-sessions/{session.id}",
                 }
             )

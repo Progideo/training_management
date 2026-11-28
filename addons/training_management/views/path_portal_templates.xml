@@ -10,7 +10,7 @@
     </template>
     <template id="portal_training_paths" name="My Learning Paths">
         <t t-call="portal.portal_layout" additional_title.translate="My learning paths">
-            <a href="/my/trainings">My training</a><h1>My learning paths</h1>
+            <a href="/my/trainings">My courses</a><h1>My learning paths</h1>
             <p t-if="not paths">No learning path is currently assigned.</p>
             <ul class="list-group">
                 <li t-foreach="paths" t-as="path" class="list-group-item">

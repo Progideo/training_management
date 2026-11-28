@@ -3,7 +3,7 @@
     <!-- « My account » cards: shown by the native portal only to the people concerned
          (counters in controllers/courses_home.py). -->
     <record id="portal_entry_courses" model="portal.entry">
-        <field name="name">My training</field>
+        <field name="name">My courses</field>
         <field name="description">Your trainings, sessions and actions to do</field>
         <field name="url">/my/trainings</field>
         <field name="image" type="bytes" file="training_management/static/src/img/portal-courses.svg"/>

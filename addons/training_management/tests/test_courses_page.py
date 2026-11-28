@@ -29,6 +29,10 @@ class TestCoursesPage(AttendanceCase, HttpCase):
         rows = tree.xpath("//section[@id='courses_trainings']//a[@href='/my/trainings/%s']" % enrollment.id)
         self.assertTrue(rows)
         self.assertIn(delivery.name, rows[0].text_content())
+        button = tree.xpath(
+            f"//section[@id='courses_trainings']//a[contains(@class, 'btn')][@href='/my/trainings/{enrollment.id}']"
+        )
+        self.assertTrue(button and button[0].text_content().strip(), "each row ends with a labelled button")
         todo = tree.xpath(f"//section[@id='courses_todo']//a[@href='/my/trainings/{enrollment.id}/attendance']")
         self.assertTrue(todo, "an elapsed half-day without declaration is to sign")
         # The trainer section and its link belong to trainers only.
@@ -138,7 +142,7 @@ class TestCoursesPage(AttendanceCase, HttpCase):
         menus._training_courses_menu()
         menu = menus.search([("url", "=", "/my/trainings")], limit=1)
         self.assertEqual(menu.with_context(lang="fr_FR").name, "Mes cours")
-        self.assertEqual(menu.with_context(lang="en_US").name, "My training")
+        self.assertEqual(menu.with_context(lang="en_US").name, "My courses")
         # A label already in English (20.0.3.9.0) is translated; one edited in the site editor is kept.
         menu.with_context(lang="fr_FR").name = "My training"
         menu._training_courses_menu_labels()

@@ -20,7 +20,7 @@ class TrainingMyCourses(models.AbstractModel):
     def _online_rows(self):
         """Autonomous courses of the current user, already authorized.
 
-        Row keys: ``label``, ``ongoing``, ``name``, ``detail``, ``progress`` (int or False),
+        Row keys: ``label``, ``kind`` (ongoing, upcoming, done; optional), ``ongoing``, ``name``, ``detail``, ``progress`` (int or False),
         ``url``, ``button`` and ``sort``.
         """
         return []

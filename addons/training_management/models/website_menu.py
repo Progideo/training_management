@@ -27,7 +27,7 @@ class WebsiteMenu(models.Model):
                 continue
             menu = self.create(
                 {
-                    "name": self.env._("My training"),
+                    "name": self.env._("My courses"),
                     "url": COURSES_URL,
                     "parent_id": website.menu_id.id,
                     "website_id": website.id,
@@ -39,7 +39,7 @@ class WebsiteMenu(models.Model):
     def _training_courses_menu_labels(self):
         """Translate the entry in every installed language, keeping a label changed in the editor."""
         for code, _name in self.env["res.lang"].get_installed():
-            label = self.with_context(lang=code).env._("My training")
+            label = self.with_context(lang=code).env._("My courses")
             for menu in self.with_context(lang=code):
-                if menu.name in ("My training", label):
+                if menu.name in ("My training", "My courses", label):
                     menu.name = label

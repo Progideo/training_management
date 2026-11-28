@@ -33,12 +33,24 @@ body[class*="o_training_management"] {
 .tm_attendance_signature img { object-fit: contain; }
 .tm_attendance_details:target { outline: 2px solid var(--primary, #0d6efd); }
 
-// « My courses »: full-width rows, native colours.
+// « My courses »: framed full-width rows separated by a gap, flat square labels, native colours.
 .o_training_courses {
-    .o_training_courses_block > .o_training_course_row:first-of-type { border-top: var(--border-width, 1px) solid var(--border-color, #dee2e6); }
-    .o_training_course_row { background: var(--body-bg, #fff); }
-    .o_training_courses_todo .o_training_course_row { border-radius: var(--border-radius, .375rem); border: 0 !important; margin-bottom: .5rem; }
-    .o_training_course_tag { min-width: 8rem; white-space: normal; text-align: start; }
+    .o_training_course_rows { display: flex; flex-direction: column; gap: .5rem; }
+    .o_training_course_row {
+        background: var(--body-bg, #fff);
+        border: var(--border-width, 1px) solid var(--border-color, #dee2e6);
+        border-radius: 0;
+    }
+    .o_training_courses_todo { background: var(--light, #f8f9fa); padding: 1.5rem; }
+    .o_training_courses_todo .o_training_course_row { border-color: transparent; }
+    .o_training_course_tag {
+        display: inline-block; min-width: 8rem; padding: .35rem .6rem; border-radius: 0;
+        font-size: .875rem; font-weight: 700; line-height: 1.2; text-align: center; white-space: normal;
+    }
+    .o_training_course_tag_ongoing { color: #fff; background: var(--primary, #0d6efd); }
+    .o_training_course_tag_upcoming { color: var(--primary, #0d6efd); background: rgba(13, 110, 253, .1); background: color-mix(in srgb, var(--primary, #0d6efd) 12%, #fff); }
+    .o_training_course_tag_done { color: #0f5132; background: #d1e7dd; }
+    .o_training_course_tag_regularize { color: #664d03; background: #fff3cd; }
     .o_training_course_text { min-width: 14rem; }
     .o_training_course_row .btn { min-height: 2.75rem; }
     details > summary { cursor: pointer; }

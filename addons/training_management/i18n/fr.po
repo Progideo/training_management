@@ -15831,7 +15831,9 @@ msgid "Open page"
 msgstr "Ouvrir"
 
 #. module: training_management
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:training_management.portal_trainings
+#: code:addons/training_management/controllers/courses_page.py:0
 msgid "Manage"
 msgstr "Gérer"
 
@@ -15985,3 +15987,15 @@ msgstr "Mes cours en ligne"
 #: model_terms:ir.ui.view,arch_db:training_management.portal_trainings
 msgid "All my online courses"
 msgstr "Tous mes cours en ligne"
+
+#. module: training_management
+#. odoo-python
+#: model_terms:ir.ui.view,arch_db:training_management.portal_trainings
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_navigation
+#: model_terms:ir.ui.view,arch_db:training_management.practice_portal
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_paths
+#: code:addons/training_management/models/website_menu.py:0
+#: model:portal.entry,name:training_management.portal_entry_courses
+msgid "My courses"
+msgstr "Mes cours"

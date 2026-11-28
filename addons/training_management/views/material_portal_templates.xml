@@ -9,7 +9,7 @@
         </ul>
     </template>
     <template id="portal_training" name="My Training Details">
-        <t t-call="portal.portal_layout" additional_title.translate="My training"><a href="/my/trainings">My training</a><h1 t-out="name"/>
+        <t t-call="portal.portal_layout" additional_title.translate="My courses"><a href="/my/trainings">My courses</a><h1 t-out="name"/>
             <p t-if="access_end">Access until: <t t-out="access_end"/></p>
             <nav aria-label="Training sections" class="d-flex flex-wrap gap-3 mb-3">
                 <a href="#training-activities">Activities</a><a href="#training-schedule">Schedule</a><a href="#training-materials">PDFs</a><a href="#training-help">Private help</a>
