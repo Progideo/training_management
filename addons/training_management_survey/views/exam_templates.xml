@@ -1,5 +1,5 @@
 <odoo>
-  <template id="exam_home" inherit_id="training_management.portal_trainings" name="My Mock Exams">
+  <template id="exam_home" inherit_id="training_management.portal_training_more_links" name="My Mock Exams">
     <xpath expr="//div[@id='training_personal_links']" position="inside">
       <t t-if="training_links.get('exams')">
         <div class="card p-3 my-2">

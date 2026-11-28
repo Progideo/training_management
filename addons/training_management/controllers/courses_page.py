@@ -60,6 +60,23 @@ class TrainingCoursesMixin:
             )
             if present
         ]
+        links = env["training.portal.navigation"]._links()
+        tutoring = (
+            [
+                {
+                    "label": env._("Tutoring"),
+                    "kind": "upcoming",
+                    "name": env._("Participants I follow"),
+                    "detail": "",
+                    "url": "/my/training-tutoring",
+                    "button": env._("Open page"),
+                    "primary": False,
+                    "progress": False,
+                }
+            ]
+            if links.get("tutoring")
+            else []
+        )
         upcoming = [row for row in trainings if row["next_at"]]
         return {
             "todo": todo,
@@ -72,7 +89,8 @@ class TrainingCoursesMixin:
             "mixed_roles": len(roles) > 1,
             "next_session": min(upcoming, key=lambda row: row["next_at"]) if upcoming else False,
             "rows_shown": ROWS_SHOWN,
-            "training_links": env["training.portal.navigation"]._links(),
+            "tutoring": tutoring,
+            "training_links": links,
         }
 
     # ------------------------------------------------------------------ rows

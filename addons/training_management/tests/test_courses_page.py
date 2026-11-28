@@ -52,10 +52,15 @@ class TestCoursesPage(AttendanceCase, HttpCase):
 
     def test_trainer_sees_upcoming_sessions(self):
         # The fixture session ends at the frozen current time: still listed as current.
-        _delivery, session, _enrollment = self.scheduled()
+        delivery, session, _enrollment = self.scheduled()
         tree = self.page(self.portal_b)
         self.assertTrue(tree.xpath(f"//section[@id='courses_sessions']//a[@href='/my/training-sessions/{session.id}']"))
         self.assertTrue(tree.xpath("//section[@id='courses_sessions']//a[@href='/my/training-sessions']"))
+        self.assertFalse(tree.xpath("//section[contains(@class, 'o_training_courses_links')]"), "no « Other pages »")
+        # The follow-up dashboard of the training is linked from its session page.
+        self.authenticate(self.portal_b.login, self.portal_b.login)
+        page = html.fromstring(self.url_open(f"/my/training-sessions/{session.id}").content)
+        self.assertTrue(page.xpath(f"//a[@href='/my/training-dashboard/{delivery.id}']"))
 
     def test_person_without_course(self):
         outsider = self.outsider()

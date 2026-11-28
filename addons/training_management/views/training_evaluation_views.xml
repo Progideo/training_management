@@ -156,7 +156,7 @@
     <menuitem id="menu_evaluation" name="Evaluation Versions" parent="menu_training_configuration" action="action_evaluation" groups="training_management.group_training_coordinator" sequence="10"/>
     <menuitem id="menu_evaluation_assignment" name="Assigned Evaluations" parent="menu_training_pedagogy" action="action_evaluation_assignment" groups="training_management.group_training_coordinator,training_management.group_training_quality,training_management.group_training_supervisor" sequence="20"/>
     <menuitem id="menu_evaluation_authorization" name="Evaluation Authorizations" parent="menu_training_configuration" action="action_evaluation_authorization" groups="training_management.group_training_quality" sequence="60"/>
-    <template id="portal_evaluations_link" inherit_id="training_management.portal_trainings" name="Training Evaluations">
+    <template id="portal_evaluations_link" inherit_id="training_management.portal_training_more_links" name="Training Evaluations">
         <xpath expr="//div[@id='training_personal_links']" position="inside">
             <t t-if="training_links.get('evaluations')"><a href="/my/training-evaluations" class="btn btn-outline-primary">My training evaluations</a></t>
         </xpath>

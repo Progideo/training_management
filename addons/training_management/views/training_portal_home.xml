@@ -38,6 +38,25 @@
         </section>
     </template>
 
+    <!-- Pages of a participant, linked from each training page. Modules add their link inside. -->
+    <template id="portal_training_more_links" name="Training: related pages">
+        <section t-if="any(training_links.get(k) for k in ('paths', 'practice', 'evaluations', 'documents', 'exams', 'feedback', 'bookings', 'publications', 'complaints'))"
+                 id="training-related" class="o_training_more_links my-4">
+            <h2 class="h5">Related pages</h2>
+            <div id="training_personal_links" class="tm_navigation"/>
+        </section>
+    </template>
+
+    <!-- Follow-up pages of a trainer, linked from each session page. Modules add their link inside. -->
+    <template id="portal_session_more_links" name="Session: follow-up pages">
+        <section t-if="any(training_links.get(k) for k in ('tutoring', 'evaluations'))" id="session-follow-up" class="o_training_more_links my-4">
+            <h2 class="h5">Follow-up</h2>
+            <div id="training_responsibility_links" class="tm_navigation">
+                <t t-if="training_links.get('evaluations')"><div class="card p-3 my-2"><a href="/my/training-evaluations">Evaluations to validate</a></div></t>
+            </div>
+        </section>
+    </template>
+
     <template id="portal_trainings" name="My Training">
         <t t-call="website.layout" additional_title.translate="My courses">
             <div id="wrap" class="o_training_courses">
@@ -55,18 +74,17 @@
                     <t t-if="trainings" t-call="training_management.courses_block" block_id="'courses_trainings'" rows="trainings" count_badge="False" more_url="False" title.translate="My instructor-led trainings" more_label.translate="All my trainings"/>
                     <t t-if="online" t-call="training_management.courses_block" block_id="'courses_online'" rows="online" count_badge="False" more_url="online_url if len(online) &gt; rows_shown else False" title.translate="My online courses" more_label.translate="All my online courses"/>
                     <t t-if="sessions" t-call="training_management.courses_block" block_id="'courses_sessions'" rows="sessions" count_badge="False" more_url="'/my/training-sessions'" title.translate="I am teaching" more_label.translate="All my sessions"/>
-                    <t t-if="company" t-call="training_management.courses_block" block_id="'courses_company'" rows="company" count_badge="False" more_url="'/my/company-trainings' if len(company) &gt; rows_shown else False" title.translate="My company" more_label.translate="All company files"/>
+                    <t t-if="tutoring" t-call="training_management.courses_block" block_id="'courses_tutoring'" rows="tutoring" count_badge="False" more_url="False" title.translate="I am tutoring" more_label.translate="All my tutoring"/>
+                    <t t-if="company" t-call="training_management.courses_block" block_id="'courses_company'" rows="company" count_badge="False" more_url="'/my/company-trainings'" title.translate="My company" more_label.translate="All company files"/>
 
                     <div id="courses_more_sections"/>
 
-                    <p t-if="not trainings and not online and not sessions and not company and not todo and not any(training_links.values())" class="o_training_courses_empty mb-0">No training is currently available. Contact your coordinator if needed.</p>
+                    <p t-if="not trainings and not online and not sessions and not company and not todo and not tutoring" class="o_training_courses_empty mb-0">No training is currently available. Contact your coordinator if needed.</p>
                     <p t-if="not trainings and not online and not sessions and not company and not todo" class="mb-0"><a href="/formations">See the training catalogue</a></p>
 
-                    <section class="o_training_courses_links" t-if="any(training_links.get(k) for k in ('paths', 'practice', 'evaluations', 'documents', 'exams', 'feedback', 'bookings', 'publications', 'complaints', 'sessions', 'tutoring', 'dashboard', 'company'))">
-                        <h2 class="h5">Other pages</h2>
-                        <div id="training_personal_links" class="tm_navigation"/>
-                        <div id="training_responsibility_links" class="tm_navigation mt-3"/>
-                    </section>
+<!-- Kept empty for modules still extending these anchors: their pages are now
+                         linked from each training (participant) and each session (trainer). -->
+                    <t t-if="False"><div id="training_personal_links"/><div id="training_responsibility_links"/></t>
                 </div>
             </div>
         </t>

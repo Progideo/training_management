@@ -12,7 +12,7 @@
             </xpath>
         </field>
     </record>
-    <template id="portal_feedback_link" inherit_id="training_management.portal_trainings" name="Training Feedback">
+    <template id="portal_feedback_link" inherit_id="training_management.portal_training_more_links" name="Training Feedback">
         <xpath expr="//div[@id='training_personal_links']" position="inside">
             <t t-if="training_links.get('feedback')"><a href="/my/training-feedback" class="btn btn-outline-primary">My training feedback</a></t>
         </xpath>

@@ -1,5 +1,5 @@
 <odoo>
-    <template id="portal_path_home" inherit_id="training_management.portal_trainings" name="Participant Learning Paths">
+    <template id="portal_path_home" inherit_id="training_management.portal_training_more_links" name="Participant Learning Paths">
         <xpath expr="//div[@id='training_personal_links']" position="inside"><t t-if="training_links.get('paths')">
             <div class="card p-3 my-2"><a href="/my/training-paths">My learning paths</a></div>
         </t></xpath>

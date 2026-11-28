@@ -59,7 +59,7 @@
             </article>
         </div></t>
     </template>
-    <template id="portal_publications_link" inherit_id="training_management.portal_trainings">
+    <template id="portal_publications_link" inherit_id="training_management.portal_training_more_links">
         <xpath expr="//div[@id='training_personal_links']" position="inside"><t t-if="training_links.get('publications')">
             <p><a href="/my/training-publications">Publication requests</a></p>
         </t></xpath>

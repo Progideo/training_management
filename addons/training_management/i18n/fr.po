@@ -9976,6 +9976,7 @@ msgstr "Questionnaire attendu"
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
+#: model_terms:ir.ui.view,arch_db:training_management.portal_session_more_links
 msgid "Follow-up"
 msgstr "Suivi"
 
@@ -15999,3 +16000,40 @@ msgstr "Tous mes cours en ligne"
 #: model:portal.entry,name:training_management.portal_entry_courses
 msgid "My courses"
 msgstr "Mes cours"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_more_links
+msgid "Related pages"
+msgstr "Pages liées"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_session_more_links
+msgid "Evaluations to validate"
+msgstr "Évaluations à valider"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_trainer_session
+msgid "Training follow-up dashboard"
+msgstr "Tableau de suivi de la formation"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_trainings
+msgid "I am tutoring"
+msgstr "J'accompagne"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_trainings
+msgid "All my tutoring"
+msgstr "Tous mes accompagnements"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/controllers/courses_page.py:0
+msgid "Tutoring"
+msgstr "Tutorat"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/controllers/courses_page.py:0
+msgid "Participants I follow"
+msgstr "Participants que j'accompagne"

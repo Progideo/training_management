@@ -33,6 +33,7 @@
                 <a t-if="session['meeting_url']" t-att-href="session['meeting_url']" rel="noopener noreferrer">Join remote session</a>
             </li>
             </ul><t t-call="training_management.portal_materials"/>
+            <t t-call="training_management.portal_training_more_links"/>
         </t>
     </template>
     <template id="portal_trainer_materials" inherit_id="portal_trainer_session" name="Assigned Session PDFs">

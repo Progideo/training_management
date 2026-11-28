@@ -59,6 +59,13 @@ class TrainingTrainerPortal(http.Controller):
                     "session": self._session_rows(records, details=True)[0],
                     "session_back": "/my/training-sessions?" + urlencode({"filterby": filterby, "page": page}),
                     "session_query": session_navigation({"filterby": filterby, "page": page}),
+                    "training_links": request.env["training.portal.navigation"]._links(),
+                    "dashboard_url": f"/my/training-dashboard/{records.delivery_id.id}"
+                    if any(
+                        d["id"] == records.delivery_id.id
+                        for d in request.env["training.dashboard.service"]._deliveries()
+                    )
+                    else False,
                 },
             )
         )

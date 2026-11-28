@@ -184,9 +184,12 @@ class TestTrainingNavigation(AttendanceCase, HttpCase):
         self.assertTrue(hub.xpath("//a[@href='/my/training-tutoring']"))
         self.assertTrue(hub.xpath("//a[@href='/my/company-trainings']"))
         self.assertFalse(hub.xpath("//a[@href='/my/training-sessions']"))
+        # Participant pages are linked from each training page, no longer from « My courses ».
         links = navigation.with_user(self.portal)._links()
+        training = html.fromstring(self.url_open(f"/my/trainings/{enrollment.id}").content)
         for key, path in (("practice", "training-practice"), ("paths", "training-paths")):
-            self.assertEqual(len(hub.xpath(f"//a[@href='/my/{path}']")), int(links[key]))
+            self.assertFalse(hub.xpath(f"//a[@href='/my/{path}']"))
+            self.assertEqual(len(training.xpath(f"//a[@href='/my/{path}']")), int(links[key]))
         delivery.write({"learning_tutor_id": False})
         self.assertFalse(navigation.with_user(self.portal)._links()["tutoring"])
 
