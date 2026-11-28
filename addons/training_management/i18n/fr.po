@@ -16061,3 +16061,8 @@ msgstr "Je supervise"
 #: model_terms:ir.ui.view,arch_db:training_management.portal_trainings
 msgid "All the trainings I supervise"
 msgstr "Toutes les formations que je supervise"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_trainings
+msgid "My roles"
+msgstr "Mes rôles"

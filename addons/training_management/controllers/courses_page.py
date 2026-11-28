@@ -30,7 +30,7 @@ class TrainingCoursesMixin:
         company = [
             {
                 "label": row["state"],
-                "kind": "upcoming",
+                "kind": "company",
                 "name": row["name"],
                 "detail": row["customer"],
                 "url": "/my/company-trainings/%s" % row["id"],
@@ -47,7 +47,9 @@ class TrainingCoursesMixin:
             row.setdefault("primary", row["ongoing"])
         todo = sorted(self._courses_todo(active, now) + contributions._todo(), key=lambda item: item["sort"])
         for item in todo:
-            item.setdefault("kind", "regularize" if item["urgent"] else "upcoming")
+            item.setdefault(
+                "kind", "regularize" if item["urgent"] else ("trainer" if item["role"] == "trainer" else "upcoming")
+            )
             item.setdefault("label", item["tag"])
             item.setdefault("name", item["title"])
             item.setdefault("primary", item["urgent"])

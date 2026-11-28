@@ -65,12 +65,12 @@
                         <h1 class="mb-0">My courses</h1>
                         <p t-if="next_session" class="mb-0">Next session: <strong t-out="next_session['next_label']"/> — <span t-out="next_session['name']"/></p>
                     </section>
-                    <p t-if="mixed_roles" class="mb-0 small text-muted o_training_courses_roles">
-                        <t t-if="'participant' in roles"><a href="#courses_trainings">I am learning</a></t>
-                        <t t-if="'trainer' in roles"> · <a href="#courses_sessions">I am teaching</a></t>
-                        <t t-if="'supervisor' in roles"> · <a href="#courses_supervision">I am supervising</a></t>
-                        <t t-if="'company' in roles"> · <a href="#courses_company">My company</a></t>
-                    </p>
+                    <nav t-if="mixed_roles" aria-label="My roles" class="o_training_courses_roles d-flex flex-wrap gap-2">
+                        <a t-if="'participant' in roles" href="#courses_trainings">I am learning</a>
+                        <a t-if="'trainer' in roles" href="#courses_sessions">I am teaching</a>
+                        <a t-if="'supervisor' in roles" href="#courses_supervision">I am supervising</a>
+                        <a t-if="'company' in roles" href="#courses_company">My company</a>
+                    </nav>
                     <t t-if="todo" t-call="training_management.courses_block" block_id="'courses_todo'" block_class="'o_training_courses_todo'" rows="todo" count_badge="True" more_url="False" title.translate="To do now" more_label.translate="Show all actions"/>
                     <t t-if="trainings" t-call="training_management.courses_block" block_id="'courses_trainings'" rows="trainings" count_badge="False" more_url="False" title.translate="My instructor-led trainings" more_label.translate="All my trainings"/>
                     <t t-if="online" t-call="training_management.courses_block" block_id="'courses_online'" rows="online" count_badge="False" more_url="online_url if len(online) &gt; rows_shown else False" title.translate="My online courses" more_label.translate="All my online courses"/>
