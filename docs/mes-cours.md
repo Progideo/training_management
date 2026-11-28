@@ -45,3 +45,24 @@ séparée de « Mon compte ».
   dans l'éditeur (URL `/my/trainings`).
 - Questionnaires de satisfaction et examens blancs : actions à raccorder par
   leurs modules ; cours eLearning : à fournir par `training_elearning`.
+
+## Page d'une formation (`/my/trainings/<id>`)
+
+Décisions du 28 novembre 2026 :
+
+- Colonne principale : bandeau (état, programme, durée, dates, formateur,
+  activités obligatoires faites, accès aux supports), prochaine séance,
+  « À faire » de cette formation, agenda avec présences par demi-journée,
+  supports sous l'agenda, activités. Colonne latérale : évaluations, aide
+  privée, pages liées.
+- Lien de classe virtuelle actif de 15 minutes avant le début à la fin de la
+  séance ; avant, la page indique l'heure d'ouverture.
+- Bouton « Ouvrir » commun à tous les contenus ; pas de lien de réservation
+  de tutorat sur la page ; pas de notion d'activité « en séance » (le
+  formateur décide en séance, sans échéance).
+- **Activités modèles** : onglet « Activités » de la fiche formation
+  (coordinateur). Recopiées une fois à la création de chaque nouvelle
+  réalisation (nom, consignes, type lecture / remise / validation par le
+  formateur, facultative, échéance, préalables), puis adaptables sur la
+  réalisation. Ni les réalisations existantes ni un modèle modifié ensuite ne
+  changent. Le PDF lié et le seuil d'évaluation se règlent sur la réalisation.
