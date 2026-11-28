@@ -315,7 +315,11 @@ class TestTrainingMaterialHttp(MaterialCase, HttpCase):
         response = self.url_open(participant_url)
         self.assertEqual(response.status_code, 200)
         self.assertIn(session.name, response.text)
-        self.assertIn(session.meeting_url, response.text)
+        # The virtual classroom link is given from 15 minutes before the start to the end.
+        with patch("odoo.fields.Datetime.now", return_value=session.start_at - timedelta(minutes=30)):
+            self.assertNotIn(session.meeting_url, self.url_open(participant_url).text)
+        with patch("odoo.fields.Datetime.now", return_value=session.start_at - timedelta(minutes=10)):
+            self.assertIn(session.meeting_url, self.url_open(participant_url).text)
         self.assertNotIn(enrollment.instructor_summary, response.text)
         self.assertEqual(self.url_open(trainer_url).status_code, 404)
         self.authenticate(self.portal_b.login, self.portal_b.login)

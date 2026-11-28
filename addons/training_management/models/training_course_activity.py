@@ -84,7 +84,7 @@ class TrainingDelivery(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         deliveries = super().create(vals_list)
-        deliveries.filtered(lambda d: d.kind == "session")._copy_activity_templates()
+        deliveries._copy_activity_templates()
         return deliveries
 
     def _copy_activity_templates(self):
