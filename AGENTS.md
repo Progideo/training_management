@@ -49,7 +49,7 @@ Préserver les exigences suivantes :
 - Supports principalement PDF, quiz et examens blancs.
 - Examens blancs à questions choisies par le créateur, durée contrôlée, score et correction finale, tentatives illimitées.
 - Émargement électronique dès le lancement ; papier possible selon les cas.
-- Séparation TM/eLearning (cadrage consolidé v1 du 3 novembre 2026) : aucune reprise métier ni import Odoo 19. Les anciens outils de reprise restent historiques.
+- Séparation TM/eLearning (cadrage consolidé v1 du 3 novembre 2026, mis à jour le 28 novembre 2026) : TM ne contient aucun code de reprise ni d'import Odoo 19, et les anciens outils de reprise restent historiques. La reprise des anciennes sessions d'un exploitant (formations, comptes web, inscriptions et accès ; ni émargements, ni tentatives, ni attestations) relève de son dépôt d'exploitation et passe par les écrans et services standard de TM.
 - Bonnes pratiques qualité compatibles avec l’objectif Qualiopi, sans revendiquer une certification effective.
 
 Voir [la séparation TM/eLearning](docs/j1-shared-catalog.md) pour la cible à dix addons et les limites de la première tranche.
