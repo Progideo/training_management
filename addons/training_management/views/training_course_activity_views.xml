@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Activities defined on the training, copied into each new delivery. -->
+    <record id="view_training_course_form_activities" model="ir.ui.view">
+        <field name="name">training.course.form.activities</field>
+        <field name="model">training.course</field>
+        <field name="inherit_id" ref="training_catalog.view_training_course_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Learning Activities" name="learning_activities" groups="training_management.group_training_coordinator">
+                    <p class="text-muted">Copied into each new delivery of this training, where they can then be adapted. Existing deliveries are not changed.</p>
+                    <field name="learning_activity_template_ids">
+                        <list editable="bottom">
+                            <field name="sequence" widget="handle"/>
+                            <field name="name"/>
+                            <field name="criterion"/>
+                            <field name="optional"/>
+                            <field name="due_days"/>
+                            <field name="dependency_ids" widget="many2many_tags"/>
+                            <field name="instructions" optional="hide"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

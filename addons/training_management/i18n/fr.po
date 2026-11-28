@@ -3714,6 +3714,8 @@ msgstr "Envoyer les convocations / modifications"
 #: model:ir.model.fields,field_description:training_management.field_training_attendance__session_id
 #: model:ir.model.fields,field_description:training_management.field_training_attendance_edit__session_id
 #: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_finished
 msgid "Session"
 msgstr "Séance"
 
@@ -4841,6 +4843,7 @@ msgstr "Activité"
 #. module: training_management
 #. odoo-python
 #: code:addons/training_management/models/training_learning.py:0
+#: code:addons/training_management/models/training_course_activity.py:0
 msgid "Activity dependencies cannot form a cycle."
 msgstr "Les dépendances entre activités ne peuvent pas former de cycle."
 
@@ -4863,8 +4866,9 @@ msgstr ""
 #. module: training_management
 #. odoo-python
 #: code:addons/training_management/models/training_learning.py:0
+#: code:addons/training_management/models/training_course_activity.py:0
 msgid "An optional activity cannot block a required activity."
-msgstr ""
+msgstr "Une activité facultative ne peut pas bloquer une activité obligatoire."
 "Une activité facultative ne peut pas bloquer une activité obligatoire."
 
 #. module: training_management
@@ -4956,6 +4960,7 @@ msgstr ""
 
 #. module: training_management
 #: model:ir.model.fields,field_description:training_management.field_training_learning_activity__criterion
+#: model:ir.model.fields,field_description:training_management.field_training_course_activity__criterion
 msgid "Criterion"
 msgstr "Critère"
 
@@ -4976,11 +4981,13 @@ msgstr "Consultation déclarée le"
 
 #. module: training_management
 #: model:ir.model.fields.selection,name:training_management.selection__training_learning_activity__criterion__declaration
+#: model:ir.model.fields.selection,name:training_management.selection__training_course_activity__criterion__declaration
 msgid "Declared Consultation"
 msgstr "Consultation déclarée"
 
 #. module: training_management
 #: model:ir.model.fields,field_description:training_management.field_training_learning_activity__due_days
+#: model:ir.model.fields,field_description:training_management.field_training_course_activity__due_days
 msgid "Due After Access Opens (Days)"
 msgstr "Échéance après ouverture des accès (jours)"
 
@@ -5035,6 +5042,7 @@ msgstr "Référence technique de notification"
 #. module: training_management
 #: model:ir.model.fields.selection,name:training_management.selection__training_learning_activity__criterion__submission
 #: model:ir.model.fields.selection,name:training_management.selection__training_learning_entry__kind__submission
+#: model:ir.model.fields.selection,name:training_management.selection__training_course_activity__criterion__submission
 msgid "Exercise Submission"
 msgstr "Remise d’exercice"
 
@@ -5067,6 +5075,7 @@ msgstr "Tuteur individuel"
 #. module: training_management
 #: model:ir.model.fields,field_description:training_management.field_training_learning_activity__instructions
 #: model:ir.model.fields,field_description:training_management.field_training_intra_version__instructions
+#: model:ir.model.fields,field_description:training_management.field_training_course_activity__instructions
 msgid "Instructions"
 msgstr "Consignes"
 
@@ -5247,6 +5256,7 @@ msgstr "Ouvrir un PDF ne valide ni un acquis ni une présence."
 #. module: training_management
 #: model:ir.model.fields,field_description:training_management.field_training_learning_activity__optional
 #: model_terms:ir.ui.view,arch_db:training_management.portal_learning_content
+#: model:ir.model.fields,field_description:training_management.field_training_course_activity__optional
 msgid "Optional"
 msgstr "Facultatif"
 
@@ -5257,6 +5267,7 @@ msgstr "Échange précédent"
 
 #. module: training_management
 #: model:ir.model.fields,field_description:training_management.field_training_learning_activity__dependency_ids
+#: model:ir.model.fields,field_description:training_management.field_training_course_activity__dependency_ids
 msgid "Prerequisite Activities"
 msgstr "Activités préalables"
 
@@ -5521,6 +5532,7 @@ msgstr "Formations : relances d’inactivité configurées"
 
 #. module: training_management
 #: model:ir.model.fields.selection,name:training_management.selection__training_learning_activity__criterion__validation
+#: model:ir.model.fields.selection,name:training_management.selection__training_course_activity__criterion__validation
 msgid "Tutor Validation"
 msgstr "Validation du tuteur"
 
@@ -5674,6 +5686,7 @@ msgstr "Arrivée (minutes après le début)"
 #: model:ir.model.fields,field_description:training_management.field_training_dashboard_line__attendance
 #: model_terms:ir.ui.view,arch_db:training_management.dashboard_participant
 #: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_matrix
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_finished
 msgid "Attendance"
 msgstr "Présences"
 
@@ -5868,6 +5881,7 @@ msgstr "Mixte"
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.portal_attendance
 #: model_terms:ir.ui.view,arch_db:training_management.portal_training_attendance_link
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training
 msgid "My attendance"
 msgstr "Mes présences"
 
@@ -9930,6 +9944,7 @@ msgstr "Évaluation à terminer / valider"
 
 #. module: training_management
 #: model:ir.model.fields,field_description:training_management.field_training_dashboard_line__evaluations
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training
 msgid "Evaluations"
 msgstr "Évaluations"
 
@@ -14382,6 +14397,8 @@ msgstr ""
 #: code:addons/training_management/models/training_attendance_period.py:0
 #: model:ir.model.fields.selection,name:training_management.selection__training_attendance_edit__halfday__pm
 #: model_terms:ir.ui.view,arch_db:training_management.attendance_matrix_table
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_finished
 msgid "Afternoon"
 msgstr "Après-midi"
 
@@ -14471,6 +14488,8 @@ msgstr ""
 #: code:addons/training_management/models/training_attendance_period.py:0
 #: model:ir.model.fields.selection,name:training_management.selection__training_attendance_edit__halfday__am
 #: model_terms:ir.ui.view,arch_db:training_management.attendance_matrix_table
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_finished
 msgid "Morning"
 msgstr "Matin"
 
@@ -14807,6 +14826,8 @@ msgstr "Catalogue des formations"
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.portal_training_navigation
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_finished
 msgid "Training navigation"
 msgstr "Navigation des formations"
 
@@ -15007,6 +15028,7 @@ msgstr "Ma signature enregistrée"
 #: model_terms:ir.ui.view,arch_db:training_management.portal_personal_signature
 #: model_terms:ir.ui.view,arch_db:training_management.signature_home_link
 #: model:portal.entry,name:training_management.portal_entry_signature
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training
 msgid "My signature"
 msgstr "Ma signature"
 
@@ -15814,6 +15836,7 @@ msgstr "À faire maintenant"
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.portal_trainings
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training
 msgid "Show all actions"
 msgstr "Afficher toutes les actions"
 
@@ -15831,6 +15854,7 @@ msgstr "Toutes mes formations"
 #. odoo-python
 #: model_terms:ir.ui.view,arch_db:training_management.portal_trainings
 #: code:addons/training_management/controllers/courses_page.py:0
+#: model_terms:ir.ui.view,arch_db:training_management.portal_learning_content
 msgid "Open page"
 msgstr "Ouvrir"
 
@@ -16001,6 +16025,7 @@ msgstr "Tous mes cours en ligne"
 #: model_terms:ir.ui.view,arch_db:training_management.portal_training_paths
 #: code:addons/training_management/models/website_menu.py:0
 #: model:portal.entry,name:training_management.portal_entry_courses
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_finished
 msgid "My courses"
 msgstr "Mes cours"
 
@@ -16066,3 +16091,149 @@ msgstr "Toutes les formations que je supervise"
 #: model_terms:ir.ui.view,arch_db:training_management.portal_trainings
 msgid "My roles"
 msgstr "Mes rôles"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_finished
+msgid "Trainer"
+msgstr "Formateur"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training
+msgid "required done"
+msgstr "obligatoires faites"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training
+msgid "Access to materials"
+msgstr "Accès aux supports"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training
+msgid "Next session"
+msgstr "Prochaine séance"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training
+msgid "Join the virtual classroom"
+msgstr "Rejoindre la classe virtuelle"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training
+msgid "The link to join is available from"
+msgstr "Le lien pour rejoindre est disponible à partir du"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training
+msgid "To do"
+msgstr "À faire"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training
+msgid "Schedule and attendance"
+msgstr "Agenda et présences"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_finished
+msgid "Place"
+msgstr "Lieu"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_materials
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training
+msgid "Materials"
+msgstr "Supports"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/controllers/courses_page.py:0
+msgid "%(count)s days"
+msgstr "%(count)s jours"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/controllers/courses_page.py:0
+msgid "1 day"
+msgstr "1 jour"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/controllers/courses_page.py:0
+msgid "%(hours)s h"
+msgstr "%(hours)s h"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/controllers/courses_page.py:0
+msgid "Virtual classroom"
+msgstr "Classe virtuelle"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.view_training_course_form_activities
+msgid "Copied into each new delivery of this training, where they can then be adapted. Existing deliveries are not changed."
+msgstr "Recopiées dans chaque nouvelle réalisation de cette formation, où elles peuvent ensuite être adaptées. Les réalisations existantes ne changent pas."
+
+#. module: training_management
+#: model:ir.model.fields,field_description:training_management.field_training_course__learning_activity_template_ids
+msgid "Learning Activity Templates"
+msgstr "Activités modèles"
+
+#. module: training_management
+#: model:ir.model,name:training_management.model_training_course_activity
+msgid "Training Learning Activity Template"
+msgstr "Activité modèle de formation"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_course_activity.py:0
+msgid "Use non-negative deadlines."
+msgstr "Utilisez des échéances positives ou nulles."
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_course_activity.py:0
+msgid "Prerequisite activities must belong to the same training."
+msgstr "Les activités préalables doivent appartenir à la même formation."
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_course_activity.py:0
+msgid "Only the training coordinator may manage activity templates."
+msgstr "Seul le coordinateur de formation peut gérer les activités modèles."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.view_training_course_form_activities
+msgid "Learning Activities"
+msgstr "Activités"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/controllers/courses_page.py:0
+msgid "View"
+msgstr "Consulter"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_finished
+msgid "This training is finished. Its materials and activities are no longer available."
+msgstr "Cette formation est terminée. Ses supports et ses activités ne sont plus disponibles."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_finished
+msgid "No session."
+msgstr "Aucune séance."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_finished
+msgid "Evaluation results"
+msgstr "Résultats des évaluations"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_finished
+msgid "End-of-training documents"
+msgstr "Documents de fin de formation"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_finished
+msgid "Your certificate will appear here once it has been issued."
+msgstr "Votre attestation apparaîtra ici dès qu'elle aura été émise."

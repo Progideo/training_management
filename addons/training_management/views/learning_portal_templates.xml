@@ -6,11 +6,9 @@
             </t>
         </xpath>
     </template>
+    <!-- Kept for updates: the training page places activities and help itself. -->
     <template id="portal_learning_participant" inherit_id="portal_training" name="Participant Learning">
-        <xpath expr="//t[@t-call='training_management.portal_materials']" position="after">
-            <t t-set="is_tutor" t-value="False"/>
-            <t t-call="training_management.portal_learning_content"/>
-        </xpath>
+        <xpath expr="//t[@t-call='training_management.portal_materials']" position="after"><t/></xpath>
     </template>
     <template id="portal_learning_tutoring" name="My Tutoring Assignments">
         <t t-call="portal.portal_layout" additional_title.translate="My Tutoring Assignments">
@@ -29,7 +27,7 @@
         </t>
     </template>
     <template id="portal_learning_content" name="Learning and Private Help">
-        <section id="training-activities" class="mt-4" aria-label="Learning activities">
+        <section t-if="learning_part != 'help'" id="training-activities" class="mt-4" aria-label="Learning activities">
             <h2>Activities and progress</h2>
             <div t-if="learning['error']" class="alert alert-danger o_training_feedback" role="alert" t-out="learning['error']" tabindex="-1"/>
             <t t-if="learning['required']">
@@ -50,7 +48,7 @@
                 <p t-if="a['deadline']">Deadline: <t t-out="a['deadline']"/></p>
                 <p t-if="a['complete']" class="text-success">Completion criterion met.</p>
                 <p t-if="not a['available']">Complete the prerequisite activities first.</p>
-                <a t-if="a['material_url'] and a['available']" t-att-href="a['material_url']">Open the assigned PDF</a>
+                <a t-if="a['material_url'] and a['available']" t-att-href="a['material_url']" class="btn btn-outline-primary rounded-0">Open page</a>
                 <p t-if="a['criterion'] == 'evaluation'">This activity is completed when its assigned assessment reaches the required threshold.</p>
                 <form t-if="not is_tutor and a['available'] and a['criterion'] == 'declaration' and not a['complete']" t-att-action="learning_action" method="post" class="mt-2">
                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/><input type="hidden" name="kind" value="declaration"/><input type="hidden" name="activity_id" t-att-value="a['id']"/>
@@ -61,7 +59,7 @@
                 <t t-if="not is_tutor" t-call="training_management.portal_learning_work_form" a="a" learning="learning" learning_action="learning_action" is_tutor="is_tutor"/>
             </div>
         </section>
-        <section id="training-help" class="mt-4" aria-label="Private work and help">
+        <section t-if="learning_part != 'activities'" id="training-help" class="mt-4" aria-label="Private work and help">
             <h2>Private work and help</h2>
             <p t-if="not learning['has_tutor']" class="alert alert-info" role="status">A tutor has not yet been assigned. Your request will be kept; contact coordination for tutor assignment.</p>
             <p>Only the participant and the currently assigned tutor can read these exchanges.</p>

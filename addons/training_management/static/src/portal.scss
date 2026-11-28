@@ -66,3 +66,15 @@ body[class*="o_training_management"] {
     .tm_navigation { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: .75rem; }
     .tm_navigation > * { margin: 0 !important; }
 }
+
+// Training page: summary banner, next session, agenda.
+.o_training_page {
+    .o_training_page_banner { background: var(--light, #f8f9fa); }
+    .o_training_page_facts dt { font-size: .8rem; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
+    .o_training_page_facts dd { margin: 0; font-weight: 700; }
+    .o_training_page_next { border: var(--border-width, 1px) solid var(--border-color, #dee2e6); border-left: .3rem solid var(--primary, #0d6efd); }
+    .o_training_agenda td, .o_training_agenda th { white-space: normal; }
+    #training-activities .card, #training-help .card { border-radius: 0; }
+    [id] { scroll-margin-top: 6rem; }
+}
+

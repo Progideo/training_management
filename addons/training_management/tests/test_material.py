@@ -2,6 +2,7 @@
 
 from datetime import timedelta
 from io import BytesIO
+from types import SimpleNamespace
 from zipfile import ZipFile
 from unittest.mock import patch
 
@@ -10,6 +11,8 @@ from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import Form, HttpCase, tagged
 from odoo.tools.binary import BinaryBytes
 from odoo.tools.misc import limited_field_access_token
+
+from odoo.addons.training_management.controllers.material_portal import TrainingParticipantPortal
 
 from .test_enrollment import EnrollmentCase
 
@@ -315,7 +318,17 @@ class TestTrainingMaterialHttp(MaterialCase, HttpCase):
         response = self.url_open(participant_url)
         self.assertEqual(response.status_code, 200)
         self.assertIn(session.name, response.text)
-        self.assertIn(session.meeting_url, response.text)
+        # The virtual classroom link is given from 15 minutes before the start to the end.
+        with patch("odoo.fields.Datetime.now", return_value=session.start_at - timedelta(minutes=30)):
+            self.assertNotIn(session.meeting_url, self.url_open(participant_url).text)
+        portal = TrainingParticipantPortal()
+        current = SimpleNamespace(env=self.env(user=self.portal))
+        with patch("odoo.addons.training_management.controllers.courses_page.request", current):
+            soon = portal._training_next_session(session, "UTC", session.start_at - timedelta(minutes=10))
+            early = portal._training_next_session(session, "UTC", session.start_at - timedelta(minutes=30))
+        self.assertEqual(soon["meeting_url"], session.meeting_url)
+        self.assertFalse(early["meeting_url"])
+        self.assertTrue(early["opens"])
         self.assertNotIn(enrollment.instructor_summary, response.text)
         self.assertEqual(self.url_open(trainer_url).status_code, 404)
         self.authenticate(self.portal_b.login, self.portal_b.login)
