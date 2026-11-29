@@ -16242,15 +16242,7 @@ msgstr "Documents de fin de formation"
 msgid "Your certificate will appear here once it has been issued."
 msgstr "Votre attestation apparaîtra ici dès qu'elle aura été émise."
 
-#. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.portal_training
-msgid "Required activities"
-msgstr "Activités obligatoires"
 
-#. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.portal_training
-msgid "done"
-msgstr "réalisées"
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.portal_training
@@ -16376,3 +16368,8 @@ msgstr "Remplacé par une version plus récente validée"
 #: code:addons/training_management/models/training_testimonial.py:0
 msgid "This training cannot receive a public review."
 msgstr "Cette formation ne peut pas recevoir d'avis public."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training
+msgid "Required activities done"
+msgstr "Activités obligatoires réalisées"

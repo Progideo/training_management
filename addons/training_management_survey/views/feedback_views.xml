@@ -90,7 +90,7 @@
                     <p class="small mb-0 mt-1">Until <t t-out="item['due']"/></p>
                 </t>
                 <t t-elif="item['upcoming']">
-                    <span class="btn btn-outline-secondary rounded-0 disabled" aria-disabled="true">Evaluate the training</span>
+                    <div class="btn btn-outline-secondary rounded-0 disabled" aria-disabled="true">Evaluate the training</div>
                     <p class="small mb-0 mt-1">Available from <t t-out="item['opens']"/></p>
                 </t>
                 <p t-else="" class="small mb-0">This evaluation is closed.</p>
