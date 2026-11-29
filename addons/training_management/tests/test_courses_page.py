@@ -158,7 +158,7 @@ class TestCoursesPage(AttendanceCase, HttpCase):
         menus._training_courses_menu()
         menu = menus.search([("url", "=", "/my/trainings")], limit=1)
         self.assertEqual(menu.with_context(lang="fr_FR").name, "Mes formations")
-        self.assertEqual(menu.with_context(lang="en_US").name, "My trainings")
+        self.assertEqual(menu.with_context(lang="en_US").name, "My courses")
         # Former default labels (20.0.3.9.0, 20.0.3.9.1) are renamed; one edited in the site editor is kept.
         for former in ("My training", "Mes cours"):
             menu.with_context(lang="fr_FR").name = former

@@ -1,4 +1,4 @@
-"""Main menu entry renamed « My trainings », unless its label was changed in the editor."""
+"""Main menu entry renamed « Mes formations » in French, unless its label was changed in the editor."""
 
 from odoo import SUPERUSER_ID, api
 
