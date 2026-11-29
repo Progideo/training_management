@@ -218,6 +218,48 @@ class LearningService(models.AbstractModel):
             row["exam_url"] = (
                 f"/my/trainings/{enrollment.id}/exams/{activity.id}" if activity.training_exam_id else False
             )
+            if activity.training_exam_id:
+                # Mock exams have their own section on the training page.
+                exam = activity.training_exam_id
+                if exam.training_course_id:
+                    exam = self.env["training.exam.requirement"]._assigned_exam(enrollment, activity) or exam
+                attempts = (
+                    self.env["survey.user_input"]
+                    .sudo()
+                    .search([("training_enrollment_id", "=", enrollment.id), ("survey_id", "=", exam.id)])
+                )
+                score = self._evaluation_result(enrollment, activity)
+                now = fields.Datetime.now()
+                done = len(attempts.filtered(lambda a: a.state == "done"))
+                active = any(a.state != "done" and a.deadline and a.deadline > now for a in attempts)
+                obligation = (
+                    activity.exam_obligation
+                    if activity.training_exam_id.training_course_id
+                    else ("optional" if activity.optional else "pass")
+                )
+                env = self.env
+                parts = [
+                    {
+                        "optional": env._("Optional"),
+                        "complete": env._("Required: finish one attempt"),
+                    }.get(obligation, env._("Required: reach the success threshold")),
+                    env._("Done")
+                    if row.get("complete")
+                    else env._("In progress")
+                    if active
+                    else env._("Not passed yet")
+                    if done
+                    else env._("Not started"),
+                ]
+                if score is not None:
+                    parts.append(env._("best score %(score)s %%", score=round(score)))
+                if done:
+                    parts.append(env._("%(count)s attempt(s)", count=done))
+                row.update(
+                    own_section=True,
+                    exam_detail=" · ".join(parts),
+                    exam_button=env._("Resume") if active else env._("View results") if done else env._("Start"),
+                )
         return rows
 
 

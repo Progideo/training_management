@@ -152,7 +152,7 @@ class TrainingCoursesMixin:
         return {
             "id": enrollment.id,
             "name": delivery.name,
-            "programme": enrollment.program_id.title,
+            "programme": self._course_title(enrollment),
             "status": status,
             "kind": status,
             "label": label,
@@ -166,6 +166,12 @@ class TrainingCoursesMixin:
             "next_label": format_datetime(env, nxt.start_at, tz=tz, dt_format="EEE d MMM · HH:mm") if nxt else "",
             "url": f"/my/trainings/{enrollment.id}",
         }
+
+    @staticmethod
+    def _course_title(enrollment):
+        """Name of the standard course; a programme version title only names the version."""
+        program = enrollment.program_id
+        return program.course_id.name or program.title
 
     @staticmethod
     def _course_finished(enrollment):
@@ -504,7 +510,40 @@ class TrainingCoursesMixin:
             "page_todo": self._training_page_todo(enrollment, learning, now),
             "agenda": self._training_agenda(enrollment, sessions, tz),
             "evaluations": self._training_evaluations(enrollment),
+            **self._training_follow_up(enrollment),
         }
+
+    def _training_follow_up(self, enrollment):
+        """Sections kept on the page of an ongoing or finished training."""
+        env = request.env
+        values = {
+            "documents": self._training_documents(enrollment),
+            "practice": [
+                row
+                for row in env["training.practice.action"]._portal_rows()
+                if row["enrollment_id"] == enrollment.id and row["role"] == "participant"
+            ],
+            "public_review": env["training.publication"]._participant_review_state(enrollment),
+            "complaint_url": f"/my/training-complaints/new?enrollment_id={enrollment.id}"
+            if env["training.enrollment"]
+            .sudo()
+            .search_count(env["training.quality.service"]._enrollment_domain() + [("id", "=", enrollment.id)], limit=1)
+            else False,
+        }
+        values.update(env["training.portal.navigation"]._training_page_extra(enrollment))
+        return values
+
+    @staticmethod
+    def _training_documents(enrollment):
+        env = request.env
+        policy = env["training.document.policy"]
+        return [
+            {"name": d.filename, "url": f"/web/content/training.document/{d.id}/data/{d.filename}?download=true"}
+            for d in env["training.document"]
+            .sudo()
+            .search([("dossier_id.enrollment_id", "=", enrollment.id)], order="created_at desc, id desc")
+            if policy._can_read(d)
+        ]
 
     @staticmethod
     def _training_summary(enrollment, sessions, tz, row):
@@ -524,7 +563,7 @@ class TrainingCoursesMixin:
         return {
             "label": row["label"],
             "kind": row["kind"],
-            "programme": enrollment.program_id.title,
+            "programme": TrainingCoursesMixin._course_title(enrollment),
             "facts": " · ".join(facts),
             "dates": row["detail"].split(" · ")[0] if sessions else "",
             "trainers": ", ".join(sessions.instructor_id.mapped("name")),
@@ -541,20 +580,12 @@ class TrainingCoursesMixin:
             "start_at"
         )
         row = self._course_finished_row(enrollment, now)
-        policy = env["training.document.policy"]
-        documents = [
-            {"name": d.filename, "url": f"/web/content/training.document/{d.id}/data/{d.filename}?download=true"}
-            for d in env["training.document"]
-            .sudo()
-            .search([("dossier_id.enrollment_id", "=", enrollment.id)], order="created_at desc, id desc")
-            if policy._can_read(d)
-        ]
         return {
             "name": delivery.name,
             "summary": self._training_summary(enrollment, sessions, tz, row),
             "agenda": self._training_agenda(enrollment, sessions, tz, history=True),
             "evaluations": self._training_evaluations(enrollment, history=True),
-            "documents": documents,
+            **self._training_follow_up(enrollment),
         }
 
     def _training_next_session(self, sessions, tz, now):

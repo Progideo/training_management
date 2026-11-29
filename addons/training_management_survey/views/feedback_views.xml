@@ -30,8 +30,8 @@
     </template>
     <template id="portal_feedback" name="Feedback Questionnaire">
         <t t-call="portal.portal_layout" additional_title.translate="Feedback Questionnaire">
-        <t t-call="training_management.portal_training_navigation"/><a href="/my/training-feedback">My training feedback</a><h1 t-out="name"/>
-        <p>Version <t t-out="version"/> — <t t-out="purpose"/> — Deadline (UTC): <t t-out="due"/></p><p t-out="criteria"/>
+        <t t-call="training_management.portal_training_navigation"/><a href="/my/trainings">My courses</a><h1 t-out="name"/>
+        <p><t t-out="purpose"/> — Deadline: <t t-out="due"/></p><p t-out="criteria"/>
         <p t-if="anonymous">Anonymous collection. Individual response tracking is unavailable. Do not enter names, email addresses or identifying details in free text. Reminders are collective, even if you have already replied.</p>
         <div t-if="message or error" id="feedback-message" tabindex="-1" autofocus="autofocus" t-att-role="'alert' if error else 'status'" t-att-class="'alert alert-danger' if error else 'alert alert-success'" t-out="error or message"/>
         <form t-if="available and not completed" method="post" t-att-action="'/my/training-feedback/%s#feedback-message' % campaign_id">
@@ -40,7 +40,18 @@
             <t t-if="q['type'] in ('simple_choice', 'multiple_choice')"><label t-foreach="q['choices']" t-as="choice" class="d-block py-2"><input t-att-type="'radio' if q['type'] == 'simple_choice' else 'checkbox'" t-att-name="'q_%s' % q['id']" t-att-value="choice['id']" t-att-checked="str(choice['id']) in form_values.get('q_%s' % q['id'], [])"/> <span t-out="choice['label']"/></label></t>
             <label t-else="" class="d-block">Your answer<textarea class="form-control" t-att-name="'q_%s' % q['id']" t-out="form_values.get('q_%s' % q['id'], [''])[0]"/></label></fieldset>
             <button class="btn btn-primary mb-3" name="operation" value="submit" type="submit">Submit feedback</button> <button t-if="not anonymous" class="btn btn-secondary mb-3" name="operation" value="save" type="submit">Save and resume later</button>
-        </form><p t-if="not available">This feedback campaign is not open.</p>
+        </form><p t-if="not available and not completed">This feedback campaign is not open.</p>
+        <section t-if="completed and not anonymous" id="feedback-answers" class="border p-3 mb-3">
+            <h2 class="h4">My answers</h2>
+            <div t-foreach="questions" t-as="q" class="mb-3">
+                <p class="fw-bold mb-1" t-out="q['title']"/>
+                <t t-set="given" t-value="form_values.get('q_%s' % q['id'], [])"/>
+                <ul t-if="q['type'] in ('simple_choice', 'multiple_choice')" class="mb-0">
+                    <li t-foreach="q['choices']" t-as="choice" t-if="str(choice['id']) in given" t-out="choice['label']"/>
+                </ul>
+                <p t-else="" class="mb-0 text-break" style="white-space:pre-wrap" t-out="given[0] if given else ''"/>
+            </div>
+        </section>
     </t>
     </template>
     <template id="portal_feedback_summary" name="Feedback Summary">
@@ -67,5 +78,33 @@
                 </section>
             </div>
         </t>
+    </template>
+    <template id="training_page_feedback_block" name="Training Page: Evaluate the Training Block">
+        <section t-if="feedback" id="training-feedback" class="o_training_courses_block">
+            <h2 class="h5">Evaluate the training</h2>
+            <div t-foreach="feedback" t-as="item" class="mb-3">
+                <p t-if="item['delayed']" class="small fw-bold mb-1">Follow-up evaluation</p>
+                <a t-if="item['completed']" t-att-href="item['url']" class="btn btn-outline-primary rounded-0">View my evaluation</a>
+                <t t-elif="item['open']">
+                    <a t-att-href="item['url']" class="btn btn-primary rounded-0">Evaluate the training</a>
+                    <p class="small mb-0 mt-1">Until <t t-out="item['due']"/></p>
+                </t>
+                <t t-elif="item['upcoming']">
+                    <span class="btn btn-outline-secondary rounded-0 disabled" aria-disabled="true">Evaluate the training</span>
+                    <p class="small mb-0 mt-1">Available from <t t-out="item['opens']"/></p>
+                </t>
+                <p t-else="" class="small mb-0">This evaluation is closed.</p>
+            </div>
+        </section>
+    </template>
+    <template id="training_page_feedback_active" inherit_id="training_management.portal_training" name="Training Page: Feedback">
+        <xpath expr="//div[@id='training-evaluations-more']" position="inside">
+            <t t-call="training_management_survey.training_page_feedback_block"/>
+        </xpath>
+    </template>
+    <template id="training_page_feedback_finished" inherit_id="training_management.portal_training_finished" name="Finished Training Page: Feedback">
+        <xpath expr="//div[@id='training-evaluations-more']" position="inside">
+            <t t-call="training_management_survey.training_page_feedback_block"/>
+        </xpath>
     </template>
 </odoo>

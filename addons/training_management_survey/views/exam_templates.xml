@@ -25,18 +25,24 @@
     </t>
   </template>
   <template id="learning_exam_link" inherit_id="training_management.portal_learning_content" name="Mock Exam Access">
-    <xpath expr="//p[@t-if=&quot;a['criterion'] == 'evaluation'&quot;]" position="replace">
-      <p t-if="a['criterion'] == 'evaluation' and not a['complete']">
-        <t t-if="a.get('exam_obligation') == 'optional'">Optional exam: it does not block completion.</t>
-        <t t-elif="a.get('exam_obligation') == 'complete'">Finish one attempt; an expired attempt also counts once closed.</t>
-        <t t-else="">Reach the assigned exam version's success threshold.</t>
-      </p>
-    </xpath>
-    <xpath expr="//section[1]" position="inside">
-      <p t-foreach="learning['activities']" t-as="a" t-if="not is_tutor and a.get('exam_url')">
-        <a class="btn btn-outline-primary" t-att-href="a['exam_url']">Mock exam: <t t-out="a['name']" />
-        </a>
-      </p>
+    <!-- Mock exams are listed in their own section of the training page. -->
+    <xpath expr="//section[1]" position="inside"><t/></xpath>
+  </template>
+  <template id="training_page_exams" inherit_id="training_management.portal_training" name="Training Page: Mock Exams">
+    <xpath expr="//div[@id='training-exams-block']" position="replace">
+      <t t-set="exams" t-value="[a for a in learning['activities'] if a.get('exam_url')]"/>
+      <section t-if="exams" id="training-exams" class="o_training_courses_block">
+        <h2 class="h4">Mock exams</h2>
+        <ul class="list-unstyled o_training_course_rows mb-0">
+          <li t-foreach="exams" t-as="exam" class="o_training_course_row d-flex flex-wrap align-items-center gap-3 p-3">
+            <div class="flex-grow-1">
+              <strong t-out="exam['name']"/>
+              <div class="small" t-out="exam['exam_detail']"/>
+            </div>
+            <a t-att-href="exam['exam_url']" t-attf-class="btn rounded-0 #{'btn-outline-primary' if exam['complete'] else 'btn-primary'}" t-out="exam['exam_button']"/>
+          </li>
+        </ul>
+      </section>
     </xpath>
   </template>
   <template id="exam_start" name="Mock Exam Attempts">

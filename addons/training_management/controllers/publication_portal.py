@@ -78,6 +78,7 @@ class PublicationPortal(http.Controller):
                             "identify_client": row.identify_client,
                             "can_consent": can_consent,
                             "can_withdraw": row.state != "withdrawn",
+                            "back": f"/my/trainings/{row.enrollment_id.id}" if row.kind == "review" else False,
                         },
                         "error": error,
                     },
@@ -85,6 +86,21 @@ class PublicationPortal(http.Controller):
             )
         except (AccessError, MissingError):
             raise request.not_found() from None
+
+    @http.route(
+        "/my/trainings/<int:enrollment_id>/public-review", type="http", auth="user", website=True, methods=["POST"]
+    )
+    def public_review(self, enrollment_id, **kwargs):
+        """Open the version of the public review the participant writes or modifies."""
+        enrollment = request.env["training.document.policy"]._enrollments().filtered(lambda e: e.id == enrollment_id)
+        if not enrollment:
+            raise request.not_found()
+        try:
+            with request.env.cr.savepoint():
+                review = request.env["training.publication"]._participant_review(enrollment)
+        except AccessError:
+            raise request.not_found() from None
+        return request.redirect("/my/training-publications/%s" % review.id, code=303)
 
     @http.route(
         "/my/training-publications/<int:publication_id>", type="http", auth="user", website=True, methods=["POST"]

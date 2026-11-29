@@ -7,7 +7,6 @@ from odoo.http.stream import content_disposition
 from odoo.tools.misc import format_datetime
 
 from .courses_page import TrainingCoursesMixin
-from .portal_utils import portal_datetime
 
 
 class TrainingParticipantPortal(TrainingCoursesMixin, http.Controller):
@@ -55,7 +54,9 @@ class TrainingParticipantPortal(TrainingCoursesMixin, http.Controller):
             else False,
             "materials": self._material_rows(delivery),
             "enrollment_id": enrollment.id,
-            "access_end": portal_datetime(enrollment.access_end, timezone=tz) if enrollment.access_end else False,
+            "access_end": format_datetime(request.env, enrollment.access_end, tz=tz, dt_format="d MMMM y")
+            if enrollment.access_end
+            else False,
             "has_tutoring": bool(
                 request.env["training.tutoring.entitlement"]
                 .sudo()

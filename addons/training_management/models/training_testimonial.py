@@ -8,6 +8,7 @@ from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.addons.training_catalog.models.training_deletion import require_evidence_deletion
 
+
 COORDINATOR = "training_management.group_training_coordinator"
 MODERATOR = "training_management.group_training_publication_moderator"
 CONTENT = {"name", "body", "public_context", "participation_month", "identify_client", "confidential"}
@@ -346,6 +347,109 @@ class Testimonial(models.Model):
         return True
 
     @api.private
+    def _participant_reviews(self, enrollment):
+        user = self.env.user
+        return self.sudo().search(
+            [
+                ("kind", "=", "review"),
+                ("enrollment_id", "=", enrollment.id),
+                ("owner_id", "=", user.id),
+                ("owner_partner_id", "=", user.partner_id.id),
+            ],
+            order="id desc",
+        )
+
+    @api.private
+    def _participant_review_state(self, enrollment):
+        """Public review of the current participant for one training, for the training page.
+
+        Any participant with validated attendance can write a review of a public programme.
+        Each version is consented by its owner and always moderated before publication.
+        """
+        enrollment = enrollment.sudo()
+        user = self.env.user
+        program = enrollment.program_id.sudo()
+        if (
+            enrollment.user_id != user
+            or enrollment.participant_id != user.partner_id
+            or not (program.state == "published" and program.public_catalogue and program.course_id.active)
+        ):
+            return False
+        reviews = self._participant_reviews(enrollment)
+        state = next(
+            (key for key in ("invited", "submitted", "published") if reviews.filtered(lambda r, k=key: r.state == k)),
+            "none",
+        )
+        attended = bool(self.new({"enrollment_id": enrollment.id})._attendance()["minutes"])
+        return {
+            "state": state,
+            "can_write": attended and self.env["training.learning.service"]._is_participant(enrollment),
+            "attended": attended,
+            "url": f"/my/trainings/{enrollment.id}/public-review",
+        }
+
+    @api.private
+    def _participant_review(self, enrollment):
+        """Version of the public review the current participant writes: the pending draft or a new one."""
+        state = self._participant_review_state(enrollment)
+        if not state or not state["can_write"]:
+            raise AccessError(self.env._("This training cannot receive a public review."))
+        enrollment = enrollment.sudo()
+        reviews = self._participant_reviews(enrollment)
+        draft = reviews.filtered(lambda r: r.state == "invited")[:1]
+        if draft:
+            return draft
+        previous = reviews.filtered(lambda r: r.state in ("submitted", "published"))[:1]
+        clean = {k: v for k, v in self.env.context.items() if not k.startswith("default_")}
+        # A participant starts its own review; the staff-only create() is bypassed on purpose.
+        # pylint: disable-next=context-overridden,super-method-mismatch
+        review = super(Testimonial, self.sudo().with_context(clean)).create(
+            [
+                {
+                    "name": self.env._("Public review — %(training)s", training=enrollment.delivery_id.name),
+                    "kind": "review",
+                    "delivery_id": enrollment.delivery_id.id,
+                    "enrollment_id": enrollment.id,
+                    "state": "draft",
+                }
+            ]
+        )
+        facts = review._attendance()
+        owner = self.env.user
+        review._store(
+            {
+                "state": "invited",
+                "owner_id": owner.id,
+                "owner_partner_id": owner.partner_id.id,
+                "public_context": enrollment.program_id.course_id.name or enrollment.program_id.title,
+                "participation_month": facts["month"],
+                "participation_snapshot": facts,
+                # A modification starts from the text of the previous version.
+                "body": previous.body or False,
+                "confidential": False,
+                "consent_wording": review.with_context(lang=owner.partner_id.lang or self.env.lang)._terms(),
+            },
+            self.env._("Public review started by its owner"),
+        )
+        return review
+
+    @api.private
+    def _retire_older_reviews(self, states, reason):
+        """Withdraw the owner's older versions in ``states`` once a newer one replaces them."""
+        for review in self:
+            older = review.sudo().search(
+                [
+                    ("kind", "=", "review"),
+                    ("enrollment_id", "=", review.enrollment_id.id),
+                    ("owner_id", "=", review.owner_id.id),
+                    ("state", "in", states),
+                    ("id", "<", review.id),
+                ]
+            )
+            for row in older:
+                row._store({"state": "withdrawn"}, reason)
+
+    @api.private
     def _consent(self, *, definition, body="", identity="anonymous", accepted=False, identity_accepted=False):
         self._owner(grant=True)
         self._lock()
@@ -388,6 +492,8 @@ class Testimonial(models.Model):
                 )
             values.update(state="authorized", identity_mode="name" if self.identify_client else "anonymous")
         self._store(values, self.env._("Exact version authorized by its owner"))
+        if self.kind == "review":
+            self._retire_older_reviews(["submitted"], self.env._("Replaced by a newer version of its owner"))
         return self
 
     def action_publish(self):
@@ -417,6 +523,9 @@ class Testimonial(models.Model):
             {"state": "published", "published_at": fields.Datetime.now(), "moderated_by_id": self.env.uid},
             self.moderation_reason,
         )
+        if self.kind == "review":
+            # The newly moderated version replaces the version already on the catalogue.
+            self._retire_older_reviews(["published"], self.env._("Replaced by a newer moderated version"))
         return True
 
     def action_reject(self):

@@ -8,6 +8,62 @@
         </li>
         </ul>
     </template>
+    <!-- Practice plan and end-of-training documents of one training. -->
+    <template id="portal_training_follow_up" name="Training: practice and documents">
+        <section t-if="practice" id="training-practice" class="o_training_courses_block">
+            <h2 class="h4">Putting into practice</h2>
+            <ul class="list-unstyled o_training_course_rows mb-0">
+                <li t-foreach="practice" t-as="plan" class="o_training_course_row d-flex flex-wrap align-items-center gap-3 p-3">
+                    <div class="flex-grow-1">
+                        <strong t-out="plan['name']"/>
+                        <div class="small">Due <t t-out="plan['due']" t-options="{'widget': 'date'}"/> · <t t-out="plan['state_label']"/></div>
+                    </div>
+                    <a t-att-href="'/my/training-practice#practice_body_%s' % plan['id']" t-attf-class="btn rounded-0 #{'btn-primary' if plan['state'] == 'planned' else 'btn-outline-primary'}">
+                        <t t-if="plan['state'] == 'planned'">Report</t><t t-else="">View</t>
+                    </a>
+                </li>
+            </ul>
+        </section>
+        <section t-if="documents or documents_always" id="training-documents" class="o_training_courses_block">
+            <h2 class="h4">End-of-training documents</h2>
+            <p t-if="not documents" class="mb-0 small">Your certificate will appear here once it has been issued.</p>
+            <ul t-else="" class="list-unstyled o_training_course_rows mb-0">
+                <li t-foreach="documents" t-as="document" class="o_training_course_row d-flex flex-wrap align-items-center gap-3 p-3">
+                    <strong class="flex-grow-1 text-break" t-out="document['name']"/>
+                    <a t-att-href="document['url']" class="btn btn-outline-primary rounded-0">Download</a>
+                </li>
+            </ul>
+        </section>
+    </template>
+
+    <!-- Public review of the participant: always moderated before publication. -->
+    <template id="portal_training_review" name="Training: public review">
+        <section t-if="public_review" id="training-public-review" class="o_training_courses_block">
+            <h2 class="h5">Give my opinion publicly</h2>
+            <p class="small mb-2">
+                <t t-if="public_review['state'] == 'invited'">Your review is started but not sent yet.</t>
+                <t t-elif="public_review['state'] == 'submitted'">Your review is awaiting validation before publication.</t>
+                <t t-elif="public_review['state'] == 'published'">Your review is published in the catalogue.</t>
+                <t t-elif="public_review['attended']">Share your opinion on the catalogue. It is always validated before publication.</t>
+                <t t-else="">Available once your first attendance is validated.</t>
+            </p>
+            <form t-if="public_review['can_write']" t-att-action="public_review['url']" method="post">
+                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                <button type="submit" class="btn btn-outline-primary rounded-0">
+                    <t t-if="public_review['state'] == 'invited'">Continue my review</t>
+                    <t t-elif="public_review['state'] in ('submitted', 'published')">Modify my review</t>
+                    <t t-else="">Write my review</t>
+                </button>
+            </form>
+        </section>
+    </template>
+
+    <template id="portal_training_complaint" name="Training: complaint">
+        <section t-if="complaint_url" id="training-complaint" class="o_training_courses_block">
+            <a t-att-href="complaint_url" class="btn btn-outline-secondary rounded-0">Make a complaint</a>
+        </section>
+    </template>
+
     <template id="portal_training_finished" name="My Finished Training">
         <t t-call="website.layout" additional_title="name">
             <div id="wrap" class="o_training_courses o_training_page o_training_page_finished">
@@ -53,15 +109,12 @@
                                     </li>
                                 </ul>
                             </section>
+                            <t t-call="training_management.portal_training_follow_up" documents_always="True"/>
                         </div>
                         <aside class="col-lg-4 d-flex flex-column gap-4">
-                            <section id="training-documents" class="o_training_courses_block">
-                                <h2 class="h5">End-of-training documents</h2>
-                                <ul t-if="documents" class="list-unstyled mb-0">
-                                    <li t-foreach="documents" t-as="document" class="mb-2"><a t-att-href="document['url']" t-out="document['name']"/></li>
-                                </ul>
-                                <p t-else="" class="mb-0 small">Your certificate will appear here once it has been issued.</p>
-                            </section>
+                            <div id="training-evaluations-more"/>
+                            <t t-call="training_management.portal_training_review"/>
+                            <t t-call="training_management.portal_training_complaint"/>
                         </aside>
                     </div>
                 </div>
@@ -84,8 +137,8 @@
                         <p class="mb-3"><t t-out="summary['facts']"/><t t-if="summary['facts'] and summary['dates']"> · </t><t t-out="summary['dates']"/></p>
                         <dl class="o_training_page_facts d-flex flex-wrap gap-4 mb-0">
                             <div t-if="summary['trainers']"><dt>Trainer</dt><dd t-out="summary['trainers']"/></div>
-                            <div t-if="summary['progress']"><dt>Activities</dt><dd><t t-out="summary['progress']"/> <span class="small">required done</span></dd></div>
-                            <div t-if="access_end"><dt>Access to materials</dt><dd><t t-out="access_end"/></dd></div>
+                            <div t-if="summary['progress']"><dt>Required activities</dt><dd><t t-out="summary['progress']"/> <span class="small">done</span></dd></div>
+                            <div t-if="access_end"><dt>Access to materials</dt><dd>Until <t t-out="access_end"/></dd></div>
                         </dl>
                     </section>
                     <nav aria-label="Training sections" class="o_training_courses_roles d-flex flex-wrap gap-2 mb-4">
@@ -126,8 +179,10 @@
                                 <t t-call="training_management.portal_materials"/>
                                 <a t-if="programme_url" t-att-href="programme_url" class="btn btn-outline-primary rounded-0 mt-2">Download Programme PDF</a>
                             </section>
+                            <div id="training-exams-block"/>
                             <t t-set="is_tutor" t-value="False"/>
                             <t t-call="training_management.portal_learning_content" learning_part="'activities'"/>
+                            <t t-call="training_management.portal_training_follow_up"/>
                         </div>
                         <aside class="col-lg-4 d-flex flex-column gap-4">
                             <section t-if="evaluations" id="training-evaluations" class="o_training_courses_block">
@@ -140,8 +195,9 @@
                                 </ul>
                             </section>
                             <div id="training-evaluations-more"/>
+                            <t t-call="training_management.portal_training_review"/>
                             <t t-call="training_management.portal_learning_content" learning_part="'help'"/>
-                            <t t-call="training_management.portal_training_more_links"/>
+                            <t t-call="training_management.portal_training_complaint"/>
                         </aside>
                     </div>
                 </div>

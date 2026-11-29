@@ -8,6 +8,11 @@ class TrainingPortalNavigation(models.AbstractModel):
     _description = "Authorized Training Portal Navigation"
 
     @api.private
+    def _training_page_extra(self, enrollment):
+        """Values that optional modules add to the page of one training of the current person."""
+        return {}
+
+    @api.private
     def _links(self):
         user = self.env.user
         if not user.active or user._is_public():
