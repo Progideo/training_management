@@ -137,7 +137,7 @@
                         <p class="mb-3"><t t-out="summary['facts']"/><t t-if="summary['facts'] and summary['dates']"> · </t><t t-out="summary['dates']"/></p>
                         <dl class="o_training_page_facts d-flex flex-wrap gap-4 mb-0">
                             <div t-if="summary['trainers']"><dt>Trainer</dt><dd t-out="summary['trainers']"/></div>
-                            <div t-if="summary['progress']"><dt>Required activities</dt><dd><t t-out="summary['progress']"/> <span class="small">done</span></dd></div>
+                            <div t-if="summary['progress']"><dt>Required activities done</dt><dd t-out="summary['progress']"/></div>
                             <div t-if="access_end"><dt>Access to materials</dt><dd>Until <t t-out="access_end"/></dd></div>
                         </dl>
                     </section>
