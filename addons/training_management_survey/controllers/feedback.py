@@ -1,6 +1,7 @@
 """Account-bound feedback: no invitation tokens and no individual anonymous status."""
 
 from odoo import http, fields
+from odoo.tools.misc import format_datetime
 from odoo.http import request
 from odoo.exceptions import AccessError, MissingError, ValidationError
 from odoo.addons.portal.controllers.portal import pager as portal_pager
@@ -64,7 +65,7 @@ class FeedbackPortal(http.Controller):
                     )
                     completed = submit
                     if submit:
-                        form_values = {}
+                        form_values = service._own_answers(campaign)[0]
                 except (ValidationError, ValueError) as exc:
                     error = str(exc) if isinstance(exc, ValidationError) else request.env._("Choose valid answers.")
             questions = [
@@ -86,7 +87,9 @@ class FeedbackPortal(http.Controller):
                     campaign.purpose
                 ],
                 "criteria": campaign.feedback_id.criteria,
-                "due": campaign.due_at,
+                "due": format_datetime(
+                    request.env, campaign.due_at, tz=request.env.user.tz or "UTC", dt_format="d MMMM y, HH:mm"
+                ),
                 "anonymous": campaign.anonymous,
                 "completed": completed,
                 "available": campaign.state == "open" and campaign.opens_at <= now <= campaign.due_at,

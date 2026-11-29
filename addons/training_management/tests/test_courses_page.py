@@ -216,3 +216,20 @@ class TestCoursesPage(AttendanceCase, HttpCase):
             tree = self.page(self.portal)
             self.assertFalse(tree.xpath(f"//a[@href='/my/trainings/{enrollment.id}']"))
             self.assertEqual(self.url_open(f"/my/trainings/{enrollment.id}").status_code, 404)
+
+    def test_training_page_title_access_and_follow_up(self):
+        delivery, _session, enrollment = self.scheduled()
+        self.page(self.portal)
+        response = self.url_open(f"/my/trainings/{enrollment.id}")
+        self.assertEqual(response.status_code, 200)
+        page = html.fromstring(response.content)
+        self.assertEqual(
+            page.xpath("string(//section[contains(@class, 'o_training_page_banner')]//h1)").strip(),
+            delivery.program_id.course_id.name,
+            "the course name is the title, not the version title",
+        )
+        self.assertFalse(page.xpath("//section[@id='training-related']"), "no related pages block")
+        complaint = page.xpath("//section[@id='training-complaint']//a/@href")
+        self.assertEqual(complaint, [f"/my/training-complaints/new?enrollment_id={enrollment.id}"])
+        form = html.fromstring(self.url_open(complaint[0]).content)
+        self.assertEqual(form.xpath("//select[@name='enrollment_id']/option[@selected]/@value"), [str(enrollment.id)])

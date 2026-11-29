@@ -598,7 +598,9 @@ msgid "Results by theme"
 msgstr "Résultats par thème"
 
 #. module: training_management_survey
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:training_management_survey.exam_start
+#: code:addons/training_management_survey/models/service.py:0
 msgid "Resume"
 msgstr "Reprendre"
 
@@ -1803,8 +1805,10 @@ msgid "Detailed exam content is closed after access expiry."
 msgstr "Le détail des examens n’est plus accessible après la fin d’accès."
 
 #. module: training_management_survey
+#. odoo-python
 #: model:ir.model.fields.selection,name:training_management_survey.selection__training_learning_activity__exam_obligation__optional
 #: model:ir.model.fields.selection,name:training_management_survey.selection__training_exam_requirement__obligation__optional
+#: code:addons/training_management_survey/models/service.py:0
 msgid "Optional"
 msgstr "Facultatif"
 
@@ -1842,5 +1846,111 @@ msgstr "Tentatives d’examen blanc"
 
 #. module: training_management_survey
 #: model_terms:ir.ui.view,arch_db:training_management_survey.exam_start
+#: model_terms:ir.ui.view,arch_db:training_management_survey.portal_feedback
 msgid "My courses"
 msgstr "Mes cours"
+
+#. module: training_management_survey
+#: model_terms:ir.ui.view,arch_db:training_management_survey.training_page_exams
+msgid "Mock exams"
+msgstr "Examens blancs"
+
+#. module: training_management_survey
+#. odoo-python
+#: code:addons/training_management_survey/models/service.py:0
+msgid "Required: finish one attempt"
+msgstr "Obligatoire : terminer une tentative"
+
+#. module: training_management_survey
+#. odoo-python
+#: code:addons/training_management_survey/models/service.py:0
+msgid "Required: reach the success threshold"
+msgstr "Obligatoire : atteindre le seuil de réussite"
+
+#. module: training_management_survey
+#. odoo-python
+#: code:addons/training_management_survey/models/service.py:0
+msgid "Done"
+msgstr "Validé"
+
+#. module: training_management_survey
+#. odoo-python
+#: code:addons/training_management_survey/models/service.py:0
+msgid "In progress"
+msgstr "En cours"
+
+#. module: training_management_survey
+#. odoo-python
+#: code:addons/training_management_survey/models/service.py:0
+msgid "Not passed yet"
+msgstr "Pas encore réussi"
+
+#. module: training_management_survey
+#. odoo-python
+#: code:addons/training_management_survey/models/service.py:0
+msgid "Not started"
+msgstr "Pas commencé"
+
+#. module: training_management_survey
+#. odoo-python
+#: code:addons/training_management_survey/models/service.py:0
+msgid "best score %(score)s %%"
+msgstr "meilleur score %(score)s %%"
+
+#. module: training_management_survey
+#. odoo-python
+#: code:addons/training_management_survey/models/service.py:0
+msgid "%(count)s attempt(s)"
+msgstr "%(count)s tentative(s)"
+
+#. module: training_management_survey
+#. odoo-python
+#: code:addons/training_management_survey/models/service.py:0
+msgid "View results"
+msgstr "Voir les résultats"
+
+#. module: training_management_survey
+#. odoo-python
+#: code:addons/training_management_survey/models/service.py:0
+msgid "Start"
+msgstr "Commencer"
+
+#. module: training_management_survey
+#: model_terms:ir.ui.view,arch_db:training_management_survey.training_page_feedback_block
+msgid "Evaluate the training"
+msgstr "Évaluer la formation"
+
+#. module: training_management_survey
+#: model_terms:ir.ui.view,arch_db:training_management_survey.training_page_feedback_block
+msgid "Follow-up evaluation"
+msgstr "Évaluation à froid"
+
+#. module: training_management_survey
+#: model_terms:ir.ui.view,arch_db:training_management_survey.training_page_feedback_block
+msgid "View my evaluation"
+msgstr "Consulter mon évaluation"
+
+#. module: training_management_survey
+#: model_terms:ir.ui.view,arch_db:training_management_survey.training_page_feedback_block
+msgid "Until"
+msgstr "Jusqu'au"
+
+#. module: training_management_survey
+#: model_terms:ir.ui.view,arch_db:training_management_survey.training_page_feedback_block
+msgid "Available from"
+msgstr "Disponible à partir du"
+
+#. module: training_management_survey
+#: model_terms:ir.ui.view,arch_db:training_management_survey.training_page_feedback_block
+msgid "This evaluation is closed."
+msgstr "Cette évaluation est close."
+
+#. module: training_management_survey
+#: model_terms:ir.ui.view,arch_db:training_management_survey.portal_feedback
+msgid "Deadline:"
+msgstr "Échéance :"
+
+#. module: training_management_survey
+#: model_terms:ir.ui.view,arch_db:training_management_survey.portal_feedback
+msgid "My answers"
+msgstr "Mes réponses"

@@ -63,12 +63,12 @@
             </xpath>
         </field>
     </record>
-    <template id="portal_project_content" inherit_id="portal_learning_content" name="Projets pratiques privés">
+    <template id="portal_project_content" inherit_id="portal_learning_content" name="Private Practical Projects">
         <xpath expr="//h3[@t-out=&quot;a['name']&quot;]" position="after">
             <t t-if="a['project']">
-                <h4>Livrable attendu</h4>
+                <h4>Expected deliverable</h4>
                 <p class="text-break" style="white-space: pre-wrap" t-out="a['project_deliverable']"/>
-                <p>Grille : <t t-out="a['project_grid']['name']"/> · version <t t-out="a['project_grid']['id']"/></p>
+                <p>Assessment grid: <t t-out="a['project_grid']['name']"/></p>
                 <ul class="list-group mb-2">
                     <li class="list-group-item" t-foreach="a['project_grid']['criteria']" t-as="c">
                     <strong t-out="c['name']"/><ul>
@@ -76,7 +76,7 @@
                         </ul>
                 </li>
                 </ul>
-                <p t-if="is_tutor and not a['project_allowed']" role="status">Une habilitation Projet pratique en cours est requise pour consulter et évaluer les travaux.</p>
+                <p t-if="is_tutor and not a['project_allowed']" role="status">A current practical project authorization is required to view and assess the work.</p>
             </t>
         </xpath>
         <xpath expr="//div[@t-if=&quot;learning['error']&quot;]" position="attributes">
@@ -86,7 +86,7 @@
         </xpath>
         <xpath expr="//div[@t-out=&quot;entry['body']&quot;]" position="after">
             <t t-if="entry['project_snapshot']">
-                <p>Grille conservée : <t t-out="entry['project_snapshot']['rubric']['name']"/> · version <t t-out="entry['project_snapshot']['rubric']['id']"/></p>
+                <p>Assessment grid applied: <t t-out="entry['project_snapshot']['rubric']['name']"/></p>
                 <ul t-if="entry['project_snapshot']['ratings']">
                     <li t-foreach="entry['project_snapshot']['rubric']['criteria']" t-as="c">
                     <strong t-out="c['name']"/> : <t t-out="entry['project_snapshot']['rubric']['level_labels'][int(entry['project_snapshot']['ratings'][str(c['id'])])]"/> — <t t-out="c['levels'][int(entry['project_snapshot']['ratings'][str(c['id'])])]"/>

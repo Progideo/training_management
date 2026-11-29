@@ -243,6 +243,7 @@ class PracticeAction(models.Model):
             rows.append(
                 {
                     "id": action.id,
+                    "enrollment_id": action.sudo().enrollment_id.id,
                     "name": action.name,
                     "training": action.delivery_id.name,
                     "participant": action.enrollment_id.participant_id.name,

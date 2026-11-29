@@ -58,7 +58,8 @@ class QualityPortal(http.Controller):
                     "enrollments": [{"id": e.id, "name": e.delivery_id.name} for e in enrollments],
                     "error": error,
                     "key": post.get("submission_key") or str(uuid4()),
-                    "form_values": post if error else {},
+                    # A training page link preselects its enrollment.
+                    "form_values": post if error or request.httprequest.method == "GET" else {},
                 },
             )
         )

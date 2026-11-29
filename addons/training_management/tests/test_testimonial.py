@@ -422,3 +422,39 @@ class TestPublicationHttp(PublicationCase, HttpCase):
         self.url_open(url, data={"csrf_token": token, "operation": "withdraw"})
         self.authenticate(None, None)
         self.assertNotIn("Fictional &lt;script&gt;", self.url_open(public_url).text)
+
+
+@tagged("post_install", "-at_install")
+class TestParticipantPublicReview(PublicationCase):
+    def test_participant_writes_and_modifies_a_moderated_review(self):
+        delivery, session, enrollment = self.scheduled()
+        presence = self.declare(session, enrollment)
+        self.review(presence)
+        reviews = self.env["training.publication"].with_user(self.portal)
+        state = reviews._participant_review_state(enrollment)
+        self.assertEqual(state["state"], "none")
+        self.assertTrue(state["can_write"])
+        first = reviews._participant_review(enrollment)
+        self.assertEqual(first.state, "invited")
+        self.assertEqual(reviews._participant_review(enrollment), first, "the pending draft is reused")
+        self.consent(first)
+        self.assertEqual(first.state, "submitted", "always moderated before publication")
+        second = reviews._participant_review(enrollment)
+        self.assertEqual(second.body, "Fictional public opinion", "a modification starts from the previous text")
+        self.consent(second)
+        self.assertEqual(first.state, "withdrawn")
+        self.publish(second)
+        self.assertEqual(reviews._participant_review_state(enrollment)["state"], "published")
+        third = reviews._participant_review(enrollment)
+        self.consent(third)
+        self.assertEqual(second.state, "published", "the published version stays until its replacement is moderated")
+        self.publish(third)
+        self.assertEqual(second.state, "withdrawn")
+        self.assertEqual(third.state, "published")
+
+    def test_review_needs_validated_attendance(self):
+        _delivery, _session, enrollment = self.scheduled()
+        reviews = self.env["training.publication"].with_user(self.portal)
+        self.assertFalse(reviews._participant_review_state(enrollment)["can_write"])
+        with self.assertRaises(AccessError):
+            reviews._participant_review(enrollment)

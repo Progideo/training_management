@@ -9892,6 +9892,7 @@ msgstr "Dossiers sans justificatif requis manquant"
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.view_training_document_list
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_follow_up
 msgid "Download"
 msgstr "Télécharger"
 
@@ -16210,6 +16211,7 @@ msgstr "Activités"
 #. module: training_management
 #. odoo-python
 #: code:addons/training_management/controllers/courses_page.py:0
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_follow_up
 msgid "View"
 msgstr "Consulter"
 
@@ -16230,10 +16232,147 @@ msgstr "Résultats des évaluations"
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.portal_training_finished
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_follow_up
 msgid "End-of-training documents"
 msgstr "Documents de fin de formation"
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.portal_training_finished
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_follow_up
 msgid "Your certificate will appear here once it has been issued."
 msgstr "Votre attestation apparaîtra ici dès qu'elle aura été émise."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training
+msgid "Required activities"
+msgstr "Activités obligatoires"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training
+msgid "done"
+msgstr "réalisées"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training
+msgid "Until"
+msgstr "Jusqu'au"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_follow_up
+msgid "Putting into practice"
+msgstr "Mise en pratique"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_follow_up
+msgid "Due"
+msgstr "Échéance :"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_follow_up
+msgid "Report"
+msgstr "Rendre compte"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_review
+msgid "Give my opinion publicly"
+msgstr "Donner mon avis publiquement"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_review
+msgid "Your review is started but not sent yet."
+msgstr "Votre avis est commencé mais pas encore envoyé."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_review
+msgid "Your review is awaiting validation before publication."
+msgstr "Votre avis est en attente de validation avant publication."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_review
+msgid "Your review is published in the catalogue."
+msgstr "Votre avis est publié dans le catalogue."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_review
+msgid "Share your opinion on the catalogue. It is always validated before publication."
+msgstr "Partagez votre avis dans le catalogue. Il est toujours validé avant publication."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_review
+msgid "Available once your first attendance is validated."
+msgstr "Disponible dès que votre première présence est validée."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_review
+msgid "Continue my review"
+msgstr "Reprendre mon avis"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_review
+msgid "Modify my review"
+msgstr "Modifier mon avis"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_review
+msgid "Write my review"
+msgstr "Rédiger mon avis"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_complaint
+msgid "Make a complaint"
+msgstr "Faire une réclamation"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.publication_form
+msgid "Back to the training"
+msgstr "Retour à la formation"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_project_content
+msgid "Expected deliverable"
+msgstr "Livrable attendu"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_project_content
+msgid "Assessment grid:"
+msgstr "Grille d'évaluation :"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_project_content
+msgid "A current practical project authorization is required to view and assess the work."
+msgstr "Une habilitation Projet pratique en cours est requise pour consulter et évaluer les travaux."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_project_content
+msgid "Assessment grid applied:"
+msgstr "Grille d'évaluation appliquée :"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_testimonial.py:0
+msgid "Public review — %(training)s"
+msgstr "Avis public — %(training)s"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_testimonial.py:0
+msgid "Public review started by its owner"
+msgstr "Avis public commencé par son auteur"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_testimonial.py:0
+msgid "Replaced by a newer version of its owner"
+msgstr "Remplacé par une version plus récente de son auteur"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_testimonial.py:0
+msgid "Replaced by a newer moderated version"
+msgstr "Remplacé par une version plus récente validée"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_testimonial.py:0
+msgid "This training cannot receive a public review."
+msgstr "Cette formation ne peut pas recevoir d'avis public."
