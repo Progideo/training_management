@@ -476,6 +476,6 @@ class TestProjectHTTP(ProjectCase, HttpCase):
         self.authenticate(self.portal.login, self.portal.login)
         response = self.url_open(f"/my/trainings/{enrollment.id}")
         self.assertIn("Retour motivé conservé", response.text)
-        self.assertIn("Grille conservée", response.text)
+        self.assertIn("Assessment grid applied", response.text)
         forged = dict(values, csrf_token=self.csrf_token(), request_key=str(uuid4()))
         self.assertEqual(self.url_open(f"/my/trainings/{enrollment.id}/learning", data=forged).status_code, 404)
