@@ -88,6 +88,10 @@ class DashboardPortal(http.Controller):
                         item["due"] = portal_datetime(item["due"])
                 for notice in values["notifications"]:
                     notice["date"] = portal_datetime(notice["date"])
+            view = service._trainer_view(delivery, values.get("rows", []))
+            # Materials are shown to the people who run a session, as on the former session page.
+            view["materials"] = TrainingParticipantPortal._material_rows(delivery) if view["trainer"] else []
+            values.update(view=view, delivery_id=delivery.id)
             return TrainingParticipantPortal._private(
                 request.render(
                     "training_management.portal_dashboard", values, status=400 if values["filter_error"] else 200

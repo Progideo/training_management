@@ -55,47 +55,149 @@
         </t>
     </template>
     <template id="portal_dashboard" name="Operational Training Dashboard">
-        <t t-call="portal.portal_layout" additional_title.translate="Operational Training Dashboard">
-            <t t-call="training_management.portal_training_navigation"/>
-            <div class="container py-3 text-break">
-        <a href="/my/training-dashboard">Assigned deliveries</a><h1 t-out="name"/><p><t t-out="program"/> · <t t-out="company"/></p>
-        <p t-if="not filter_error">Situation extracted at: <t t-out="extracted_at"/>. Formula version: S10-1. Population after filters: <strong t-out="population"/> enrollments.</p>
-        <p>The period filters session start dates and evaluation/questionnaire deadlines. Enrollment status is current; no historical situation is reconstructed.</p>
-        <p t-if="filter_error" role="alert" class="alert alert-danger o_training_feedback" t-out="filter_error" tabindex="-1"/>
-        <form method="get" class="row g-3 mb-4">
-                    <div class="col-sm-4"><label for="dashboard_state" class="form-label">Enrollment status</label><select id="dashboard_state" name="state" class="form-select"><option value="all" t-att-selected="state == 'all'">All, including abandoned and cancelled</option><option t-foreach="states" t-as="s" t-att-value="s[0]" t-att-selected="s[0] == state" t-out="s[1]"/></select></div>
-                    <div class="col-sm-4"><label for="dashboard_session" class="form-label">Scheduled Session</label><select id="dashboard_session" name="session_id" class="form-select"><option value="0">All authorized sessions</option><option t-foreach="sessions" t-as="s" t-att-value="s['id']" t-att-selected="session_id == s['id']" t-out="s['name']"/></select></div>
-                    <div class="col-sm-4"><label for="dashboard_issue" class="form-label">Follow-up</label><select id="dashboard_issue" name="issue" class="form-select"><option value="all" t-att-selected="issue == 'all'">All</option><option t-foreach="issues" t-as="i" t-att-value="i[0]" t-att-selected="i[0] == issue" t-out="i[1]"/></select></div>
-                    <div class="col-sm-4"><label for="dashboard_from" class="form-label">From</label><input id="dashboard_from" type="date" name="start" t-att-value="start" class="form-control"/></div>
-                    <div class="col-sm-4"><label for="dashboard_to" class="form-label">To</label><input id="dashboard_to" type="date" name="end" t-att-value="end" class="form-control"/></div>
-                    <div class="col-sm-4 d-flex align-items-end"><button type="submit" class="btn btn-primary">Apply filters</button></div>
-                </form>
-        <t t-if="not filter_error">
-                    <h2>Verifiable indicators</h2>
-                    <ul>
-                        <li t-foreach="metrics" t-as="m"><strong t-out="m['name']"/>: <t t-out="m['numerator']"/> / <t t-out="m['denominator']"/>
-            <span t-if="m['rate'] is not None"> = <t t-out="m['rate_text']"/> %</span><span t-else=""> — Not calculable</span> · coverage <t t-out="m['coverage_numerator']"/> / <t t-out="m['coverage_denominator']"/> · <t t-out="m['formula']"/> · <t t-out="m['version']"/>
-        </li>
-                    </ul>
-                    <h3>Cohort and capacity</h3>
-                    <ul>
-                        <li t-foreach="cohort_metrics" t-as="m"><t t-out="m['name']"/>:
-            <t t-if="'count' in m"><t t-out="m['count']"/></t><t t-else=""><t t-out="m['numerator']"/> / <t t-out="m['denominator']"/><span t-if="m['rate'] is not None"> = <t t-out="m['rate_text']"/> %</span><span t-else=""> — Not calculable</span> · population <t t-out="m['population']"/> · <t t-out="m['formula']"/> · <t t-out="m['version']"/></t>
-        </li>
-                    </ul>
-                    <h2>One row per participant</h2>
-                    <p t-if="not rows">No enrollment matches these filters.</p>
-                    <details t-foreach="rows" t-as="row" class="border rounded p-3 mb-3">
-                        <summary><strong t-out="row['name']"/> · <t t-out="row['state']"/><span t-if="row['attendance_incomplete']"> · Attendance to review</span><span t-if="row['overdue']"> · Overdue</span></summary>
-                        <div class="mt-3">
-                            <t t-call="training_management.dashboard_participant"/>
+        <t t-call="website.layout" additional_title.translate="Operational Training Dashboard">
+            <div id="wrap" class="o_training_courses o_training_page o_training_page_trainer">
+                <!-- One screen per training for the people who run or follow it. -->
+                <section class="o_training_page_banner">
+                    <div class="container py-4">
+                        <nav aria-label="Training navigation" class="mb-2 o_not_editable small"><a href="/my/trainings">My courses</a> / <a href="/my/training-dashboard">Assigned deliveries</a></nav>
+                        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                            <span t-if="view['trainer']" class="o_training_course_tag o_training_course_tag_trainer">I lead</span>
+                            <span class="small" t-out="name"/>
                         </div>
-                    </details>
-                    <t t-call="portal.pager"/>
-                    <h2 t-if="campaigns">Delivery questionnaire summaries</h2>
+                        <h1 class="mb-2" t-out="view['title']"/>
+                        <p class="mb-3"><t t-out="view['dates']"/><t t-if="view['dates'] and view['places']"> · </t><t t-out="view['places']"/></p>
+                        <dl class="o_training_page_facts d-flex flex-wrap gap-4 mb-0">
+                            <div><dt>Participants</dt><dd t-out="view['participants']"/></div>
+                            <div t-if="program"><dt>Programme</dt><dd t-out="program"/></div>
+                            <div t-if="company"><dt>Organization</dt><dd t-out="company"/></div>
+                        </dl>
+                    </div>
+                </section>
+                <div class="container py-4">
+                    <nav aria-label="Training sections" class="o_training_courses_roles d-flex flex-wrap gap-2 mb-4">
+                        <a t-if="view['today']" href="#training-today">Today</a><a href="#training-todo">To do</a><a href="#training-schedule">Schedule</a><a href="#training-participants">Participants</a><a href="#training-indicators">Indicators</a>
+                    </nav>
+                    <div class="row g-4">
+                        <div class="col-lg-8 d-flex flex-column gap-4">
+                            <section t-if="view['today']" id="training-today" class="o_training_courses_block o_training_page_next">
+                                <h2 class="h4">Today</h2>
+                                <ul class="list-unstyled o_training_course_rows mb-0">
+                                    <li t-foreach="view['today']" t-as="session" class="o_training_course_row d-flex flex-wrap align-items-center gap-3 p-3">
+                                        <div class="flex-grow-1">
+                                            <strong><t t-out="session['name']"/> · <t t-out="session['day']"/>, <t t-out="session['hours']"/></strong>
+                                            <div class="small"><t t-out="session['location']"/><t t-if="session['location'] and session['remote']"> · </t><t t-if="session['remote']">Virtual classroom</t> · <t t-out="session['validated']"/> / <t t-out="session['expected']"/> attendances validated</div>
+                                            <div t-if="session['equipment']" class="small text-break" t-out="session['equipment']"/>
+                                        </div>
+                                        <a t-if="session['attendance_url']" t-att-href="session['attendance_url']" class="btn btn-outline-primary rounded-0">Review attendance</a>
+                                    </li>
+                                </ul>
+                            </section>
+                            <section id="training-todo" class="o_training_courses_block">
+                                <h2 class="h4">To do</h2>
+                                <t t-set="todo" t-value="view['todo']"/>
+                                <p t-if="not any(todo.values())" class="mb-0 small">Nothing to do for the moment.</p>
+                                <ul t-else="" class="list-unstyled o_training_course_rows mb-0">
+                                    <li t-if="todo['attendance']" class="o_training_course_row d-flex flex-wrap align-items-center gap-3 p-3">
+                                        <div class="flex-grow-1"><strong>Attendance to review</strong><div class="small"><t t-out="todo['attendance']"/> participant(s)</div></div>
+                                        <a t-att-href="'/my/training-dashboard/%s?issue=attendance#training-participants' % delivery_id" class="btn btn-outline-primary rounded-0">View</a>
+                                    </li>
+                                    <li t-if="todo['evaluation']" class="o_training_course_row d-flex flex-wrap align-items-center gap-3 p-3">
+                                        <div class="flex-grow-1"><strong>Evaluation to finish / validate</strong><div class="small"><t t-out="todo['evaluation']"/> participant(s)</div></div>
+                                        <a t-att-href="'/my/training-dashboard/%s?issue=evaluation#training-participants' % delivery_id" class="btn btn-outline-primary rounded-0">View</a>
+                                    </li>
+                                    <li t-if="todo['feedback']" class="o_training_course_row d-flex flex-wrap align-items-center gap-3 p-3">
+                                        <div class="flex-grow-1"><strong>Feedback expected</strong><div class="small"><t t-out="todo['feedback']"/> participant(s)</div></div>
+                                        <a t-att-href="'/my/training-dashboard/%s?issue=feedback#training-participants' % delivery_id" class="btn btn-outline-primary rounded-0">View</a>
+                                    </li>
+                                    <li t-if="todo['overdue']" class="o_training_course_row d-flex flex-wrap align-items-center gap-3 p-3">
+                                        <div class="flex-grow-1"><strong>Overdue</strong><div class="small"><t t-out="todo['overdue']"/> participant(s)</div></div>
+                                        <a t-att-href="'/my/training-dashboard/%s?issue=overdue#training-participants' % delivery_id" class="btn btn-outline-primary rounded-0">View</a>
+                                    </li>
+                                </ul>
+                            </section>
+                            <section id="training-schedule" class="o_training_courses_block">
+                                <h2 class="h4">Schedule and attendance</h2>
+                                <p t-if="not view['agenda']" class="o_training_empty_schedule">No scheduled session.</p>
+                                <div t-else="" class="table-responsive">
+                                    <table class="table align-middle o_training_agenda">
+                                        <thead><tr><th scope="col">Session</th><th scope="col">Place</th><th scope="col">Attendance</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+                                        <tbody>
+                                            <tr t-foreach="view['agenda']" t-as="session">
+                                                <td><strong t-out="session['name']"/><div class="small"><t t-out="session['day']"/> · <t t-out="session['hours']"/></div></td>
+                                                <td><t t-out="session['location']"/><div t-if="session['remote']" class="small">Virtual classroom</div></td>
+                                                <td><t t-out="session['validated']"/> / <t t-out="session['expected']"/></td>
+                                                <td><a t-if="session['attendance_url']" t-att-href="session['attendance_url']" class="btn btn-outline-primary rounded-0">Attendance</a></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </section>
+                            <section t-if="view['trainer']" id="training-materials-block" class="o_training_courses_block">
+                                <t t-set="materials" t-value="view['materials']"/>
+                                <t t-call="training_management.portal_materials"/>
+                                <a t-if="view['programme_url']" t-att-href="view['programme_url']" class="btn btn-outline-primary rounded-0 mt-2">Download Programme PDF</a>
+                            </section>
+                            <section id="training-participants" class="o_training_courses_block">
+                                <h2 class="h4">Participant follow-up</h2>
+                                <p t-if="filter_error" role="alert" class="alert alert-danger o_training_feedback" t-out="filter_error" tabindex="-1"/>
+                                <form method="get" class="row g-3 mb-3" action="#training-participants">
+                                    <div class="col-sm-4"><label for="dashboard_state" class="form-label">Enrollment status</label><select id="dashboard_state" name="state" class="form-select"><option value="all" t-att-selected="state == 'all'">All, including abandoned and cancelled</option><option t-foreach="states" t-as="choice" t-att-value="choice[0]" t-att-selected="state == choice[0]" t-out="choice[1]"/></select></div>
+                                    <div class="col-sm-4"><label for="dashboard_session" class="form-label">Scheduled Session</label><select id="dashboard_session" name="session_id" class="form-select"><option value="0">All authorized sessions</option><option t-foreach="sessions" t-as="choice" t-att-value="choice['id']" t-att-selected="session_id == choice['id']" t-out="choice['name']"/></select></div>
+                                    <div class="col-sm-4"><label for="dashboard_issue" class="form-label">Follow-up</label><select id="dashboard_issue" name="issue" class="form-select"><option value="all" t-att-selected="issue == 'all'">All</option><option t-foreach="issues" t-as="choice" t-att-value="choice[0]" t-att-selected="issue == choice[0]" t-out="choice[1]"/></select></div>
+                                    <div class="col-sm-4"><label for="dashboard_from" class="form-label">From</label><input id="dashboard_from" type="date" name="start" t-att-value="start" class="form-control"/></div>
+                                    <div class="col-sm-4"><label for="dashboard_to" class="form-label">To</label><input id="dashboard_to" type="date" name="end" t-att-value="end" class="form-control"/></div>
+                                    <div class="col-sm-4 d-flex align-items-end"><button type="submit" class="btn btn-primary rounded-0">Apply filters</button></div>
+                                </form>
+                                <t t-if="not filter_error">
+                                    <p class="small">Population after filters: <strong t-out="population"/> enrollments.</p>
+                                    <p t-if="not rows">No enrollment matches these filters.</p>
+                                    <details t-foreach="rows" t-as="row" class="o_training_dashboard_row">
+                                        <summary class="d-flex flex-wrap gap-3 align-items-center py-2">
+                                            <strong class="flex-grow-1" t-out="row['name']"/>
+                                            <span class="small" t-out="row['state']"/>
+                                            <span class="small"><t t-out="len([a for a in row['attendance'] if a['validated']])"/> / <t t-out="len([a for a in row['attendance'] if a['applicable']])"/> attendances</span>
+                                            <span class="small"><t t-out="len([e for e in row['evaluations'] if e['code'] == 'validated'])"/> / <t t-out="len(row['evaluations'])"/> evaluations</span>
+                                            <span t-if="row['attendance_incomplete']" class="o_training_course_tag o_training_course_tag_regularize">Attendance to review</span>
+                                            <span t-if="row['overdue']" class="o_training_course_tag o_training_course_tag_regularize">Overdue</span>
+                                        </summary>
+                                        <div class="pb-3">
+                                            <t t-set="note" t-value="view['notes'].get(row['id'])"/>
+                                            <div t-if="note" class="alert alert-info rounded-0 small text-break">
+                                                <p t-if="note['summary']" class="mb-1" t-out="note['summary']"/>
+                                                <p t-if="note['instruction']" class="mb-0" t-out="note['instruction']"/>
+                                            </div>
+                                            <t t-call="training_management.dashboard_participant"/>
+                                        </div>
+                                    </details>
+                                    <t t-call="portal.pager"/>
+                                </t>
+                            </section>
+                            <section t-if="not filter_error" id="training-indicators" class="o_training_courses_block">
+                                <h2 class="h4">Verifiable indicators</h2>
+                                <p class="small">Situation extracted at: <t t-out="extracted_at"/>. Formula version: S10-1.</p>
+                                <div class="o_training_indicators">
+                                    <div t-foreach="metrics" t-as="m" class="o_training_indicator">
+                                        <div class="small" t-out="m['name']"/>
+                                        <div class="o_training_indicator_value"><t t-if="m['rate'] is not None"><t t-out="m['rate_text']"/> %</t><t t-else="">—</t></div>
+                                        <div class="small"><t t-out="m['numerator']"/> / <t t-out="m['denominator']"/> · coverage <t t-out="m['coverage_numerator']"/> / <t t-out="m['coverage_denominator']"/></div>
+                                    </div>
+                                </div>
+                                <h3 class="mt-3">Cohort and capacity</h3>
+                                <ul class="mb-0">
+                                    <li t-foreach="cohort_metrics" t-as="m"><t t-out="m['name']"/>:
+                                        <t t-if="'count' in m"><t t-out="m['count']"/></t><t t-else=""><t t-out="m['numerator']"/> / <t t-out="m['denominator']"/><span t-if="m['rate'] is not None"> = <t t-out="m['rate_text']"/> %</span><span t-else=""> — Not calculable</span></t>
+                                    </li>
+                                </ul>
+                                <p class="small mt-3 mb-0">The period filters session start dates and evaluation/questionnaire deadlines. Enrollment status is current; no historical situation is reconstructed.</p>
+                            </section>
+                            <section t-if="not filter_error and (campaigns or quality or commercial or notifications)" id="training-coordination" class="o_training_courses_block">
+                                <h2 class="h4">Coordination</h2>
+                                <div class="text-break">
+                                    <h3 class="h5" t-if="campaigns">Delivery questionnaire summaries</h3>
                     <p t-if="campaigns">Trainer and sponsor feedback remains at delivery level. Anonymous responses are never shown individually.</p>
                     <section t-foreach="campaigns" t-as="campaign" class="border rounded p-3 mb-3">
-                        <h3><t t-out="campaign['name']"/> · <t t-out="campaign['version']"/> · <t t-out="campaign['purpose']"/></h3>
+                        <h4 class="h6"><t t-out="campaign['name']"/> · <t t-out="campaign['version']"/> · <t t-out="campaign['purpose']"/></h4>
                         <p t-out="campaign['population']"/>
                         <p t-out="campaign['summary']"/>
                         <t t-if="campaign['snapshot']">
@@ -105,7 +207,7 @@
                         </t>
                     </section>
                     <t t-if="quality">
-                        <h2>Authorized quality scope</h2>
+                        <h3 class="h5">Authorized quality scope</h3>
                         <p>Only records already readable by your role; provider registers are company-level.</p>
                         <ul>
                             <li t-foreach="quality" t-as="q"><t t-out="q['name']"/>: <t t-out="q.get('count', q.get('numerator'))"/><span t-if="q.get('open_count') is not None"> · Open: <t t-out="q['open_count']"/></span><span t-if="q.get('overdue_count') is not None"> · Overdue: <t t-out="q['overdue_count']"/></span><span t-if="'denominator' in q"> / <t t-out="q['denominator']"/></span><ul t-if="q.get('states')">
@@ -114,7 +216,7 @@
                         </ul>
                     </t>
                     <t t-if="commercial">
-                        <h2>Commercial indicators by currency</h2>
+                        <h3 class="h5">Commercial indicators by currency</h3>
                         <ul>
                             <li t-foreach="commercial" t-as="c"><t t-out="c['label']"/><ul>
                                     <li t-foreach="c['details']" t-as="detail"><a t-att-href="detail['url']" t-out="detail['name']"/></li>
@@ -123,13 +225,30 @@
                     </t>
                     <p t-if="commercial">Forecast margin: <t t-out="margin"/></p>
                     <t t-if="notifications">
-                        <h2>Notification distribution journal</h2>
+                        <h3 class="h5">Notification distribution journal</h3>
                         <p>Existing native mail queue; individual messages, no collective addresses. Private learning exchanges are excluded.</p>
                         <ul>
                             <li t-foreach="notifications" t-as="n"><t t-out="n['date']"/> · <t t-out="n['kind']"/> · <t t-out="n['recipient']"/> · <t t-out="n['template']"/> · <t t-out="n['state']"/><span t-if="n['failure']"> — <t t-out="n['failure']"/></span></li>
                         </ul>
                     </t>
-                </t></div>
+                                </div>
+                            </section>
+                        </div>
+                        <aside class="col-lg-4 d-flex flex-column gap-4">
+                            <section t-if="view['trainer'] and view['meeting_url']" id="training-classroom" class="o_training_courses_block">
+                                <h2 class="h5">Virtual classroom</h2>
+                                <p class="small mb-2">Available to the trainer at any time.</p>
+                                <a t-att-href="view['meeting_url']" rel="noopener noreferrer" class="btn btn-primary rounded-0">Join the virtual classroom</a>
+                            </section>
+                            <section t-if="view['contact_email']" id="training-contact" class="o_training_courses_block">
+                                <h2 class="h5">A question?</h2>
+                                <p class="small mb-2">The pedagogical coordination answers you.</p>
+                                <a t-att-href="'mailto:%s' % view['contact_email']" class="btn btn-outline-primary rounded-0">Contact the coordination</a>
+                            </section>
+                        </aside>
+                    </div>
+                </div>
+            </div>
         </t>
     </template>
 </odoo>
