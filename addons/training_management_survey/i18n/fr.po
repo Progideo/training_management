@@ -1848,7 +1848,7 @@ msgstr "Tentatives d’examen blanc"
 #: model_terms:ir.ui.view,arch_db:training_management_survey.exam_start
 #: model_terms:ir.ui.view,arch_db:training_management_survey.portal_feedback
 msgid "My courses"
-msgstr "Mes cours"
+msgstr "Mes formations"
 
 #. module: training_management_survey
 #: model_terms:ir.ui.view,arch_db:training_management_survey.training_page_exams

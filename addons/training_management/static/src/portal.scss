@@ -69,6 +69,32 @@ body[class*="o_training_management"] {
 
 // Training page: summary banner, next session, agenda.
 .o_training_page {
+    // One frame per section, a header separated by a line, one title size per column.
+    .o_training_courses_block {
+        margin: 0;
+        padding: 1rem 1.25rem 1.25rem;
+        background: var(--body-bg, #fff);
+        border: var(--border-width, 1px) solid var(--border-color, #dee2e6);
+        > h2:first-child {
+            margin: -1rem -1.25rem 1rem;
+            padding: .75rem 1.25rem;
+            font-size: 1.25rem;
+            font-weight: 700;
+            background: var(--light, #f8f9fa);
+            border-bottom: var(--border-width, 1px) solid var(--border-color, #dee2e6);
+        }
+        h3 { font-size: 1rem; font-weight: 700; }
+    }
+    aside .o_training_courses_block > h2:first-child { font-size: 1.0625rem; }
+    // Activities and private exchanges read as rows, not as frames inside the frame.
+    #training-activities .card, #training-help .card {
+        margin: 0 !important;
+        padding: .75rem 0 !important;
+        background: transparent;
+        border: 0;
+        border-top: var(--border-width, 1px) solid var(--border-color, #dee2e6);
+    }
+    .o_training_page_next.o_training_courses_block { padding: 1rem 1.25rem 1.25rem !important; }
     .o_training_page_banner { background: var(--light, #f8f9fa); }
     .o_training_page_facts dt { font-size: .8rem; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
     .o_training_page_facts dd { margin: 0; font-weight: 700; }

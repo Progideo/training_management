@@ -4585,7 +4585,7 @@ msgstr "Affectation de support"
 #: code:addons/training_management/models/website_menu.py:0
 #: model:portal.entry,name:training_management.portal_entry_courses
 msgid "My training"
-msgstr "Mes cours"
+msgstr "Mes formations"
 
 #. module: training_management
 #. odoo-python
@@ -16028,7 +16028,7 @@ msgstr "Tous mes cours en ligne"
 #: model:portal.entry,name:training_management.portal_entry_courses
 #: model_terms:ir.ui.view,arch_db:training_management.portal_training_finished
 msgid "My courses"
-msgstr "Mes cours"
+msgstr "Mes formations"
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.portal_training_more_links
@@ -16373,3 +16373,13 @@ msgstr "Cette formation ne peut pas recevoir d'avis public."
 #: model_terms:ir.ui.view,arch_db:training_management.portal_training
 msgid "Required activities done"
 msgstr "Activités obligatoires réalisées"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_complaint
+msgid "A complaint?"
+msgstr "Une réclamation ?"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_complaint
+msgid "It is handled confidentially."
+msgstr "Elle est traitée de façon confidentielle."

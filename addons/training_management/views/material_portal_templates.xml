@@ -60,6 +60,8 @@
 
     <template id="portal_training_complaint" name="Training: complaint">
         <section t-if="complaint_url" id="training-complaint" class="o_training_courses_block">
+            <h2 class="h5">A complaint?</h2>
+            <p class="small mb-2">It is handled confidentially.</p>
             <a t-att-href="complaint_url" class="btn btn-outline-secondary rounded-0">Make a complaint</a>
         </section>
     </template>

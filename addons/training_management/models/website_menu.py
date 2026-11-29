@@ -52,9 +52,13 @@ class WebsiteMenu(models.Model):
             menu.sequence = self._training_courses_sequence(menu.website_id)
 
     def _training_courses_menu_labels(self):
-        """Translate the entry in every installed language, keeping a label changed in the editor."""
+        """Translate the entry in every installed language, keeping a label changed in the editor.
+
+        Former default labels (« My training », French « Mes cours ») are replaced.
+        """
         for code, _name in self.env["res.lang"].get_installed():
             label = self.with_context(lang=code).env._("My courses")
+            former = ("My training", "My courses", "Mes cours", label)
             for menu in self.with_context(lang=code):
-                if menu.name in ("My training", "My courses", label):
+                if menu.name in former:
                     menu.name = label
