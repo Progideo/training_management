@@ -29,7 +29,7 @@ class TestCoursesPage(AttendanceCase, HttpCase):
         self.assertEqual(len(tree.xpath("//h1")), 1)
         rows = tree.xpath("//section[@id='courses_trainings']//a[@href='/my/trainings/%s']" % enrollment.id)
         self.assertTrue(rows)
-        self.assertIn(delivery.name, rows[0].text_content())
+        self.assertIn(delivery.program_id.course_id.name, rows[0].text_content(), "the course title, not the training name")
         button = tree.xpath(
             f"//section[@id='courses_trainings']//a[contains(@class, 'btn')][@href='/my/trainings/{enrollment.id}']"
         )

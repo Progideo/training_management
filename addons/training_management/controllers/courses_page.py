@@ -151,7 +151,7 @@ class TrainingCoursesMixin:
         done = len(sessions - coming)
         return {
             "id": enrollment.id,
-            "name": delivery.name,
+            "name": self._course_title(enrollment),
             "programme": self._course_title(enrollment),
             "status": status,
             "kind": status,
@@ -172,6 +172,12 @@ class TrainingCoursesMixin:
         """Name of the standard course; a programme version title only names the version."""
         program = enrollment.program_id
         return program.course_id.name or program.title
+
+    @staticmethod
+    def _delivery_title(delivery):
+        """Name of the standard course of a training; the training name stays as a detail."""
+        program = delivery.sudo().program_id
+        return program.course_id.name or program.title or delivery.name
 
     @staticmethod
     def _course_finished(enrollment):
@@ -273,8 +279,16 @@ class TrainingCoursesMixin:
                 {
                     "label": label,
                     "kind": kind,
-                    "name": delivery.name,
-                    "detail": self._course_dates(sessions[0].start_at, sessions[-1].end_at, tz) if sessions else "",
+                    "name": self._delivery_title(delivery),
+                    "detail": " · ".join(
+                        filter(
+                            None,
+                            [
+                                delivery.name,
+                                self._course_dates(sessions[0].start_at, sessions[-1].end_at, tz) if sessions else "",
+                            ],
+                        )
+                    ),
                     "url": f"/my/training-dashboard/{delivery.id}",
                     "button": env._("Follow-up"),
                     "primary": kind == "ongoing",
@@ -302,8 +316,8 @@ class TrainingCoursesMixin:
                 {
                     "id": session.id,
                     "label": start,
-                    "name": session.delivery_id.name,
-                    "detail": " · ".join(filter(None, [session.name, hours])),
+                    "name": self._delivery_title(session.delivery_id),
+                    "detail": " · ".join(filter(None, [session.delivery_id.name, session.name, hours])),
                     "ongoing": session.start_at <= now,
                     "kind": "ongoing" if session.start_at <= now else "upcoming",
                     "button": env._("Open page"),
