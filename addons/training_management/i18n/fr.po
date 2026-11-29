@@ -16373,3 +16373,9 @@ msgstr "Cette formation ne peut pas recevoir d'avis public."
 #: model_terms:ir.ui.view,arch_db:training_management.portal_training
 msgid "Required activities done"
 msgstr "Activités obligatoires réalisées"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/website_menu.py:0
+msgid "My trainings"
+msgstr "Mes formations"

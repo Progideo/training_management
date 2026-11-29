@@ -10,14 +10,14 @@ class WebsiteMenu(models.Model):
         res = super()._compute_visible()
         courses = self.filtered(lambda menu: menu.is_visible and menu.url == COURSES_URL)
         if courses:
-            # « My courses » only for a signed-in person who has a course; the page itself
+            # « My trainings » only for a signed-in person who has a course; the page itself
             # stays reachable and authorizes every row.
             courses.is_visible = self.env["training.portal.navigation"]._has_courses()
         return res
 
     @api.model
     def _training_courses_menu(self):
-        """Add « My courses » to the main menu of each website lacking it, in every installed language.
+        """Add « My trainings » to the main menu of each website lacking it, in every installed language.
 
         Run once at installation and by the 20.0.3.9.0 migration: a menu removed by the
         site editor is not added back by later updates.
@@ -27,7 +27,7 @@ class WebsiteMenu(models.Model):
                 continue
             menu = self.create(
                 {
-                    "name": self.env._("My courses"),
+                    "name": self.env._("My trainings"),
                     "url": COURSES_URL,
                     "parent_id": website.menu_id.id,
                     "website_id": website.id,
@@ -52,9 +52,14 @@ class WebsiteMenu(models.Model):
             menu.sequence = self._training_courses_sequence(menu.website_id)
 
     def _training_courses_menu_labels(self):
-        """Translate the entry in every installed language, keeping a label changed in the editor."""
+        """Translate the entry in every installed language, keeping a label changed in the editor.
+
+        Former default labels (« My training », « My courses ») are replaced by « My trainings ».
+        """
         for code, _name in self.env["res.lang"].get_installed():
-            label = self.with_context(lang=code).env._("My courses")
+            env = self.with_context(lang=code).env
+            label = env._("My trainings")
+            former = ("My training", "My courses", "My trainings", env._("My courses"), label)
             for menu in self.with_context(lang=code):
-                if menu.name in ("My training", "My courses", label):
+                if menu.name in former:
                     menu.name = label
