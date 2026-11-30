@@ -9,6 +9,21 @@ from odoo.tools.misc import format_datetime
 from .training_evaluation import COORDINATOR, SUPERVISOR
 
 
+class TrainingTrainerReminder(models.Model):
+    """Last reminder sent to the trainer for one attention point; earlier ones are not kept."""
+
+    _name = "training.trainer.reminder"
+    _description = "Trainer Reminder"
+
+    delivery_id = fields.Many2one("training.delivery", required=True, ondelete="cascade", index=True)
+    company_id = fields.Many2one(related="delivery_id.company_id", store=True)
+    key = fields.Char(required=True)
+    sent_at = fields.Datetime(required=True)
+    sent_by_id = fields.Many2one("res.users", required=True, ondelete="restrict")
+
+    _unique_point = models.Constraint("unique(delivery_id, key)", "One reminder per attention point.")
+
+
 class TrainingDashboardService(models.AbstractModel):
     _inherit = "training.dashboard.service"
 
@@ -98,25 +113,6 @@ class TrainingDashboardService(models.AbstractModel):
             "contact_email": delivery.company_id.email or "",
             "trainer_names": ", ".join(sessions.instructor_id.mapped("name")),
         }
-
-
-class TrainingTrainerReminder(models.Model):
-    """Last reminder sent to the trainer for one attention point; earlier ones are not kept."""
-
-    _name = "training.trainer.reminder"
-    _description = "Trainer Reminder"
-
-    delivery_id = fields.Many2one("training.delivery", required=True, ondelete="cascade", index=True)
-    company_id = fields.Many2one(related="delivery_id.company_id", store=True)
-    key = fields.Char(required=True)
-    sent_at = fields.Datetime(required=True)
-    sent_by_id = fields.Many2one("res.users", required=True, ondelete="restrict")
-
-    _unique_point = models.Constraint("unique(delivery_id, key)", "One reminder per attention point.")
-
-
-class TrainingSupervisionService(models.AbstractModel):
-    _inherit = "training.dashboard.service"
 
     @api.private
     def _supervises(self, delivery):
