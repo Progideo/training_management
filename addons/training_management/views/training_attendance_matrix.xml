@@ -74,6 +74,6 @@
         <xpath expr="//h1" position="after"><t/></xpath>
     </template>
     <template id="attendance_dashboard_link" inherit_id="training_management.portal_dashboard">
-        <xpath expr="//h1" position="after"><p><a t-att-href="'/my/training-dashboard/%s/attendance' % delivery_id">Attendance by day and half-day</a></p></xpath>
+        <xpath expr="//section[@id='training-schedule']/h2" position="after"><p class="small"><a t-att-href="'/my/training-dashboard/%s/attendance' % delivery_id">Attendance by day and half-day</a></p></xpath>
     </template>
 </odoo>
