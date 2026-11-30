@@ -86,7 +86,7 @@
                                     <li t-foreach="view['today']" t-as="session" class="o_training_course_row d-flex flex-wrap align-items-center gap-3 p-3">
                                         <div class="flex-grow-1">
                                             <strong><t t-out="session['name']"/> · <t t-out="session['day']"/>, <t t-out="session['hours']"/></strong>
-                                            <div class="small"><t t-out="session['location']"/><t t-if="session['location'] and session['remote']"> · </t><t t-if="session['remote']">Virtual classroom</t> · <t t-out="session['validated']"/> / <t t-out="session['expected']"/> attendances validated</div>
+                                            <div class="small"><t t-out="session['location']"/><t t-if="session['location']"> · </t><t t-out="session['validated']"/> / <t t-out="session['expected']"/> attendances validated</div>
                                             <div t-if="session['equipment']" class="small text-break" t-out="session['equipment']"/>
                                         </div>
                                         <a t-if="session['attendance_url']" t-att-href="session['attendance_url']" class="btn btn-outline-primary rounded-0">Review attendance</a>
@@ -96,22 +96,23 @@
                             <section id="training-todo" class="o_training_courses_block">
                                 <h2 class="h4">To do</h2>
                                 <t t-set="todo" t-value="view['todo']"/>
+                                <t t-set="labels" t-value="dict(issues)"/>
                                 <p t-if="not any(todo.values())" class="mb-0 small">Nothing to do for the moment.</p>
                                 <ul t-else="" class="list-unstyled o_training_course_rows mb-0">
                                     <li t-if="todo['attendance']" class="o_training_course_row d-flex flex-wrap align-items-center gap-3 p-3">
-                                        <div class="flex-grow-1"><strong>Attendance to review</strong><div class="small"><t t-out="todo['attendance']"/> participant(s)</div></div>
+                                        <div class="flex-grow-1"><strong t-out="labels['attendance']"/><div class="small"><t t-out="todo['attendance']"/> participant(s)</div></div>
                                         <a t-att-href="'/my/training-dashboard/%s?issue=attendance#training-participants' % delivery_id" class="btn btn-outline-primary rounded-0">View</a>
                                     </li>
                                     <li t-if="todo['evaluation']" class="o_training_course_row d-flex flex-wrap align-items-center gap-3 p-3">
-                                        <div class="flex-grow-1"><strong>Evaluation to finish / validate</strong><div class="small"><t t-out="todo['evaluation']"/> participant(s)</div></div>
+                                        <div class="flex-grow-1"><strong t-out="labels['evaluation']"/><div class="small"><t t-out="todo['evaluation']"/> participant(s)</div></div>
                                         <a t-att-href="'/my/training-dashboard/%s?issue=evaluation#training-participants' % delivery_id" class="btn btn-outline-primary rounded-0">View</a>
                                     </li>
                                     <li t-if="todo['feedback']" class="o_training_course_row d-flex flex-wrap align-items-center gap-3 p-3">
-                                        <div class="flex-grow-1"><strong>Feedback expected</strong><div class="small"><t t-out="todo['feedback']"/> participant(s)</div></div>
+                                        <div class="flex-grow-1"><strong t-out="labels['feedback']"/><div class="small"><t t-out="todo['feedback']"/> participant(s)</div></div>
                                         <a t-att-href="'/my/training-dashboard/%s?issue=feedback#training-participants' % delivery_id" class="btn btn-outline-primary rounded-0">View</a>
                                     </li>
                                     <li t-if="todo['overdue']" class="o_training_course_row d-flex flex-wrap align-items-center gap-3 p-3">
-                                        <div class="flex-grow-1"><strong>Overdue</strong><div class="small"><t t-out="todo['overdue']"/> participant(s)</div></div>
+                                        <div class="flex-grow-1"><strong t-out="labels['overdue']"/><div class="small"><t t-out="todo['overdue']"/> participant(s)</div></div>
                                         <a t-att-href="'/my/training-dashboard/%s?issue=overdue#training-participants' % delivery_id" class="btn btn-outline-primary rounded-0">View</a>
                                     </li>
                                 </ul>
@@ -125,7 +126,7 @@
                                         <tbody>
                                             <tr t-foreach="view['agenda']" t-as="session">
                                                 <td><strong t-out="session['name']"/><div class="small"><t t-out="session['day']"/> · <t t-out="session['hours']"/></div></td>
-                                                <td><t t-out="session['location']"/><div t-if="session['remote']" class="small">Virtual classroom</div></td>
+                                                <td t-out="session['location']"/>
                                                 <td><t t-out="session['validated']"/> / <t t-out="session['expected']"/></td>
                                                 <td><a t-if="session['attendance_url']" t-att-href="session['attendance_url']" class="btn btn-outline-primary rounded-0">Attendance</a></td>
                                             </tr>
