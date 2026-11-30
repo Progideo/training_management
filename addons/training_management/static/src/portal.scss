@@ -100,6 +100,8 @@ body[class*="o_training_management"] {
     .o_training_indicator_value { font-size: 1.6rem; font-weight: 800; }
     .o_training_dashboard_row { border-top: var(--border-width, 1px) solid var(--border-color, #dee2e6); }
     .o_training_dashboard_row > summary { cursor: pointer; }
+    .o_training_reminder > summary { list-style: none; }
+    .o_training_reminder > summary::-webkit-details-marker { display: none; }
     .o_training_courses_block h4 { font-size: .95rem; font-weight: 700; }
     .o_training_page_next.o_training_courses_block { padding: 1rem 1.25rem 1.25rem !important; }
     .o_training_page_banner { background: var(--light, #f8f9fa); }

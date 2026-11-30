@@ -10384,6 +10384,7 @@ msgstr "Cette notification de suivi n’est plus autorisée."
 #. module: training_management
 #. odoo-python
 #: code:addons/training_management/models/training_dashboard.py:0
+#: code:addons/training_management/models/training_trainer_view.py:0
 msgid "This training dashboard is unavailable."
 msgstr "Ce tableau de suivi est indisponible."
 
@@ -14913,6 +14914,7 @@ msgstr "Anomalie à contrôler"
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.attendance_dashboard_link
 #: model_terms:ir.ui.view,arch_db:training_management.attendance_matrix_table
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
 msgid "Attendance by day and half-day"
 msgstr "Présences par jour et demi-journée"
 
@@ -16109,6 +16111,7 @@ msgstr "Mes rôles"
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.portal_training
 #: model_terms:ir.ui.view,arch_db:training_management.portal_training_finished
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
 msgid "Trainer"
 msgstr "Formateur"
 
@@ -16495,3 +16498,110 @@ msgstr "La coordination pédagogique vous répond."
 #: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
 msgid "Contact the coordination"
 msgstr "Contacter la coordination"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_trainer_view.py:0
+msgid "Attendance of %(session)s not reviewed"
+msgstr "Émargement de %(session)s non contrôlé"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_trainer_view.py:0
+msgid "%(count)s attendance(s) to review"
+msgstr "%(count)s présence(s) à contrôler"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_trainer_view.py:0
+msgid "%(count)s evaluation(s) overdue"
+msgstr "%(count)s évaluation(s) en retard"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_trainer_view.py:0
+msgid "To finish or validate"
+msgstr "À terminer ou à valider"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_trainer_view.py:0
+msgid "%(name)s: %(count)s validated absences"
+msgstr "%(name)s : %(count)s absences validées"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_trainer_view.py:0
+msgid "This attention point is no longer current."
+msgstr "Ce point d'attention n'est plus d'actualité."
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_trainer_view.py:0
+msgid "Reminder from %(name)s about %(training)s: %(point)s. Please handle it from your trainer screen."
+msgstr "Relance de %(name)s pour %(training)s : %(point)s. Merci de traiter ce point depuis votre écran formateur."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
+msgid "I supervise"
+msgstr "Je supervise"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
+msgid "Attention points"
+msgstr "Points d'attention"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
+msgid "The reminder has been sent to the trainer."
+msgstr "La relance a été envoyée au formateur."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
+msgid "No attention point for the moment."
+msgstr "Aucun point d'attention pour le moment."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
+msgid "Last reminder:"
+msgstr "Dernière relance :"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
+msgid "No reminder yet"
+msgstr "Aucune relance pour le moment"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
+msgid "Remind the trainer"
+msgstr "Relancer le formateur"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
+msgid "Recipient:"
+msgstr "Destinataire :"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
+msgid "Only the last reminder is kept."
+msgstr "Seule la dernière relance est conservée."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
+msgid "Send the reminder"
+msgstr "Envoyer la relance"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
+msgid "Documents"
+msgstr "Documents"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
+msgid "Programme (PDF)"
+msgstr "Programme (PDF)"
+
+#. module: training_management
+#: model:ir.model,name:training_management.model_training_trainer_reminder
+msgid "Trainer Reminder"
+msgstr "Relance du formateur"

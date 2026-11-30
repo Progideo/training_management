@@ -88,7 +88,12 @@ class DashboardPortal(http.Controller):
                         item["due"] = portal_datetime(item["due"])
                 for notice in values["notifications"]:
                     notice["date"] = portal_datetime(notice["date"])
-            view = service._trainer_view(delivery, values.get("rows", []))
+            # Counts and attention points cover the whole confirmed population, whatever the filters.
+            population = service._dashboard(delivery.id, state="confirmed")["rows"]
+            view = service._trainer_view(delivery, population)
+            view["supervisor"] = service._supervises(delivery)
+            view["attention"] = service._attention(delivery, population, view) if view["supervisor"] else []
+            view["reminded"] = kwargs.get("reminded") == "1"
             # Materials are shown to the people who run a session, as on the former session page.
             view["materials"] = TrainingParticipantPortal._material_rows(delivery) if view["trainer"] else []
             values.update(view=view, delivery_id=delivery.id)
@@ -99,3 +104,21 @@ class DashboardPortal(http.Controller):
             )
         except (AccessError, MissingError, ValidationError):
             raise request.not_found() from None
+
+    @http.route(
+        "/my/training-dashboard/<int:delivery_id>/remind",
+        type="http",
+        auth="user",
+        website=True,
+        methods=["POST"],
+    )
+    def remind(self, delivery_id, key="", **kwargs):
+        service = request.env["training.dashboard.service"]
+        try:
+            delivery = service._delivery(delivery_id)
+            service._remind(delivery, key)
+        except (AccessError, MissingError, ValidationError):
+            raise request.not_found() from None
+        return TrainingParticipantPortal._private(
+            request.redirect(f"/my/training-dashboard/{delivery_id}?reminded=1#training-attention")
+        )

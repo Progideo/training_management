@@ -39,6 +39,29 @@ class TestDashboard(EvaluationCase):
         with self.assertRaises(AccessError):
             self.dashboard(self.supervisor)._dashboard(delivery.id)
 
+    def test_supervisor_reminds_the_trainer_and_keeps_the_last_reminder(self):
+        assignment, _grant = self.assigned_evaluation()
+        delivery = assignment.delivery_id
+        service = self.dashboard(self.supervisor)
+        later = fields.Datetime.now() + timedelta(days=400)
+        with patch("odoo.fields.Datetime.now", return_value=later):
+            rows = service._dashboard(delivery.id, state="confirmed")["rows"]
+            points = service._attention(delivery, rows, service._trainer_view(delivery, rows))
+            point = next(p for p in points if p["key"] == "evaluation")
+            self.assertTrue(point["remindable"])
+            self.assertIsNone(point["last"])
+            with self.assertRaises(AccessError):
+                self.dashboard(self.portal_b)._remind(delivery, "evaluation")
+            with self.assertRaises(ValidationError):
+                service._remind(delivery, "unknown")
+            service._remind(delivery, "evaluation")
+            service._remind(delivery, "evaluation")
+        reminders = self.env["training.trainer.reminder"].search([("delivery_id", "=", delivery.id)])
+        self.assertEqual(len(reminders), 1, "only the last reminder is kept")
+        self.assertEqual(reminders.sent_by_id, self.supervisor)
+        message = delivery.message_ids.filtered(lambda m: self.portal_b.partner_id in m.partner_ids)
+        self.assertEqual(len(message), 2)
+
     def test_internal_trainer_assignment_and_revocation(self):
         trainer = new_test_user(self.env, login="s10_internal", groups="base.group_user")
         delivery = self.delivery()

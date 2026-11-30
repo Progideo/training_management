@@ -216,3 +216,6 @@ access_closure_change_quality,Change closure quality,training.closure.change,tra
 access_training_mail_digest_system,Training mail digest,training.mail.digest,base.group_system,r,
 access_course_activity_coordinator,Learning activity templates coordinator,training.course.activity,training_management.group_training_coordinator,crud,
 rule_course_activity_company,Learning activity templates company,training.course.activity,,crud,"[('company_id', 'in', company_ids + [False])] if user.active else [('id', '=', 0)]"
+access_trainer_reminder_coordinator,Trainer reminder coordinator,training.trainer.reminder,training_management.group_training_coordinator,r,
+access_trainer_reminder_supervisor,Trainer reminder supervisor,training.trainer.reminder,training_management.group_training_supervisor,r,"[('delivery_id.evaluation_supervisor_ids', 'in', user.id)]"
+rule_trainer_reminder_company,Trainer reminder company,training.trainer.reminder,,crud,"[('company_id', 'in', company_ids)] if user.active else [('id', '=', 0)]"
