@@ -63,6 +63,7 @@
                         <nav aria-label="Training navigation" class="mb-2 o_not_editable small"><a href="/my/trainings">My courses</a> / <a href="/my/training-dashboard">Assigned deliveries</a></nav>
                         <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
                             <span t-if="view['trainer']" class="o_training_course_tag o_training_course_tag_trainer">I lead</span>
+                            <span t-elif="view['supervisor']" class="o_training_course_tag o_training_course_tag_trainer">I supervise</span>
                             <span class="small" t-out="name"/>
                         </div>
                         <h1 class="mb-2" t-out="view['title']"/>
@@ -76,7 +77,7 @@
                 </section>
                 <div class="container py-4">
                     <nav aria-label="Training sections" class="o_training_courses_roles d-flex flex-wrap gap-2 mb-4">
-                        <a t-if="view['today']" href="#training-today">Today</a><a href="#training-todo">To do</a><a href="#training-schedule">Schedule</a><a href="#training-participants">Participants</a><a href="#training-indicators">Indicators</a>
+                        <a t-if="view['today']" href="#training-today">Today</a><a t-if="view['supervisor']" href="#training-attention">Attention points</a><a t-if="view['trainer'] or not view['supervisor']" href="#training-todo">To do</a><a href="#training-schedule">Schedule</a><a href="#training-participants">Participants</a><a href="#training-indicators">Indicators</a>
                     </nav>
                     <div class="row g-4">
                         <div class="col-lg-8 d-flex flex-column gap-4">
@@ -93,7 +94,34 @@
                                     </li>
                                 </ul>
                             </section>
-                            <section id="training-todo" class="o_training_courses_block">
+                            <section t-if="view['supervisor']" id="training-attention" class="o_training_courses_block o_training_page_next">
+                                <h2 class="h4">Attention points</h2>
+                                <p t-if="view['reminded']" class="alert alert-success rounded-0 small" role="status">The reminder has been sent to the trainer.</p>
+                                <p t-if="not view['attention']" class="mb-0 small">No attention point for the moment.</p>
+                                <ul t-else="" class="list-unstyled o_training_course_rows mb-0">
+                                    <li t-foreach="view['attention']" t-as="point" class="o_training_course_row d-flex flex-wrap align-items-center gap-3 p-3">
+                                        <div class="flex-grow-1">
+                                            <strong t-out="point['label']"/>
+                                            <div t-if="point['detail'] or point['trainer_names']" class="small"><t t-out="point['detail']"/><t t-if="point['detail'] and point['trainer_names']"> · </t><t t-out="point['trainer_names']"/></div>
+                                            <div t-if="point['remindable']" class="small">
+                                                <t t-if="point['last']">Last reminder: <t t-out="point['last']['date']"/>, <t t-out="point['last']['by']"/></t>
+                                                <t t-else="">No reminder yet</t>
+                                            </div>
+                                        </div>
+                                        <details t-if="point['remindable']" class="o_training_reminder">
+                                            <summary class="btn btn-outline-primary rounded-0">Remind the trainer</summary>
+                                            <form method="post" t-att-action="'/my/training-dashboard/%s/remind' % delivery_id" class="p-3 mt-2 border d-flex flex-column gap-2">
+                                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                                <input type="hidden" name="key" t-att-value="point['key']"/>
+                                                <p class="small mb-0">Recipient: <t t-out="point['trainer_names']"/></p>
+                                                <p class="small mb-0">Only the last reminder is kept.</p>
+                                                <button type="submit" class="btn btn-primary rounded-0 align-self-start">Send the reminder</button>
+                                            </form>
+                                        </details>
+                                    </li>
+                                </ul>
+                            </section>
+                            <section t-if="view['trainer'] or not view['supervisor']" id="training-todo" class="o_training_courses_block">
                                 <h2 class="h4">To do</h2>
                                 <t t-set="todo" t-value="view['todo']"/>
                                 <t t-set="labels" t-value="dict(issues)"/>
@@ -241,7 +269,18 @@
                                 <p class="small mb-2">Available to the trainer at any time.</p>
                                 <a t-att-href="view['meeting_url']" rel="noopener noreferrer" class="btn btn-primary rounded-0">Join the virtual classroom</a>
                             </section>
-                            <section t-if="view['contact_email']" id="training-contact" class="o_training_courses_block">
+                            <section t-if="not view['trainer'] and view['trainer_names']" id="training-trainer" class="o_training_courses_block">
+                                <h2 class="h5">Trainer</h2>
+                                <p class="mb-0" t-out="view['trainer_names']"/>
+                            </section>
+                            <section t-if="view['supervisor']" id="training-documents" class="o_training_courses_block">
+                                <h2 class="h5">Documents</h2>
+                                <ul class="list-unstyled mb-0 d-flex flex-column gap-1">
+                                    <li t-if="view['programme_url']"><a t-att-href="view['programme_url']">Programme (PDF)</a></li>
+                                    <li><a t-att-href="'/my/training-dashboard/%s/attendance' % delivery_id">Attendance by day and half-day</a></li>
+                                </ul>
+                            </section>
+                            <section t-if="view['trainer'] and view['contact_email']" id="training-contact" class="o_training_courses_block">
                                 <h2 class="h5">A question?</h2>
                                 <p class="small mb-2">The pedagogical coordination answers you.</p>
                                 <a t-att-href="'mailto:%s' % view['contact_email']" class="btn btn-outline-primary rounded-0">Contact the coordination</a>
