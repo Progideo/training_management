@@ -94,6 +94,13 @@ body[class*="o_training_management"] {
         border: 0;
         border-top: var(--border-width, 1px) solid var(--border-color, #dee2e6);
     }
+    .o_training_course_tag_trainer { color: #fff; background: var(--secondary, #6c757d); }
+    .o_training_indicators { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: .75rem; }
+    .o_training_indicator { padding: .9rem; border: var(--border-width, 1px) solid var(--border-color, #dee2e6); }
+    .o_training_indicator_value { font-size: 1.6rem; font-weight: 800; }
+    .o_training_dashboard_row { border-top: var(--border-width, 1px) solid var(--border-color, #dee2e6); }
+    .o_training_dashboard_row > summary { cursor: pointer; }
+    .o_training_courses_block h4 { font-size: .95rem; font-weight: 700; }
     .o_training_page_next.o_training_courses_block { padding: 1rem 1.25rem 1.25rem !important; }
     .o_training_page_banner { background: var(--light, #f8f9fa); }
     .o_training_page_facts dt { font-size: .8rem; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }

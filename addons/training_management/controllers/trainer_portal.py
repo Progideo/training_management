@@ -52,6 +52,14 @@ class TrainingTrainerPortal(http.Controller):
         )
         if not records:
             raise request.not_found()
+        # One screen per training for the trainer: the follow-up dashboard, when it is authorized.
+        # Opened from the session list (its filter in the address), the session detail stays.
+        if "filterby" not in request.httprequest.args and any(
+            d["id"] == records.delivery_id.id for d in request.env["training.dashboard.service"]._deliveries()
+        ):
+            return TrainingParticipantPortal._private(
+                request.redirect(f"/my/training-dashboard/{records.delivery_id.id}")
+            )
         return TrainingParticipantPortal._private(
             request.render(
                 "training_management.portal_trainer_session",
@@ -60,12 +68,7 @@ class TrainingTrainerPortal(http.Controller):
                     "session_back": "/my/training-sessions?" + urlencode({"filterby": filterby, "page": page}),
                     "session_query": session_navigation({"filterby": filterby, "page": page}),
                     "training_links": request.env["training.portal.navigation"]._links(),
-                    "dashboard_url": f"/my/training-dashboard/{records.delivery_id.id}"
-                    if any(
-                        d["id"] == records.delivery_id.id
-                        for d in request.env["training.dashboard.service"]._deliveries()
-                    )
-                    else False,
+                    "dashboard_url": False,
                 },
             )
         )

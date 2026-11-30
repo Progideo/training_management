@@ -1137,6 +1137,7 @@ msgstr "Tarification"
 #: model_terms:ir.ui.view,arch_db:training_management.view_training_delivery_search
 #: model_terms:ir.ui.view,arch_db:training_management.view_training_program_form
 #: model:ir.model.fields,field_description:training_management.field_training_certificate_verification__programme
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
 msgid "Programme"
 msgstr "Programme"
 
@@ -4199,6 +4200,7 @@ msgstr ""
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.view_training_program_form
 #: model_terms:ir.ui.view,arch_db:training_management.portal_training
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
 msgid "Download Programme PDF"
 msgstr "Télécharger le programme PDF"
 
@@ -4602,6 +4604,7 @@ msgstr "Aucun PDF privé disponible actuellement."
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.portal_training
 #: model_terms:ir.ui.view,arch_db:training_management.portal_attendance
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
 msgid "No scheduled session."
 msgstr "Aucune séance planifiée."
 
@@ -4684,6 +4687,7 @@ msgstr ""
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.portal_training
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
 msgid "Schedule"
 msgstr "Agenda"
 
@@ -5687,6 +5691,7 @@ msgstr "Arrivée (minutes après le début)"
 #: model_terms:ir.ui.view,arch_db:training_management.dashboard_participant
 #: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_matrix
 #: model_terms:ir.ui.view,arch_db:training_management.portal_training_finished
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
 msgid "Attendance"
 msgstr "Présences"
 
@@ -5954,6 +5959,7 @@ msgstr "Importer un papier ou corriger une présence"
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.portal_attendance
 #: model_terms:ir.ui.view,arch_db:training_management.portal_trainer_attendance_link
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
 msgid "Review attendance"
 msgstr "Contrôler les présences"
 
@@ -8727,6 +8733,7 @@ msgstr "Autre"
 #: code:addons/training_management/controllers/dashboard_portal.py:0
 #: model:ir.model.fields,field_description:training_management.field_training_dashboard_line__overdue
 #: model_terms:ir.ui.view,arch_db:training_management.view_dashboard_search
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
 msgid "Overdue"
 msgstr "En retard"
 
@@ -9761,6 +9768,7 @@ msgstr "Émargement à contrôler"
 #. module: training_management
 #. odoo-python
 #: code:addons/training_management/controllers/dashboard_portal.py:0
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
 msgid "Attendance to review"
 msgstr "Émargement à contrôler"
 
@@ -9940,6 +9948,7 @@ msgstr "Évaluation à terminer / valider"
 #. module: training_management
 #. odoo-python
 #: code:addons/training_management/controllers/dashboard_portal.py:0
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
 msgid "Evaluation to finish / validate"
 msgstr "Évaluation à terminer / valider"
 
@@ -9987,6 +9996,7 @@ msgstr "Questionnaire à compléter"
 #. module: training_management
 #. odoo-python
 #: code:addons/training_management/controllers/dashboard_portal.py:0
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
 msgid "Feedback expected"
 msgstr "Questionnaire attendu"
 
@@ -14829,11 +14839,13 @@ msgstr "Catalogue des formations"
 #: model_terms:ir.ui.view,arch_db:training_management.portal_training_navigation
 #: model_terms:ir.ui.view,arch_db:training_management.portal_training
 #: model_terms:ir.ui.view,arch_db:training_management.portal_training_finished
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
 msgid "Training navigation"
 msgstr "Navigation des formations"
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.portal_training
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
 msgid "Training sections"
 msgstr "Rubriques de la formation"
 
@@ -16027,6 +16039,7 @@ msgstr "Tous mes cours en ligne"
 #: code:addons/training_management/models/website_menu.py:0
 #: model:portal.entry,name:training_management.portal_entry_courses
 #: model_terms:ir.ui.view,arch_db:training_management.portal_training_finished
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
 msgid "My courses"
 msgstr "Mes formations"
 
@@ -16116,6 +16129,7 @@ msgstr "Prochaine séance"
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.portal_training
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
 msgid "Join the virtual classroom"
 msgstr "Rejoindre la classe virtuelle"
 
@@ -16126,17 +16140,20 @@ msgstr "Le lien pour rejoindre est disponible à partir du"
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.portal_training
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
 msgid "To do"
 msgstr "À faire"
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.portal_training
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
 msgid "Schedule and attendance"
 msgstr "Agenda et présences"
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.portal_training
 #: model_terms:ir.ui.view,arch_db:training_management.portal_training_finished
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
 msgid "Place"
 msgstr "Lieu"
 
@@ -16167,6 +16184,7 @@ msgstr "%(hours)s h"
 #. module: training_management
 #. odoo-python
 #: code:addons/training_management/controllers/courses_page.py:0
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
 msgid "Virtual classroom"
 msgstr "Classe virtuelle"
 
@@ -16212,6 +16230,7 @@ msgstr "Activités"
 #. odoo-python
 #: code:addons/training_management/controllers/courses_page.py:0
 #: model_terms:ir.ui.view,arch_db:training_management.portal_training_follow_up
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
 msgid "View"
 msgstr "Consulter"
 
@@ -16241,8 +16260,6 @@ msgstr "Documents de fin de formation"
 #: model_terms:ir.ui.view,arch_db:training_management.portal_training_follow_up
 msgid "Your certificate will appear here once it has been issued."
 msgstr "Votre attestation apparaîtra ici dès qu'elle aura été émise."
-
-
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.portal_training
@@ -16383,3 +16400,98 @@ msgstr "Une réclamation ?"
 #: model_terms:ir.ui.view,arch_db:training_management.portal_training_complaint
 msgid "It is handled confidentially."
 msgstr "Elle est traitée de façon confidentielle."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
+msgid "I lead"
+msgstr "J'anime"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
+msgid "Participants"
+msgstr "Participants"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
+msgid "Organization"
+msgstr "Organisme"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
+msgid "Today"
+msgstr "Aujourd'hui"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
+msgid "Indicators"
+msgstr "Indicateurs"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
+msgid "attendances validated"
+msgstr "présences validées"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
+msgid "Nothing to do for the moment."
+msgstr "Rien à faire pour le moment."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
+msgid "participant(s)"
+msgstr "participant(s)"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
+msgid "Actions"
+msgstr "Actions"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
+msgid "Participant follow-up"
+msgstr "Suivi des participants"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
+msgid "Population after filters:"
+msgstr "Population après filtres :"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
+msgid "attendances"
+msgstr "présences"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
+msgid "evaluations"
+msgstr "évaluations"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
+msgid ". Formula version: S10-1."
+msgstr ". Version de la formule : S10-1."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
+msgid "Coordination"
+msgstr "Coordination"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
+msgid "Available to the trainer at any time."
+msgstr "Accessible à tout moment pour le formateur."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
+msgid "A question?"
+msgstr "Une question ?"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
+msgid "The pedagogical coordination answers you."
+msgstr "La coordination pédagogique vous répond."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
+msgid "Contact the coordination"
+msgstr "Contacter la coordination"

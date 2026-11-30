@@ -60,10 +60,22 @@ class TestCoursesPage(AttendanceCase, HttpCase):
         self.assertTrue(tree.xpath(f"//section[@id='courses_sessions']//a[@href='/my/training-sessions/{session.id}']"))
         self.assertTrue(tree.xpath("//section[@id='courses_sessions']//a[@href='/my/training-sessions']"))
         self.assertFalse(tree.xpath("//section[contains(@class, 'o_training_courses_links')]"), "no « Other pages »")
-        # The follow-up dashboard of the training is linked from its session page.
+        # The session page leads to the single trainer screen of the training (follow-up dashboard).
         self.authenticate(self.portal_b.login, self.portal_b.login)
-        page = html.fromstring(self.url_open(f"/my/training-sessions/{session.id}").content)
-        self.assertTrue(page.xpath(f"//a[@href='/my/training-dashboard/{delivery.id}']"))
+        response = self.url_open(f"/my/training-sessions/{session.id}")
+        self.assertTrue(response.url.endswith(f"/my/training-dashboard/{delivery.id}"))
+        page = html.fromstring(response.content)
+        self.assertEqual(
+            page.xpath("string(//section[contains(@class, 'o_training_page_banner')]//h1)").strip(),
+            delivery.program_id.course_id.name or delivery.program_id.title or delivery.name,
+        )
+        self.assertTrue(
+            page.xpath(f"//section[@id='training-schedule']//a[@href='/my/training-sessions/{session.id}/attendance']")
+        )
+        self.assertTrue(page.xpath("//section[@id='training-todo']"))
+        self.assertTrue(page.xpath("//section[@id='training-participants']//details"))
+        if session.meeting_url:
+            self.assertTrue(page.xpath(f"//section[@id='training-classroom']//a[@href='{session.meeting_url}']"))
 
     def test_person_without_course(self):
         outsider = self.outsider()
