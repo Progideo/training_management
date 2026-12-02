@@ -53,6 +53,30 @@ class TestCoursesPage(AttendanceCase, HttpCase):
         )
         self.assertFalse(trainer.xpath("//section[@id='courses_trainings']"))
 
+    def test_trainer_screen_follows_attendance_per_half_day(self):
+        delivery, session, enrollment = self.scheduled()
+        dashboard = self.env["training.dashboard.service"].with_user(self.portal_b)
+
+        def view():
+            with patch("odoo.fields.Datetime.now", return_value=session.end_at):
+                return dashboard._trainer_view(delivery, dashboard._dashboard(delivery.id, state="confirmed")["rows"])
+
+        current = view()
+        row = current["agenda"][0]
+        self.assertTrue(row["periods"])
+        self.assertEqual(row["expected"], len(row["periods"]), "one participant expected per half-day")
+        self.assertEqual(row["to_review"], row["expected"])
+        self.assertEqual(current["control"][0]["attendance_url"], f"/my/training-sessions/{session.id}/attendance")
+        half = current["half_days"][enrollment.id]
+        self.assertEqual(half["due"], len(row["periods"]))
+        self.assertEqual({code for _label, code in half["lines"]}, {"missing"})
+        # A signed half-day stays to review until the trainer validates it.
+        key = self.service()._periods(session)[0]["key"]
+        self.service()._declare_halfday(
+            enrollment.id, key, accepted=True, definition=self.service()._day_definition(session)
+        )
+        self.assertEqual(view()["half_days"][enrollment.id]["lines"][0][1], "review")
+
     def test_trainer_sees_upcoming_sessions(self):
         # The fixture session ends at the frozen current time: still listed as current.
         delivery, session, _enrollment = self.scheduled()
