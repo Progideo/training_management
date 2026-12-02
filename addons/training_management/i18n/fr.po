@@ -16605,3 +16605,89 @@ msgstr "Programme (PDF)"
 #: model:ir.model,name:training_management.model_training_trainer_reminder
 msgid "Trainer Reminder"
 msgstr "Relance du formateur"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_trainer_view.py:0
+msgid "%(name)s: %(count)s half-day absences"
+msgstr "%(name)s : %(count)s demi-journées d’absence"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
+msgid "Review the attendance —"
+msgstr "Contrôler l’émargement —"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
+msgid "to review out of"
+msgstr "à valider sur"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
+msgid "half-day attendances validated"
+msgstr "présences validées (demi-journées)"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
+msgid "Attendance validated per half-day. Review it session by session: signatures received, absences, corrections."
+msgstr "Présences validées par demi-journée. Le contrôle se fait séance par séance : signatures reçues, absences, corrections."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
+msgid "Half-days"
+msgstr "Demi-journées"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
+msgid "upcoming"
+msgstr "à venir"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
+msgid "validated"
+msgstr "validées"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
+msgid "to review"
+msgstr "à valider"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
+msgid "half-days present"
+msgstr "demi-journées présent"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
+msgid "absence(s)"
+msgstr "absence(s)"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
+msgid "Attendance per half-day"
+msgstr "Présences par demi-journée"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
+msgid "present"
+msgstr "présent"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
+msgid "absent"
+msgstr "absent"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
+msgid "signed, to review"
+msgstr "signé, à valider"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
+msgid "not signed, to review"
+msgstr "non signé, à valider"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
+msgid "To correct: “Review attendance” in the schedule."
+msgstr "Pour corriger : « Contrôler les présences » dans l’agenda."

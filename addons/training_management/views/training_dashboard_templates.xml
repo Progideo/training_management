@@ -2,6 +2,7 @@
     <template id="dashboard_participant">
         <section class="text-break">
             <h3><t t-out="row['name']"/> — <t t-out="row['state']"/></h3>
+            <t t-if="not hide_attendance">
             <h4>Attendance</h4>
             <p t-if="row['attendance_na']">Not applicable: asynchronous delivery without sessions.</p>
             <p t-if="row['attendance_missing']">Missing schedule: attendance cannot be calculated.</p>
@@ -17,6 +18,7 @@
                     </details>
             </li>
             </ul>
+            </t>
             <h4>Questionnaires</h4>
             <p t-if="not row['feedback']">No participant questionnaire assigned in this scope.</p>
             <ul>
@@ -87,7 +89,7 @@
                                     <li t-foreach="view['today']" t-as="session" class="o_training_course_row d-flex flex-wrap align-items-center gap-3 p-3">
                                         <div class="flex-grow-1">
                                             <strong><t t-out="session['name']"/> · <t t-out="session['day']"/>, <t t-out="session['hours']"/></strong>
-                                            <div class="small"><t t-out="session['location']"/><t t-if="session['location']"> · </t><t t-out="session['validated']"/> / <t t-out="session['expected']"/> attendances validated</div>
+                                            <div class="small"><t t-out="session['location']"/><t t-if="session['location']"> · </t><t t-out="session['validated']"/> / <t t-out="session['expected']"/> half-day attendances validated</div>
                                             <div t-if="session['equipment']" class="small text-break" t-out="session['equipment']"/>
                                         </div>
                                         <a t-if="session['attendance_url']" t-att-href="session['attendance_url']" class="btn btn-outline-primary rounded-0">Review attendance</a>
@@ -125,11 +127,11 @@
                                 <h2 class="h4">To do</h2>
                                 <t t-set="todo" t-value="view['todo']"/>
                                 <t t-set="labels" t-value="dict(issues)"/>
-                                <p t-if="not any(todo.values())" class="mb-0 small">Nothing to do for the moment.</p>
+                                <p t-if="not any(todo.values()) and not view['control']" class="mb-0 small">Nothing to do for the moment.</p>
                                 <ul t-else="" class="list-unstyled o_training_course_rows mb-0">
-                                    <li t-if="todo['attendance']" class="o_training_course_row d-flex flex-wrap align-items-center gap-3 p-3">
-                                        <div class="flex-grow-1"><strong t-out="labels['attendance']"/><div class="small"><t t-out="todo['attendance']"/> participant(s)</div></div>
-                                        <a t-att-href="'/my/training-dashboard/%s?issue=attendance#training-participants' % delivery_id" class="btn btn-outline-primary rounded-0">View</a>
+                                    <li t-foreach="view['control']" t-as="session" class="o_training_course_row d-flex flex-wrap align-items-center gap-3 p-3">
+                                        <div class="flex-grow-1"><strong>Review the attendance — <t t-out="session['name']"/>, <t t-out="session['review_labels']"/></strong><div class="small"><t t-out="session['to_review']"/> to review out of <t t-out="session['expected']"/></div></div>
+                                        <a t-att-href="session['attendance_url']" class="btn btn-outline-primary rounded-0">Review attendance</a>
                                     </li>
                                     <li t-if="todo['evaluation']" class="o_training_course_row d-flex flex-wrap align-items-center gap-3 p-3">
                                         <div class="flex-grow-1"><strong t-out="labels['evaluation']"/><div class="small"><t t-out="todo['evaluation']"/> participant(s)</div></div>
@@ -147,16 +149,26 @@
                             </section>
                             <section id="training-schedule" class="o_training_courses_block">
                                 <h2 class="h4">Schedule and attendance</h2>
+                                <p class="small">Attendance validated per half-day. Review it session by session: signatures received, absences, corrections.</p>
                                 <p t-if="not view['agenda']" class="o_training_empty_schedule">No scheduled session.</p>
                                 <div t-else="" class="table-responsive">
                                     <table class="table align-middle o_training_agenda">
-                                        <thead><tr><th scope="col">Session</th><th scope="col">Place</th><th scope="col">Attendance</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+                                        <thead><tr><th scope="col">Session</th><th scope="col">Place</th><th scope="col">Half-days</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
                                         <tbody>
                                             <tr t-foreach="view['agenda']" t-as="session">
                                                 <td><strong t-out="session['name']"/><div class="small"><t t-out="session['day']"/> · <t t-out="session['hours']"/></div></td>
                                                 <td t-out="session['location']"/>
-                                                <td><t t-out="session['validated']"/> / <t t-out="session['expected']"/></td>
-                                                <td><a t-if="session['attendance_url']" t-att-href="session['attendance_url']" class="btn btn-outline-primary rounded-0">Attendance</a></td>
+                                                <td>
+                                                    <div t-foreach="session['periods']" t-as="period" class="small">
+                                                        <strong t-out="period['label']"/>:
+                                                        <t t-if="not period['started']">upcoming</t>
+                                                        <t t-else=""><t t-out="period['validated']"/> / <t t-out="period['expected']"/> validated<span t-if="period['to_review']" class="o_training_status_review"> · <t t-out="period['to_review']"/> to review</span></t>
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    <a t-if="session['attendance_url'] and session['to_review']" t-att-href="session['attendance_url']" class="btn btn-outline-primary rounded-0">Review attendance</a>
+                                                    <a t-elif="session['attendance_url']" t-att-href="session['attendance_url']">View</a>
+                                                </td>
                                             </tr>
                                         </tbody>
                                     </table>
@@ -185,9 +197,9 @@
                                         <summary class="d-flex flex-wrap gap-3 align-items-center py-2">
                                             <strong class="flex-grow-1" t-out="row['name']"/>
                                             <span class="small" t-out="row['state']"/>
-                                            <span class="small"><t t-out="len([a for a in row['attendance'] if a['validated']])"/> / <t t-out="len([a for a in row['attendance'] if a['applicable']])"/> attendances</span>
+                                            <t t-set="half" t-value="view['half_days'].get(row['id'], {'lines': [], 'present': 0, 'absent': 0, 'due': 0})"/>
+                                            <span class="small"><t t-out="half['present']"/> / <t t-out="half['due']"/> half-days present<t t-if="half['absent']"> · <t t-out="half['absent']"/> absence(s)</t></span>
                                             <span class="small"><t t-out="len([e for e in row['evaluations'] if e['code'] == 'validated'])"/> / <t t-out="len(row['evaluations'])"/> evaluations</span>
-                                            <span t-if="row['attendance_incomplete']" class="o_training_course_tag o_training_course_tag_regularize">Attendance to review</span>
                                             <span t-if="row['overdue']" class="o_training_course_tag o_training_course_tag_regularize">Overdue</span>
                                         </summary>
                                         <div class="pb-3">
@@ -196,6 +208,20 @@
                                                 <p t-if="note['summary']" class="mb-1" t-out="note['summary']"/>
                                                 <p t-if="note['instruction']" class="mb-0" t-out="note['instruction']"/>
                                             </div>
+                                            <div t-if="half['lines']" class="mb-3">
+                                                <h4>Attendance per half-day</h4>
+                                                <ul class="list-unstyled small mb-1">
+                                                    <li t-foreach="half['lines']" t-as="line"><t t-out="line[0]"/>:
+                                                        <t t-if="line[1] == 'present'">present</t>
+                                                        <t t-elif="line[1] == 'absent'">absent</t>
+                                                        <t t-elif="line[1] == 'review'">signed, to review</t>
+                                                        <t t-elif="line[1] == 'missing'">not signed, to review</t>
+                                                        <t t-else="">upcoming</t>
+                                                    </li>
+                                                </ul>
+                                                <p t-if="view['trainer']" class="small mb-0">To correct: “Review attendance” in the schedule.</p>
+                                            </div>
+                                            <t t-set="hide_attendance" t-value="True"/>
                                             <t t-call="training_management.dashboard_participant"/>
                                         </div>
                                     </details>

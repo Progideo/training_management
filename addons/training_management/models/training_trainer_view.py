@@ -38,16 +38,56 @@ class TrainingDashboardService(models.AbstractModel):
         tz = user.tz or "UTC"
         sessions = self._sessions(delivery).sorted("start_at")
         led = sessions.filtered(lambda s: user.partner_id in (s.instructor_id | s._control_partner()))
-        validated = {}
+        # Attendance is followed per half-day: expected participants, validated records, records to review.
+        expected = {}
         for row in rows:
             for line in row["attendance"]:
-                count = validated.setdefault(line["session_id"], [0, 0])
                 if line["applicable"]:
-                    count[1] += 1
-                    count[0] += bool(line["validated"])
+                    expected.setdefault(line["session_id"], set()).add(row["id"])
+        records = {
+            (r.session_id.id, r.period_key, r.enrollment_id.id): r
+            for r in env["training.attendance"].sudo().search([("session_id", "in", sessions.ids)])
+        }
+        periods_of = {s.id: env["training.attendance.service"]._periods(s) for s in sessions}
+        half_days = {}  # enrollment id -> [(label, status code)]
+
+        def period_rows(session):
+            result = []
+            several_days = len({p["key"][:10] for p in periods_of[session.id]}) > 1
+            for period in periods_of[session.id]:
+                morning = period["key"].endswith("-am")
+                label = period["label"] if several_days else (env._("Morning") if morning else env._("Afternoon"))
+                people = expected.get(session.id, set())
+                done = absent = 0
+                for enrollment_id in people:
+                    record = records.get((session.id, period["key"], enrollment_id)) or records.get(
+                        (session.id, "legacy", enrollment_id)
+                    )
+                    if period["start"] > now:
+                        code = "upcoming"
+                    elif record and record.state == "validated":
+                        done += 1
+                        absent += bool(record.absent)
+                        code = "absent" if record.absent else "present"
+                    elif record:
+                        code = "review"
+                    else:
+                        code = "missing"
+                    half_days.setdefault(enrollment_id, []).append(("%s · %s" % (session.name, period["label"]), code))
+                result.append(
+                    {
+                        "label": label,
+                        "started": period["start"] <= now,
+                        "validated": done,
+                        "absent": absent,
+                        "expected": len(people),
+                        "to_review": len(people) - done if period["start"] <= now else 0,
+                    }
+                )
+            return result
 
         def session_row(session):
-            done, expected = validated.get(session.id, (0, 0))
+            periods = period_rows(session)
             return {
                 "id": session.id,
                 "name": session.name,
@@ -58,10 +98,12 @@ class TrainingDashboardService(models.AbstractModel):
                     format_datetime(env, session.end_at, tz=tz, dt_format="HH:mm"),
                 ),
                 "location": session.location or session.room_id.name or "",
-                "remote": bool(session.meeting_url),
                 "equipment": session.equipment or "",
-                "validated": done,
-                "expected": expected,
+                "periods": periods,
+                "validated": sum(p["validated"] for p in periods),
+                "expected": sum(p["expected"] for p in periods),
+                "to_review": sum(p["to_review"] for p in periods),
+                "review_labels": ", ".join(p["label"] for p in periods if p["to_review"]),
                 "attendance_url": "/my/training-sessions/%s/attendance" % session.id if session in led else "",
                 "today": session.start_at.date() <= now.date() <= session.end_at.date(),
                 "past": session.end_at < now,
@@ -103,8 +145,17 @@ class TrainingDashboardService(models.AbstractModel):
             "programme_url": "/web/content/%s?download=true" % program.pdf_attachment_id.id
             if program.pdf_attachment_id
             else "",
+            "half_days": {
+                enrollment_id: {
+                    "lines": lines,
+                    "present": sum(1 for _label, code in lines if code == "present"),
+                    "absent": sum(1 for _label, code in lines if code == "absent"),
+                    "due": sum(1 for _label, code in lines if code != "upcoming"),
+                }
+                for enrollment_id, lines in half_days.items()
+            },
+            "control": [row for row in agenda if row["to_review"] and row["attendance_url"]],
             "todo": {
-                "attendance": len([r for r in rows if r["attendance_incomplete"]]),
                 "evaluation": len([r for r in rows if r["evaluation_pending"]]),
                 "feedback": len([r for r in rows if r["feedback_pending"]]),
                 "overdue": len([r for r in rows if r["overdue"]]),
@@ -138,12 +189,12 @@ class TrainingDashboardService(models.AbstractModel):
         points = []
         for row in view["agenda"]:
             session = sessions[row["id"]]
-            if session.end_at < now - timedelta(hours=24) and row["validated"] < row["expected"]:
+            if session.end_at < now - timedelta(hours=24) and row["to_review"]:
                 points.append(
                     {
                         "key": "attendance:%s" % session.id,
                         "label": env._("Attendance of %(session)s not reviewed", session=row["name"]),
-                        "detail": env._("%(count)s attendance(s) to review", count=row["expected"] - row["validated"]),
+                        "detail": env._("%(count)s attendance(s) to review", count=row["to_review"]),
                         "trainers": session.instructor_id,
                     }
                 )
@@ -158,12 +209,12 @@ class TrainingDashboardService(models.AbstractModel):
                 }
             )
         for row in rows:
-            absences = [a for a in row["attendance"] if a["applicable"] and a["validated"] and a["minutes"] == 0]
-            if len(absences) >= 2:
+            absent = view["half_days"].get(row["id"], {}).get("absent", 0)
+            if absent >= 2:
                 points.append(
                     {
                         "key": "",
-                        "label": env._("%(name)s: %(count)s validated absences", name=row["name"], count=len(absences)),
+                        "label": env._("%(name)s: %(count)s half-day absences", name=row["name"], count=absent),
                         "detail": "",
                         "trainers": env["res.partner"],
                     }
