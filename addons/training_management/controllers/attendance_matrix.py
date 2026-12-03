@@ -2,10 +2,10 @@
 
 from datetime import date, timedelta
 
-from odoo import http
+from odoo import fields, http
 from odoo.exceptions import AccessError, MissingError, ValidationError
 from odoo.http import request
-from odoo.tools.misc import format_date
+from odoo.tools.misc import format_date, format_datetime
 
 from .attendance_portal import AttendancePortal
 from .material_portal import TrainingParticipantPortal
@@ -30,10 +30,12 @@ def attendance_cell(rows):
         code, label = "invalidated", request.env._("Declaration invalidated")
     elif any(row.get("anomaly") for row in rows):
         code, label = "anomaly", request.env._("Anomaly to review")
-    elif not all(row["elapsed"] for row in rows):
-        code, label = "future", request.env._("Upcoming")
     elif all(row["has_source"] for row in rows):
         code, label = "pending", request.env._("Declaration recorded — review expected")
+    elif not all(row.get("started", row["elapsed"]) for row in rows):
+        code, label = "future", request.env._("Upcoming")
+    elif not all(row["elapsed"] for row in rows) and not any(row["mode"] == "paper" for row in rows):
+        code, label = "declare", request.env._("To sign")
     elif all(row["mode"] == "paper" for row in rows):
         code, label = "paper", request.env._("Signed paper expected")
     else:
@@ -205,7 +207,7 @@ def attendance_grid(rows, people, *, confirm=False):
     }
 
 
-def confirm_cells(rows, enrollment_id=None, key=None, signature_version=None):
+def confirm_cells(rows, enrollment_id=None, key=None, signature_version=None, drawing=None):
     """Sign and confirm the participant's own declaration, for the sessions this trainer controls."""
     service = request.env["training.attendance.service"]
     done = 0
@@ -224,6 +226,7 @@ def confirm_cells(rows, enrollment_id=None, key=None, signature_version=None):
             0,
             0,
             signature_version=signature_version,
+            drawing=drawing,
             absent=row["absent"],
             revision=row["revision"],
             period_key=row["period_key"],
@@ -252,14 +255,17 @@ class AttendanceMatrixPortal(http.Controller):
                 lambda e: e.participant_id.name or ""
             )
             rows = AttendancePortal()._all_rows(sessions, enrollments)
+            controlled = sessions.filtered(lambda s: s._control_partner() == request.env.user.partner_id)
+            sheet_opens = self._sheet_opens(controlled)
             if request.httprequest.method == "POST":
                 try:
-                    count = confirm_cells(
-                        rows,
-                        enrollment_id=int(kwargs["enrollment_id"]) if kwargs.get("enrollment_id") else None,
-                        key=kwargs.get("period_key") or None,
-                        signature_version=kwargs.get("signature_version"),
-                    )
+                    # The trainer signs the attendance sheet once, from the last half-day on:
+                    # a fresh signature confirming every half-day signed so far.
+                    if kwargs.get("accepted") != "yes":
+                        raise ValidationError(request.env._("Certify the attendance shown to sign the sheet."))
+                    if not sheet_opens or fields.Datetime.now() < sheet_opens:
+                        raise ValidationError(request.env._("Sign the attendance sheet from the last half-day on."))
+                    count = confirm_cells(rows, drawing=kwargs.get("drawing") or "")
                     return TrainingParticipantPortal._private(
                         request.redirect(f"/my/training-dashboard/{delivery.id}/attendance?confirmed={count}#attendance-grid")
                     )
@@ -272,7 +278,6 @@ class AttendanceMatrixPortal(http.Controller):
                 [{"id": e.id, "name": e.participant_id.name} for e in enrollments],
                 confirm=True,
             )
-            controlled = sessions.filtered(lambda s: s._control_partner() == request.env.user.partner_id)
             attendance = request.env["training.attendance.service"]
             paper_sessions = attendance._paper_sessions(delivery)
             return TrainingParticipantPortal._private(
@@ -298,6 +303,12 @@ class AttendanceMatrixPortal(http.Controller):
                         )
                         else False,
                         "paper_open": attendance._paper_open(paper_sessions),
+                        "sheet_open": bool(sheet_opens) and fields.Datetime.now() >= sheet_opens,
+                        "sheet_opens": format_datetime(
+                            request.env, sheet_opens, tz=delivery.timezone or "UTC", dt_format="EEE d MMM, HH:mm"
+                        )
+                        if sheet_opens
+                        else "",
                         "signature_version": signature.version or 0,
                         "has_signature": bool(signature.drawing),
                         "error": error,
@@ -312,6 +323,13 @@ class AttendanceMatrixPortal(http.Controller):
             return TrainingParticipantPortal._private(
                 request.make_response(request.env._("Choose a valid date and attendance period."), status=400)
             )
+
+    @staticmethod
+    def _sheet_opens(sessions):
+        """Start of the last half-day of the sessions this trainer leads."""
+        service = request.env["training.attendance.service"]
+        starts = [p["start"] for s in sessions.filtered(lambda s: s.start_at and s.end_at) for p in service._periods(s)]
+        return max(starts) if starts else False
 
     @http.route(
         "/my/company-trainings/<int:allocation_id>/attendance", type="http", auth="user", website=True, methods=["GET"]

@@ -101,7 +101,7 @@ class AttendancePortal(http.Controller):
                         "declare": env._("To sign"),
                         "none": "—",
                     }[cell["code"]],
-                    "signable": row["elapsed"]
+                    "signable": row["started"]
                     and not row["declared"]
                     and row["mode"] != "paper"
                     and not row["validated"],
@@ -255,6 +255,7 @@ class AttendancePortal(http.Controller):
                 definition=service._day_definition(day_sessions),
                 state=self._group_state(rows),
                 elapsed=all(r["elapsed"] for r in rows),
+                started=all(r["started"] for r in rows),
                 signatures=[sig for r in rows for sig in r["signatures"]],
                 schedule=[part for r in rows for part in r["schedule"]],
                 start_at=min(r["start_at"] for r in rows),
@@ -402,6 +403,7 @@ class AttendancePortal(http.Controller):
                         "paper_source": bool(sources.filtered(lambda e: e.kind == "paper")),
                         "invalidated": last.kind == "invalidation",
                         "elapsed": fields.Datetime.now() >= period["end"],
+                        "started": fields.Datetime.now() >= period["start"],
                         "can_review": enrollment.user_id != request.env.user
                         and request.env.user not in sources.actor_id,
                         "minutes": presence.minutes if presence else 0,

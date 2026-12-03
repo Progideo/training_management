@@ -426,8 +426,9 @@ class AttendanceService(models.AbstractModel):
             presence = self._presence(session, enrollment_id, period_key)
             if presence.revision != revision:
                 raise ValidationError(self.env._("Attendance changed. Reload before recording your decision."))
-            if fields.Datetime.now() < self._period_end(session, period_key):
-                raise ValidationError(self.env._("Review attendance after the session ends."))
+            started = session.start_at if period_key == "legacy" else self._period(session, period_key)["start"]
+            if fields.Datetime.now() < (self._period_end(session, period_key) if period_key == "legacy" else started):
+                raise ValidationError(self.env._("Review attendance once the half-day has started."))
             if paper and session.attendance_mode == "electronic":
                 raise ValidationError(self.env._("Choose paper or mixed collection for signed paper."))
             if (correction or paper) and (not reason.strip() or not data or not filename):

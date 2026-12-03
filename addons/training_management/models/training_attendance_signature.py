@@ -121,17 +121,25 @@ class AttendanceSigning(models.AbstractModel):
         with self.env.cr.savepoint():
             self.env["training.learning.service"]._enrollment(enrollment_id, lock=True)
             if drawing is not None:
-                if not drawing:
-                    raise ValidationError(self.env._("Sign in the box to confirm this half-day."))
-                image = self.env["training.attendance.signature"]._normalize(drawing)
-                snapshot = {"signature": image, "signature_version": 0, "signature_digest": image.checksum}
+                snapshot = self._fresh_snapshot(drawing)
             else:
                 snapshot = self.env["training.attendance.signature"]._snapshot(signature_version)
             return self._declare_halfday(enrollment_id, key, signature=snapshot, **values)
 
     @api.private
-    def _sign_review(self, session_id, enrollment_id, start, end, *, signature_version, **values):
+    def _fresh_snapshot(self, drawing):
+        if not drawing:
+            raise ValidationError(self.env._("Sign in the box to confirm this half-day."))
+        image = self.env["training.attendance.signature"]._normalize(drawing)
+        return {"signature": image, "signature_version": 0, "signature_digest": image.checksum}
+
+    @api.private
+    def _sign_review(self, session_id, enrollment_id, start, end, *, signature_version=None, drawing=None, **values):
+        """Trainer review; with ``drawing``, the fresh signature of the attendance sheet."""
         with self.env.cr.savepoint():
             self._session(session_id, lock=True)
-            snapshot = self.env["training.attendance.signature"]._snapshot(signature_version)
+            if drawing is not None:
+                snapshot = self._fresh_snapshot(drawing)
+            else:
+                snapshot = self.env["training.attendance.signature"]._snapshot(signature_version)
             return self._review(session_id, enrollment_id, start, end, signature=snapshot, **values)

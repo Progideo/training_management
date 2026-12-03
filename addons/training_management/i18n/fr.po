@@ -17637,6 +17637,7 @@ msgstr "Une nouvelle signature à chaque demi-journée."
 #: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_sign
 #. odoo-python
 #: code:addons/training_management/models/training_attendance_signature.py:0
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
 msgid "Sign in the box to confirm this half-day."
 msgstr "Signez dans le cadre pour confirmer cette demi-journée."
 
@@ -17680,3 +17681,84 @@ msgstr "<span class=\"o_training_attendance_signed_state\">Signée en ligne</spa
 #: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_paper
 msgid "<span class=\"small\">PDF or image, 10 MB at most. The signatures are on this sheet: you do not sign.</span>"
 msgstr "<span class=\"small\">PDF ou image, 10 Mo au plus. Les signatures figurent sur la feuille : vous ne signez pas.</span>"
+
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+msgid "Sign the attendance sheet"
+msgstr "Signer la feuille d'émargement"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+msgid "You sign the sheet once, from the last half-day on ("
+msgstr "Vous signez la feuille une fois, à partir de la dernière demi-journée ("
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+msgid "), or later."
+msgstr "), ou plus tard."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+msgid "No signed half-day is waiting for your signature. Come back if a participant signs later."
+msgstr "Aucune demi-journée signée n'attend votre signature. Revenez si un participant signe plus tard."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+msgid "Your signature confirms the"
+msgstr "Votre signature confirme les"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+msgid "half-day(s) signed by the participants. A new signature each time; you can sign again later for late signatures."
+msgstr "demi-journée(s) signée(s) par les participants. Une nouvelle signature à chaque fois ; vous pourrez signer à nouveau pour les signatures tardives."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+msgid "I certify that the attendance shown above is accurate."
+msgstr "Je certifie l'exactitude des présences ci-dessus."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+msgid "Attendance sheet signed:"
+msgstr "Feuille d'émargement signée :"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+msgid "Quiz and exam results are never shown here."
+msgstr "Les résultats aux quiz et examens n'apparaissent jamais ici."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_sign
+msgid ". You can sign from the start of the half-day."
+msgstr ". Vous pourrez signer dès le début de la demi-journée."
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/controllers/attendance_matrix.py:0
+msgid "Certify the attendance shown to sign the sheet."
+msgstr "Certifiez les présences affichées pour signer la feuille."
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/controllers/attendance_matrix.py:0
+msgid "Sign the attendance sheet from the last half-day on."
+msgstr "Signez la feuille d'émargement à partir de la dernière demi-journée."
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_attendance_period.py:0
+msgid "Sign once this half-day has started."
+msgstr "Signez une fois la demi-journée commencée."
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_attendance.py:0
+msgid "Review attendance once the half-day has started."
+msgstr "Contrôlez la présence une fois la demi-journée commencée."
+
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+msgid "<span>I certify that the attendance shown above is accurate.</span>"
+msgstr "<span>Je certifie l'exactitude des présences ci-dessus.</span>"

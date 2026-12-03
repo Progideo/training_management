@@ -197,7 +197,7 @@
                             </section>
                             <section t-else="" class="o_training_attendance_box p-3">
                                 <p class="mb-0">No half-day to sign right now.</p>
-                                <p t-if="upcoming" class="small mb-0 mt-1">Next: <t t-out="upcoming['day']"/> · <t t-out="upcoming['half']"/>, <t t-out="upcoming['hours']"/>. You can sign at the end of the half-day.</p>
+                                <p t-if="upcoming" class="small mb-0 mt-1">Next: <t t-out="upcoming['day']"/> · <t t-out="upcoming['half']"/>, <t t-out="upcoming['hours']"/>. You can sign from the start of the half-day.</p>
                             </section>
                             <section t-if="others" class="o_training_attendance_box p-3" aria-labelledby="attendance-others-title">
                                 <h2 id="attendance-others-title" class="h6">Other half-days to sign</h2>

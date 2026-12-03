@@ -141,7 +141,7 @@ class TestAttendanceSignatures(AttendanceCase, HttpCase):
         self.authenticate(self.portal.login, self.portal.login)
         self.assertEqual(self.url_open(path).status_code, 404)
 
-    def test_trainer_confirms_signed_half_days_from_the_shared_grid(self):
+    def test_trainer_signs_the_sheet_once_with_a_fresh_signature(self):
         delivery, session, enrollment = self.scheduled()
         self.sign(session, enrollment)
         presence = self.env["training.attendance"].search([("enrollment_id", "=", enrollment.id)])
@@ -152,24 +152,25 @@ class TestAttendanceSignatures(AttendanceCase, HttpCase):
         self.authenticate(self.portal_b.login, self.portal_b.login)
         path = f"/my/training-dashboard/{delivery.id}/attendance"
         tree = html.fromstring(self.url_open(path).content)
-        cell = tree.xpath(f"//form[.//input[@name='period_key'][@value='{presence.period_key}']]")
-        self.assertEqual(len(cell), 1, "the signed half-day can be confirmed in the grid")
-        response = self.url_open(
-            path,
-            data={
-                "csrf_token": cell[0].xpath(".//input[@name='csrf_token']/@value")[0],
-                "enrollment_id": enrollment.id,
-                "period_key": presence.period_key,
-                "signature_version": 1,
-            },
-        )
+        form = tree.xpath("//section[@id='attendance-sheet']//form")
+        self.assertEqual(len(form), 1, "the trainer signs the sheet from the last half-day on")
+        payload = {"csrf_token": form[0].xpath(".//input[@name='csrf_token']/@value")[0], "drawing": ""}
+        response = self.url_open(path, data={**payload, "accepted": "yes"})
+        self.assertIn("alert-danger", response.text, "a fresh drawing is required")
+        self.assertEqual(presence.state, "pending")
+        response = self.url_open(path, data={**payload, "drawing": self.signature_png})
+        self.assertIn("alert-danger", response.text, "the certification is required")
+        response = self.url_open(path, data={**payload, "drawing": self.signature_png, "accepted": "yes"})
         self.assertEqual(response.status_code, 200)
+        self.env.invalidate_all()
         self.assertEqual(presence.state, "validated")
+        review = presence.event_ids.filtered(lambda e: e.kind == "validation")
+        self.assertTrue(review.signature)
+        self.assertEqual(review.signature_version, 0, "a fresh signature, not the saved drawing")
         tree = html.fromstring(response.content)
-        self.assertFalse(tree.xpath("//button[contains(@class,'o_training_attendance_confirm')]"))
-        # The participant's signature replaces the state, marked as confirmed.
         self.assertTrue(tree.xpath("//div[contains(@class,'o_training_attendance_signed')]/img"))
         self.assertTrue(tree.xpath("//span[contains(@class,'o_training_attendance_signed_ok')]"))
+        self.assertFalse(tree.xpath("//section[@id='attendance-sheet']//form"), "nothing left to confirm")
 
     def test_each_half_day_takes_a_fresh_drawing_never_the_saved_one(self):
         _, session, enrollment = self.scheduled()

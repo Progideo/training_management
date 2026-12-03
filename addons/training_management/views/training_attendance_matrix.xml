@@ -55,9 +55,8 @@
                 </section>
                 <div class="container py-4 d-flex flex-column gap-3">
                     <div t-if="error" class="alert alert-danger rounded-0 mb-0" role="alert" t-out="error"/>
-                    <div t-if="confirmed" class="alert alert-success rounded-0 mb-0" role="status"><t t-out="confirmed"/> half-day(s) confirmed.</div>
+                    <div t-if="confirmed" class="alert alert-success rounded-0 mb-0" role="status">Attendance sheet signed: <t t-out="confirmed"/> half-day(s) confirmed.</div>
                     <div t-if="paper_done" class="alert alert-success rounded-0 mb-0" role="status">Paper sheet entered: <t t-out="paper_done"/> half-day(s).</div>
-                    <div t-if="role == 'trainer' and not has_signature" class="alert alert-warning rounded-0 mb-0" role="status">Create your signature to confirm attendance: <a href="/my/training-signature">My signature</a></div>
                     <section id="attendance-grid" class="o_training_attendance_box p-3" aria-labelledby="attendance-grid-title">
                         <h2 id="attendance-grid-title" class="h5 mb-3">Attendance by half-day</h2>
                         <p t-if="not grid['columns']" class="mb-0">No scheduled session.</p>
@@ -67,7 +66,6 @@
                                     <tr>
                                         <th scope="col" rowspan="2">Participant</th>
                                         <th t-foreach="grid['columns']" t-as="day" scope="colgroup" t-att-colspan="len(day['halves'])" class="o_training_attendance_day"><t t-out="day['label']"/><span class="d-block small fw-normal" t-out="day['mode']"/></th>
-                                        <th scope="col" rowspan="2">Total</th>
                                     </tr>
                                     <tr><t t-foreach="grid['columns']" t-as="day"><th t-foreach="day['halves']" t-as="half" scope="col" class="small fw-normal" t-out="half['label']"/></t></tr>
                                 </thead>
@@ -81,23 +79,15 @@
                                                 <span t-if="cell['code'] == 'validated'" class="o_training_attendance_signed_state o_training_attendance_signed_ok">✓ Confirmed</span>
                                                 <span t-elif="cell['code'] == 'absent'" class="o_training_attendance_signed_state">Absent · confirmed</span>
                                                 <span t-elif="cell['absent']" class="o_training_attendance_signed_state">Absence declared</span>
-                                                <span t-elif="not cell['confirmable']" class="o_training_attendance_signed_state">To confirm</span>
+                                                <span t-else="" class="o_training_attendance_signed_state">To confirm</span>
                                             </div>
-                                            <form t-if="cell['confirmable']" method="post" t-att-action="grid_url">
-                                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                                                <input type="hidden" name="enrollment_id" t-att-value="cell['enrollment_id']"/>
-                                                <input type="hidden" name="period_key" t-att-value="cell['key']"/>
-                                                <input type="hidden" name="signature_version" t-att-value="signature_version"/>
-                                                <button type="submit" class="o_training_attendance_chip o_training_attendance_confirm" t-att-disabled="not has_signature or None" t-att-title="cell['label']"><t t-if="signed">Confirm</t><t t-else=""><t t-out="cell['short']"/> · confirm</t></button>
-                                            </form>
-                                            <span t-elif="not signed" t-attf-class="o_training_attendance_chip o_training_attendance_#{cell['code']}" t-att-title="cell['label']"><t t-out="cell['short']"/><t t-if="cell['paper'] and cell['code'] in ('validated', 'absent')"> · paper</t></span>
+                                            <span t-if="not signed" t-attf-class="o_training_attendance_chip o_training_attendance_#{cell['code']}" t-att-title="cell['label']"><t t-out="cell['short']"/><t t-if="cell['paper'] and cell['code'] in ('validated', 'absent')"> · paper</t></span>
                                         </td>
-                                        <td class="text-nowrap small"><t t-out="line['present']"/> / <t t-out="line['planned']"/></td>
                                     </tr>
                                 </tbody>
                             </table>
                         </div>
-                        <p class="small mb-0 mt-3"><t t-if="role == 'company'">Quiz and exam results are never shown here; the total counts the hours confirmed by the trainer.</t><t t-else="">Total per participant: hours confirmed by the trainer / hours planned.</t></p>
+                        <p t-if="role == 'company'" class="small mb-0 mt-3">Quiz and exam results are never shown here.</p>
                     </section>
                     <section t-if="paper_url" class="o_training_attendance_box p-3 d-flex flex-wrap gap-3 align-items-center justify-content-between" aria-labelledby="attendance-paper-title">
                         <div>
@@ -106,15 +96,22 @@
                         </div>
                         <a t-if="paper_open" t-att-href="paper_url" class="btn btn-outline-primary rounded-0">Enter the paper sheet</a>
                     </section>
-                    <div t-if="role == 'trainer'" class="d-flex flex-wrap gap-2 align-items-center">
-                        <form t-if="grid['confirmable']" method="post" t-att-action="grid_url">
+                    <section t-if="role == 'trainer'" id="attendance-sheet" class="o_training_attendance_box o_training_attendance_box_main p-3" aria-labelledby="attendance-sheet-title">
+                        <h2 id="attendance-sheet-title" class="h6">Sign the attendance sheet</h2>
+                        <p t-if="not sheet_open" class="small mb-0">You sign the sheet once, from the last half-day on (<t t-out="sheet_opens"/>), or later.</p>
+                        <p t-elif="not grid['confirmable']" class="small mb-0">No signed half-day is waiting for your signature. Come back if a participant signs later.</p>
+                        <form t-else="" method="post" t-att-action="grid_url" class="o_training_attendance_form d-flex flex-column gap-3">
                             <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                            <input type="hidden" name="signature_version" t-att-value="signature_version"/>
-                            <button type="submit" class="btn btn-primary rounded-0" t-att-disabled="not has_signature or None">Confirm all signed attendance (<t t-out="grid['confirmable']"/>)</button>
+                            <input type="hidden" name="drawing"/>
+                            <p class="small mb-0">Your signature confirms the <t t-out="grid['confirmable']"/> half-day(s) signed by the participants. A new signature each time; you can sign again later for late signatures.</p>
+                            <div class="o_training_attendance_pad"><owl-component name="training_management.PersonalSignature"/></div>
+                            <p class="tm_attendance_drawing_missing small text-danger mb-0" role="alert" hidden="hidden">Sign in the box to confirm this half-day.</p>
+                            <label class="d-flex gap-2 align-items-start"><input type="checkbox" class="form-check-input mt-1" name="accepted" value="yes" required="required"/><span>I certify that the attendance shown above is accurate.</span></label>
+                            <div><button type="submit" class="btn btn-primary rounded-0">Sign the attendance sheet</button></div>
                         </form>
-                        <p t-if="paper_sessions" class="small mb-0">Absence without declaration, invalidation or history, by session:
-                            <t t-foreach="paper_sessions" t-as="paper"><a t-att-href="paper['url']" class="ms-1" t-out="paper['name']"/><t t-if="not paper_last"> · </t></t></p>
-                    </div>
+                    </section>
+                    <p t-if="paper_sessions" class="small mb-0">Absence without declaration, invalidation or history, by session:
+                        <t t-foreach="paper_sessions" t-as="paper"><a t-att-href="paper['url']" class="ms-1" t-out="paper['name']"/><t t-if="not paper_last"> · </t></t></p>
                 </div>
             </div>
         </t>

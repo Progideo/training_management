@@ -190,9 +190,9 @@ body[class*="o_training_management"] {
 .o_training_attendance_signed_ok { color: #0f5132; font-weight: 700; }
 .o_training_attendance_pad {
     max-width: 30rem;
-    border: 1px solid var(--border-color, #dee2e6);
+    border: 2px dashed var(--dark, #0b2545);
     background: #fff;
-    padding: .5rem;
+    padding: .25rem;
 }
 // Drawing only: a fresh signature, never a loaded image.
 .o_training_attendance_pad .o_web_sign_draw_button,
