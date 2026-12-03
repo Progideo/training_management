@@ -688,3 +688,192 @@ msgstr "À réussir"
 #: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_result
 msgid "pts"
 msgstr "pts"
+
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_attempt
+msgid "<span aria-hidden=\"true\">← </span>Previous"
+msgstr "<span aria-hidden=\"true\">← </span>Précédente"
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_attempt
+msgid "Next<span aria-hidden=\"true\"> →</span>"
+msgstr "Suivante<span aria-hidden=\"true\"> →</span>"
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_attempt
+msgid "remaining"
+msgstr "restantes"
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_attempt
+msgid "<span class=\"o_tm_exam_key o_tm_exam_key_answered\" aria-hidden=\"true\"/><span>Answered (<span class=\"tm_count_answered\">0</span>)</span>"
+msgstr "<span class=\"o_tm_exam_key o_tm_exam_key_answered\" aria-hidden=\"true\"/><span>Répondues (<span class=\"tm_count_answered\">0</span>)</span>"
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_attempt
+msgid "<span class=\"o_tm_exam_key o_tm_exam_key_current\" aria-hidden=\"true\"/><span>Current question</span>"
+msgstr "<span class=\"o_tm_exam_key o_tm_exam_key_current\" aria-hidden=\"true\"/><span>Question en cours</span>"
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_attempt
+msgid "<span class=\"o_tm_exam_key o_tm_exam_key_marked\" aria-hidden=\"true\"/><span>Marked for review (<span class=\"tm_count_marked\">0</span>)</span>"
+msgstr "<span class=\"o_tm_exam_key o_tm_exam_key_marked\" aria-hidden=\"true\"/><span>Marquées à revoir (<span class=\"tm_count_marked\">0</span>)</span>"
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_attempt
+msgid "<span class=\"o_tm_exam_key\" aria-hidden=\"true\"/><span>Unanswered (<span class=\"tm_count_unanswered\">0</span>)</span>"
+msgstr "<span class=\"o_tm_exam_key\" aria-hidden=\"true\"/><span>Sans réponse (<span class=\"tm_count_unanswered\">0</span>)</span>"
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_attempt
+msgid "<strong class=\"tm_recap_answered\">0</strong><span>answered</span>"
+msgstr "<strong class=\"tm_recap_answered\">0</strong><span>répondues</span>"
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_attempt
+msgid "<strong class=\"tm_recap_marked\">0</strong><span>marked</span>"
+msgstr "<strong class=\"tm_recap_marked\">0</strong><span>marquées</span>"
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_attempt
+msgid "<strong class=\"tm_recap_unanswered\">0</strong><span>unanswered</span>"
+msgstr "<strong class=\"tm_recap_unanswered\">0</strong><span>sans réponse</span>"
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_attempt
+msgid "All or nothing: every row must be right."
+msgstr "Tout ou rien : toutes les lignes doivent être justes."
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_attempt
+msgid "Partial credit: points for each right row."
+msgstr "Points partiels : des points pour chaque ligne juste."
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_attempt
+msgid "An unanswered question scores 0 points. Once submitted, your answers can no longer be changed; the correction is shown immediately."
+msgstr "Une question sans réponse vaut 0 point. Après la remise, vous ne pourrez plus modifier vos réponses ; la correction s'affiche aussitôt."
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_attempt
+msgid "Back to the questions"
+msgstr "Revenir aux questions"
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_attempt
+msgid "Each answer is saved as soon as you choose it. The timer keeps running if you leave the page."
+msgstr "Chaque réponse est enregistrée dès que vous la choisissez. Le temps continue de courir si vous quittez la page."
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_attempt
+msgid "Finish"
+msgstr "Terminer"
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_attempt
+msgid "Finish the exam"
+msgstr "Terminer l'examen"
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_attempt
+msgid "Finish the exam?"
+msgstr "Terminer l'examen ?"
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_attempt
+msgid "One answer only."
+msgstr "Une seule réponse."
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_attempt
+msgid "Question <span class=\"tm_position\">1</span> of"
+msgstr "Question <span class=\"tm_position\">1</span> sur"
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_attempt
+msgid "Question navigation"
+msgstr "Navigation entre les questions"
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_attempt
+msgid "Questions: <span class=\"tm_count_answered\">0</span> answered out of"
+msgstr "Questions : <span class=\"tm_count_answered\">0</span> répondues sur"
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_attempt
+msgid "· <span class=\"tm_count_marked\">0</span> marked"
+msgstr "· <span class=\"tm_count_marked\">0</span> marquée(s)"
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_attempt
+msgid "· <span class=\"tm_save_status\" role=\"status\" aria-live=\"polite\">✓ Answers saved</span>"
+msgstr "· <span class=\"tm_save_status\" role=\"status\" aria-live=\"polite\">✓ Réponses enregistrées</span>"
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_attempt
+msgid "Several answers possible · all or nothing: tick every right answer and nothing else."
+msgstr "Plusieurs réponses possibles · tout ou rien : cochez toutes les bonnes réponses, et elles seules."
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_attempt
+msgid "Several answers possible · partial credit: each right box earns points, each wrong box takes some away."
+msgstr "Plusieurs réponses possibles · points partiels : chaque bonne case rapporte des points, chaque mauvaise case en retire."
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_attempt
+msgid "Submit my answers"
+msgstr "Remettre mes réponses"
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_attempt
+msgid "Theme:"
+msgstr "Thème :"
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_attempt
+msgid "To check before submitting"
+msgstr "À vérifier avant de remettre"
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_attempt
+msgid "pt(s)"
+msgstr "pt(s)"
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_result
+msgid "partially correct answer(s)."
+msgstr "réponse(s) partiellement juste(s)."
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_result
+msgid "pts ·"
+msgstr "pts ·"
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_result
+msgid "· partially correct"
+msgstr "· partiellement juste"
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.question_configure_form
+msgid "Deux à huit éléments distincts. Réponse exacte complète : tous les points. Sinon zéro en notation « Tout ou rien », ou des points pour chaque ligne juste en « Points partiels »."
+msgstr "Deux à huit éléments distincts. Réponse exacte complète : tous les points. Sinon zéro en notation « Tout ou rien », ou des points pour chaque ligne juste en « Points partiels »."
+
+#. module: training_mock_exam
+#. odoo-javascript
+#: code:addons/training_mock_exam/static/src/exam.js:0
+msgid "✓ Answers saved"
+msgstr "✓ Réponses enregistrées"
+
+#. module: training_mock_exam
+#. odoo-javascript
+#: code:addons/training_mock_exam/static/src/exam.js:0
+msgid "Marked"
+msgstr "Marquée"
+
+
+#. module: training_mock_exam
+#: model:ir.model.fields,field_description:training_mock_exam.field_survey_question__training_partial_credit
+msgid "Partial credit"
+msgstr "Points partiels"

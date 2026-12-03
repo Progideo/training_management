@@ -82,12 +82,19 @@ class Attempt(models.Model):
         for question in self.predefined_question_ids.sorted(lambda q: (q.sequence, q.id)):
             selected = self.user_input_line_ids.filtered(lambda line: line.question_id == question).suggested_answer_id
             correct = question.suggested_answer_ids.filtered("is_correct")
+            ratio = 1 if selected and set(selected.ids) == set(correct.ids) else 0
+            if not ratio and selected and correct and question._training_partial():
+                good = len(selected & correct)
+                # Matching and ordering: one correct edge per row, wrong edges
+                # only cost their own row. QCM: each wrong box cancels a good one.
+                wrong = 0 if question.training_interaction else len(selected - correct)
+                ratio = max(0, good - wrong) / len(correct)
             rows.append(
                 {
                     "question": question,
                     "selected": selected,
                     "correct": correct,
-                    "points": question.answer_score if selected and set(selected.ids) == set(correct.ids) else 0,
+                    "points": question.answer_score * ratio,
                     "maximum": question.answer_score,
                 }
             )

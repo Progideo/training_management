@@ -1967,3 +1967,9 @@ msgstr "Il est facultatif : il ne bloque pas votre attestation."
 #, python-format
 msgid "Training « %(name)s »."
 msgstr "Formation « %(name)s »."
+
+
+#. module: training_management_survey
+#: model_terms:ir.ui.view,arch_db:training_management_survey.question_form
+msgid "Unticked: all or nothing, full points only for the exact answer. Ticked: each right box earns points and each wrong box cancels one (matching and ordering: points per right row), never below zero."
+msgstr "Décochée : tout ou rien, tous les points seulement pour la réponse exacte. Cochée : chaque bonne case rapporte des points et chaque mauvaise case en annule une (appariement et mise en ordre : des points par ligne juste), jamais sous zéro."

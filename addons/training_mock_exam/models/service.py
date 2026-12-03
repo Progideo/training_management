@@ -7,7 +7,7 @@ from odoo import api, fields, models
 from odoo.exceptions import AccessError, ConcurrencyError, LockError, ValidationError
 from odoo.fields import Domain
 from odoo.tools import SQL
-from odoo.tools.misc import format_datetime
+from odoo.tools.misc import formatLang, format_datetime
 
 
 class ExamService(models.AbstractModel):
@@ -158,6 +158,9 @@ class ExamService(models.AbstractModel):
                     "url": url,
                     "theme": theme,
                     "right": bool(row["maximum"]) and points >= row["maximum"],
+                    "partial": 0 < points < row["maximum"],
+                    "label": self._points_label(points),
+                    "maximum_label": self._points_label(row["maximum"]),
                 }
             )
             totals = themes.setdefault(theme, {"points": 0, "maximum": 0})
@@ -166,8 +169,13 @@ class ExamService(models.AbstractModel):
         maximum = sum(r["maximum"] for r in result)
         obtained = sum(r["points"] for r in result)
         percentage = 100 * obtained / maximum if maximum else None
+        for totals in themes.values():
+            totals["label"] = self._points_label(totals["points"])
+            totals["maximum_label"] = self._points_label(totals["maximum"])
         data = {
             "questions": result,
+            "points_label": self._points_label(obtained),
+            "maximum_label": self._points_label(maximum),
             "themes": themes,
             "points": obtained,
             "maximum": maximum,
@@ -184,6 +192,13 @@ class ExamService(models.AbstractModel):
         }
         data["review"] = self._review(data)
         return data
+
+    @api.private
+    def _points_label(self, value):
+        """Points as the learner reads them: 2, 0,5 or 0,67 (partial credit)."""
+        value = round(value or 0, 2)
+        digits = 0 if value == int(value) else 1 if round(value, 1) == value else 2
+        return formatLang(self.env, value, digits=digits)
 
     @api.private
     def _result_adjustments(self, attempt):

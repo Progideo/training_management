@@ -32,6 +32,7 @@
             <xpath expr="//sheet" position="inside">
                 <group string="Training Mock Exam" groups="training_management.group_training_coordinator" invisible="not training_program_id">
                     <field name="answer_score"/>
+                    <field name="training_partial_credit" invisible="question_type != 'multiple_choice'" help="Unticked: all or nothing, full points only for the exact answer. Ticked: each right box earns points and each wrong box cancels one (matching and ordering: points per right row), never below zero."/>
                     <field name="training_theme"/>
                     <field name="training_explanation"/>
                     <field name="training_material_id" options="{'no_create': True}"/>

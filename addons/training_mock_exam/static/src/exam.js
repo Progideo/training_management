@@ -17,6 +17,7 @@ export class TrainingExam extends Interaction {
         ".tm_next": { "t-on-click": () => this.show(this.current + 1) },
         ".tm_summary": { "t-on-click": this.onSummary },
         ".tm_submit": { "t-on-click": this.onSubmit },
+        ".tm_back": { "t-on-click": this.onBack },
         ".tm_retry": { "t-on-click": this.onRetry },
         ".o_survey_timer": { "t-on-time_up": this.onExpired },
         _window: { "t-on-beforeunload": this.beforeUnload },
@@ -31,14 +32,37 @@ export class TrainingExam extends Interaction {
         this.current = 0;
     }
     start() {
+        // The palette stays open beside the question on wide screens and
+        // folds into one summary line on phones.
+        const palette = this.el.querySelector(".tm_palette_box");
+        if (palette) { palette.open = window.matchMedia("(min-width: 992px)").matches; }
         this.show(0, false);
         this.updatePalette();
+        this.watchTimer();
+    }
+    watchTimer() {
+        // Display only: the native timer counts, the server decides expiry.
+        const timer = this.el.querySelector(".o_survey_timer");
+        const box = this.el.querySelector(".o_tm_exam_timer");
+        if (!timer || !box) { return; }
+        const check = () => {
+            const [minutes, seconds] = timer.textContent.split(":").map(Number);
+            box.classList.toggle("o_tm_exam_timer_low", Number.isFinite(seconds) && minutes * 60 + seconds <= 300);
+        };
+        check();
+        this.timerWatch = setInterval(check, 1000);
+        this.registerCleanup(() => clearInterval(this.timerWatch));
     }
     status(text, error = false) {
         const status = this.el.querySelector(".tm_save_status");
         status.textContent = text;
-        status.classList.toggle("alert-danger", error);
-        status.classList.toggle("alert-info", !error);
+        status.classList.toggle("o_tm_exam_status_error", error);
+    }
+    answered(question) {
+        return !!question.querySelector(".o_survey_form_choice_item:checked");
+    }
+    marked(question) {
+        return question.querySelector(".tm_review").checked;
     }
     async send(values) {
         // A transient conflict or network loss replays the same idempotent payload
@@ -121,7 +145,7 @@ export class TrainingExam extends Interaction {
         if (this.failed) {
             this.status(_t("%s question(s) not confirmed on the server. Check your connection, then retry saving. Keep this page open.", this.unsaved.size), true);
         } else {
-            this.status(this.unsaved.size ? _t("Saving %s question(s)…", this.unsaved.size) : _t("Saved on the server."));
+            this.status(this.unsaved.size ? _t("Saving…") : _t("✓ Answers saved"));
         }
     }
     freeze(value) {
@@ -158,30 +182,81 @@ export class TrainingExam extends Interaction {
     }
     show(index, focus = true) {
         this.current = Math.max(0, Math.min(this.questions.length - 1, index));
+        this.recap(false);
         this.questions.forEach((q, i) => { q.hidden = i !== this.current; });
+        this.el.querySelector(".tm_position").textContent = this.current + 1;
+        this.el.querySelector(".tm_previous").disabled = this.current === 0;
+        this.el.querySelector(".tm_next").disabled = this.current === this.questions.length - 1;
         if (focus) { this.questions[this.current]?.querySelector("legend").focus(); }
         this.updatePalette();
     }
+    recap(open) {
+        this.el.querySelector(".tm_recap").hidden = !open;
+        this.el.querySelector(".o_tm_exam_nav").hidden = open;
+        if (open) { this.questions.forEach((q) => { q.hidden = true; }); }
+    }
     onNavigate(ev) {
+        const palette = this.el.querySelector(".tm_palette_box");
+        if (palette && !window.matchMedia("(min-width: 992px)").matches) { palette.open = false; }
         this.show(this.questions.findIndex((q) => q.dataset.question === ev.currentTarget.dataset.question));
     }
+    onBack() {
+        this.show(this.current);
+    }
     updatePalette() {
+        let answeredCount = 0;
+        let markedCount = 0;
         this.el.querySelectorAll(".tm_question_link").forEach((button, index) => {
             const question = this.questions[index];
-            const answered = !!question.querySelector(".o_survey_form_choice_item:checked");
-            const review = question.querySelector(".tm_review").checked;
+            const answered = this.answered(question);
+            const review = this.marked(question);
+            answeredCount += answered;
+            markedCount += review;
             question.querySelector(".tm_question_save_state").textContent = this.unsaved.has(question.dataset.question) ? _t("Changes not yet confirmed on the server") : _t("Saved on the server.");
-            button.querySelector(".tm_question_state").textContent = (answered ? " ✓" : " ○") + (review ? " ⚑" : "");
+            button.classList.toggle("tm_answered", answered);
+            button.classList.toggle("tm_marked", review);
             button.setAttribute("aria-label", _t("Question %s", index + 1) + ": " + (answered ? _t("Answered") : _t("Unanswered")) + (review ? ", " + _t("Marked for review") : ""));
             button.setAttribute("aria-current", index === this.current ? "step" : "false");
         });
+        const counts = {
+            ".tm_count_answered": answeredCount,
+            ".tm_count_unanswered": this.questions.length - answeredCount,
+            ".tm_count_marked": markedCount,
+        };
+        for (const [selector, value] of Object.entries(counts)) {
+            this.el.querySelectorAll(selector).forEach((el) => { el.textContent = value; });
+        }
+        const fill = this.el.querySelector(".tm_progress_fill");
+        if (fill) { fill.style.width = `${this.questions.length ? (100 * answeredCount) / this.questions.length : 0}%`; }
     }
     onSummary() {
-        const answered = this.questions.filter((q) => q.querySelector(".o_survey_form_choice_item:checked")).length;
-        const marked = this.questions.filter((q) => q.querySelector(".tm_review:checked")).length;
-        this.el.querySelector(".tm_recap_text").textContent = _t("Answered: %s / %s. Marked for review: %s.", answered, this.questions.length, marked);
-        this.el.querySelector(".tm_recap").hidden = false;
-        this.el.querySelector(".tm_submit").focus();
+        const answered = this.questions.filter((q) => this.answered(q)).length;
+        const marked = this.questions.filter((q) => this.marked(q)).length;
+        this.el.querySelector(".tm_recap_answered").textContent = answered;
+        this.el.querySelector(".tm_recap_unanswered").textContent = this.questions.length - answered;
+        this.el.querySelector(".tm_recap_marked").textContent = marked;
+        const list = this.el.querySelector(".tm_recap_list");
+        list.replaceChildren();
+        this.questions.forEach((question, index) => {
+            const missing = !this.answered(question);
+            if (!missing && !this.marked(question)) { return; }
+            const item = document.createElement("li");
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "o_tm_exam_recap_item";
+            const title = document.createElement("span");
+            title.textContent = question.querySelector("legend").textContent.replace(/\s+/g, " ").trim();
+            const state = document.createElement("strong");
+            state.textContent = missing ? _t("Unanswered") : _t("Marked");
+            state.className = missing ? "o_tm_exam_recap_missing" : "o_tm_exam_recap_marked";
+            button.append(title, state);
+            button.addEventListener("click", () => this.show(index));
+            item.append(button);
+            list.append(item);
+        });
+        this.el.querySelector(".tm_recap_check").hidden = !list.children.length;
+        this.recap(true);
+        this.el.querySelector("#exam-recap-title")?.focus();
     }
     async onSubmit() {
         if (this.ending || this.recovering) { return; }
