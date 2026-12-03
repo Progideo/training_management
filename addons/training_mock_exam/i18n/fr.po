@@ -97,7 +97,6 @@ msgstr "Conservez les identifiants des réponses natives."
 msgid "Choose a valid exam obligation."
 msgstr "Choisissez une obligation d’examen valide."
 
-
 #. module: training_mock_exam
 #. odoo-python
 #. odoo-javascript
@@ -226,7 +225,6 @@ msgstr "Modifications pas encore confirmées sur le serveur"
 msgid "Saving %s question(s)…"
 msgstr "Sauvegarde de %s question(s)…"
 
-
 #. module: training_mock_exam
 #: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_attempt
 msgid ""
@@ -248,6 +246,8 @@ msgstr "Effacer la réponse"
 
 #. module: training_mock_exam
 #: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_attempt
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_result
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_overview
 msgid "Confirm and retake the mock exam"
 msgstr "Confirmer et repasser l’examen blanc"
 
@@ -329,6 +329,7 @@ msgstr "Résultats par thème"
 
 #. module: training_mock_exam
 #: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_attempt
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_result
 msgid ""
 "Retaking starts a new attempt with the full duration. Previous results are "
 "preserved."
@@ -343,6 +344,7 @@ msgstr "Vérifier et remettre"
 
 #. module: training_mock_exam
 #: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_result
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_overview
 msgid "Score"
 msgstr "Score"
 
@@ -403,3 +405,286 @@ msgstr "Examen blanc"
 #: model:ir.model.fields,field_description:training_mock_exam.field_survey_survey__training_course_id
 msgid "Training Course"
 msgstr "Formation"
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_result
+msgid "% not reached"
+msgstr "% non atteint"
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_result
+msgid "% reached"
+msgstr "% atteint"
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_result
+msgid "Attempt of"
+msgstr "Tentative du"
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_result
+msgid "Correction"
+msgstr "Corrigé"
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_result
+msgid "Threshold of"
+msgstr "Seuil de"
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_result
+msgid "To review"
+msgstr "À revoir"
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_result
+msgid "correct answer(s) out of"
+msgstr "bonne(s) réponse(s) sur"
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_result
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_overview
+msgid "error(s) out of"
+msgstr "erreur(s) sur"
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_result
+msgid "points. This mock exam result does not guarantee success in an official exam."
+msgstr "points. Ce résultat d’examen blanc ne garantit aucune réussite à un examen officiel."
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_result
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_overview
+msgid "question(s)"
+msgstr "question(s)"
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_result
+msgid "· right"
+msgstr "· juste"
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_overview
+msgid "%. Mock exam — no official certification."
+msgstr "%. Examen blanc, sans certification officielle."
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_overview
+msgid "&lt; 1 min"
+msgstr "&lt; 1 min"
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_overview
+msgid "/ Mock exam"
+msgstr "/ Examen blanc"
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_overview
+msgid "<span class=\"visually-hidden\">Correction</span>"
+msgstr "<span class=\"visually-hidden\">Corrigé</span>"
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_overview
+msgid "<strong>Best score</strong>"
+msgstr "<strong>Meilleur score</strong>"
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_overview
+msgid "A question?"
+msgstr "Une question ?"
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_overview
+msgid "Before you start"
+msgstr "Avant de commencer"
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_overview
+msgid "Confirm and start the mock exam"
+msgstr "Confirmer et commencer l’examen blanc"
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_overview
+msgid "Date"
+msgstr "Date"
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_overview
+msgid "Duration"
+msgstr "Durée"
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_overview
+msgid "Duration:"
+msgstr "Durée :"
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_overview
+msgid "From your last attempt, by chapter."
+msgstr "D’après votre dernière tentative, par chapitre."
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_overview
+#. odoo-python
+#: code:addons/training_mock_exam/models/service.py:0
+msgid "In progress"
+msgstr "En cours"
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_overview
+msgid "Interrupted by the organisation"
+msgstr "Interrompue par l’organisme"
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_overview
+msgid "My attempts"
+msgstr "Mes tentatives"
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_overview
+msgid "My points to review"
+msgstr "Mes points à revoir"
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_overview
+msgid "New attempts require active access and completed prerequisites."
+msgstr "Une nouvelle tentative demande un accès actif et des prérequis terminés."
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_overview
+msgid "No attempt yet."
+msgstr "Aucune tentative pour le moment."
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_overview
+#. odoo-python
+#: code:addons/training_mock_exam/models/service.py:0
+msgid "Not passed"
+msgstr "Non réussi"
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_overview
+#. odoo-python
+#: code:addons/training_mock_exam/models/service.py:0
+msgid "Passed"
+msgstr "Réussi"
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_overview
+msgid "Result"
+msgstr "Résultat"
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_overview
+msgid "Resume"
+msgstr "Reprendre"
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_overview
+msgid "Resume the active attempt"
+msgstr "Reprendre la tentative en cours"
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_overview
+msgid "Send a message"
+msgstr "Envoyer un message"
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_overview
+msgid "Success threshold:"
+msgstr "Seuil de réussite :"
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_overview
+msgid "Training navigation"
+msgstr "Navigation des formations"
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_overview
+msgid "Unlimited attempts. The detailed correction appears at the end of each attempt."
+msgstr "Tentatives illimitées. Le corrigé détaillé s’affiche à la fin de chaque tentative."
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_overview
+msgid "View"
+msgstr "Voir"
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_overview
+msgid "View the correction"
+msgstr "Voir le corrigé"
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_overview
+msgid "Where this exam is"
+msgstr "Où se trouve cet examen"
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_overview
+msgid "Your best score is kept."
+msgstr "Votre meilleur score est conservé."
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_overview
+msgid "Your message is sent to"
+msgstr "Votre message est envoyé à"
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_overview
+msgid "attempt(s) · threshold"
+msgstr "tentative(s) · seuil"
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_overview
+msgid "min"
+msgstr "min"
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_overview
+msgid "minutes"
+msgstr "minutes"
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_overview
+msgid "minutes. Time runs continuously after confirmation, including while disconnected."
+msgstr "minutes. Le temps s’écoule sans interruption après confirmation, même en cas de déconnexion."
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_overview
+msgid "question(s) from the exam bank."
+msgstr "question(s) tirée(s) de la banque de l’examen."
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_overview
+msgid "· threshold"
+msgstr "· seuil"
+
+#. module: training_mock_exam
+#. odoo-python
+#: code:addons/training_mock_exam/models/service.py:0
+msgid "Cannot grab a lock on records"
+msgstr "Impossible de verrouiller les enregistrements"
+
+#. module: training_mock_exam
+#. odoo-python
+#: code:addons/training_mock_exam/models/service.py:0
+msgid "Optional"
+msgstr "Facultatif"
+
+#. module: training_mock_exam
+#. odoo-python
+#: code:addons/training_mock_exam/models/service.py:0
+msgid "Required"
+msgstr "Obligatoire"
+
+#. module: training_mock_exam
+#. odoo-python
+#: code:addons/training_mock_exam/models/service.py:0
+msgid "To do"
+msgstr "À faire"
+
+#. module: training_mock_exam
+#. odoo-python
+#: code:addons/training_mock_exam/models/service.py:0
+msgid "To pass"
+msgstr "À réussir"

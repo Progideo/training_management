@@ -17,6 +17,10 @@
         "views/result_revision.xml",
     ],
     "assets": {
-        "web.assets_frontend": ["training_mock_exam/static/src/exam.js", "training_mock_exam/static/src/enriched.js"]
+        "web.assets_frontend": [
+            "training_mock_exam/static/src/exam.js",
+            "training_mock_exam/static/src/enriched.js",
+            "training_mock_exam/static/src/exam_page.scss",
+        ]
     },
 }

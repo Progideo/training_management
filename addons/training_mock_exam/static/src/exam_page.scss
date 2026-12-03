@@ -1,0 +1,15 @@
+// Mock exam page and correction, shared by instructor-led and online trainings.
+.o_training_exam_page .o_training_exam_banner { background: var(--light, #f8f9fa); }
+.o_training_exam_page .o_training_exam_box { border: 1px solid var(--border-color, #dee2e6); }
+.o_training_exam_page .o_training_exam_box_main { border: 2px solid var(--primary, #0d6efd); }
+.o_training_exam_bar { position: relative; height: .6rem; background: var(--light, #f8f9fa); border: 1px solid var(--border-color, #dee2e6); }
+.o_training_exam_bar_fill { height: 100%; background: var(--primary, #0d6efd); }
+.o_training_exam_bar_threshold { position: absolute; top: -.3rem; bottom: -.3rem; width: 2px; background: var(--dark, #212529); }
+.o_training_exam_score.o_training_exam_success { background: #d1e7dd; }
+.o_training_exam_score.o_training_exam_failure { background: #fff3cd; }
+.o_training_exam_failure .o_training_exam_bar_fill { background: #b45309; }
+.o_training_exam_question { border-left: 4px solid var(--border-color, #dee2e6); padding: .25rem 0 .25rem .75rem; }
+.o_training_exam_question.o_training_exam_right { border-left-color: #1e6b34; }
+.o_training_exam_question.o_training_exam_wrong { border-left-color: #b45309; }
+.o_training_exam_expected, .o_training_exam_passed { color: #1e6b34; }
+.o_training_exam_failed { color: #8a4b00; }

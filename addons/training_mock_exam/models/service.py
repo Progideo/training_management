@@ -156,6 +156,8 @@ class ExamService(models.AbstractModel):
                     "original_points": row["points"],
                     "maximum": row["maximum"],
                     "url": url,
+                    "theme": theme,
+                    "right": bool(row["maximum"]) and points >= row["maximum"],
                 }
             )
             totals = themes.setdefault(theme, {"points": 0, "maximum": 0})
@@ -164,7 +166,7 @@ class ExamService(models.AbstractModel):
         maximum = sum(r["maximum"] for r in result)
         obtained = sum(r["points"] for r in result)
         percentage = 100 * obtained / maximum if maximum else None
-        return {
+        data = {
             "questions": result,
             "themes": themes,
             "points": obtained,
@@ -180,6 +182,8 @@ class ExamService(models.AbstractModel):
                 for r in self._result_adjustments(attempt)
             ],
         }
+        data["review"] = self._review(data)
+        return data
 
     @api.private
     def _result_adjustments(self, attempt):
@@ -235,4 +239,118 @@ class ExamService(models.AbstractModel):
             "success": succeeded,
             "satisfied": succeeded if obligation == "pass" else bool(attempts),
             "score": best,
+        }
+
+
+class ExamOverview(models.AbstractModel):
+    _inherit = "training.mock.exam.service"
+
+    @api.private
+    def _question_count(self, exam):
+        if exam.questions_selection == "random":
+            return sum(exam.page_ids.mapped("random_questions_count"))
+        return len(exam.question_ids)
+
+    @api.private
+    def _review(self, result):
+        """Chapters (themes) with at least one wrong answer, in exam order, with their revision resources."""
+        review = {}
+        for question in result["questions"]:
+            row = review.setdefault(
+                question["theme"], {"name": question["theme"], "errors": 0, "total": 0, "links": []}
+            )
+            row["total"] += 1
+            if not question["right"]:
+                row["errors"] += 1
+                if question["url"]:
+                    row["links"].append({"title": question["title"], "url": question["url"]})
+        return [row for row in review.values() if row["errors"]]
+
+    @api.private
+    def _overview(
+        self,
+        exam,
+        attempts,
+        *,
+        obligation,
+        can_start,
+        start_url,
+        attempt_url,
+        back_url,
+        back_label,
+        place,
+        contact_email,
+        interrupted=None,
+    ):
+        """Values of the shared mock exam page (mockup 9), for any authorized context adapter.
+
+        ``attempts`` are the person's attempts in this context, already authorized by the adapter.
+        """
+        env = self.env
+        tz = env.user.tz or "UTC"
+        now = fields.Datetime.now()
+        rows, results = [], []
+        # Attempts interrupted by the organisation are listed but never scored nor counted as a failure.
+        interrupted = interrupted or attempts.browse()
+        for number, attempt in enumerate((attempts | interrupted).sorted("id"), start=1):
+            stopped = attempt in interrupted
+            done = attempt.state == "done" and not stopped
+            result = self._result(attempt) if done else None
+            if result:
+                results.append((attempt, result))
+            end = attempt.end_datetime or (attempt.deadline if done else None)
+            minutes = (
+                round((end - attempt.start_datetime).total_seconds() / 60) if end and attempt.start_datetime else None
+            )
+            percentage = result["percentage"] if result else None
+            rows.append(
+                {
+                    "number": number,
+                    "date": format_datetime(env, attempt.start_datetime, tz=tz, dt_format="d MMM y, HH:mm"),
+                    "minutes": minutes,
+                    "score": round(percentage) if percentage is not None else None,
+                    "success": bool(result and result["success"]),
+                    "done": done,
+                    "active": not done and not stopped and attempt.deadline and attempt.deadline > now,
+                    "interrupted": stopped,
+                    "url": attempt_url(attempt),
+                }
+            )
+        rows.reverse()
+        scores = [r["percentage"] for _a, r in results if r["percentage"] is not None]
+        best = round(max(scores)) if scores else None
+        has_active = any(row["active"] for row in rows)
+        if any(r["success"] for _a, r in results):
+            kind, label = "done", env._("Passed")
+        elif results:
+            kind, label = "regularize", env._("Not passed")
+        elif has_active:
+            kind, label = "ongoing", env._("In progress")
+        else:
+            kind, label = "upcoming", env._("To do")
+        latest = results[-1][1] if results else None
+        return {
+            "title": exam.title,
+            "obligation": {
+                "optional": env._("Optional"),
+                "complete": env._("Required"),
+                "pass": env._("To pass"),
+            }.get(obligation, ""),
+            "obligation_code": obligation,
+            "kind": kind,
+            "label": label,
+            "questions": self._question_count(exam),
+            "duration": round(exam.time_limit) if exam.time_limit else None,
+            "threshold": round(exam.scoring_success_min),
+            "best": best,
+            "done_count": len(results),
+            "attempts": rows,
+            "review": latest["review"] if latest else [],
+            "can_start": can_start,
+            "has_active": has_active,
+            "start_url": start_url,
+            "back_url": back_url,
+            "back_label": back_label,
+            "place": place,
+            "contact_email": contact_email or "",
         }

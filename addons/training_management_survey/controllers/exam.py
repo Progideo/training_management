@@ -10,6 +10,7 @@ from odoo import http, fields
 from odoo.addons.training_mock_exam.controllers.native import SharedSurveyBoundary as Survey
 from odoo.addons.portal.controllers.portal import pager as portal_pager
 from odoo.addons.training_management.controllers.material_portal import TrainingParticipantPortal
+from odoo.addons.training_management.controllers.courses_page import TrainingCoursesMixin
 from odoo.exceptions import AccessError, MissingError, ValidationError
 from odoo.http import request
 from odoo.tools.mimetypes import guess_mimetype
@@ -149,17 +150,29 @@ class ExamPortal(http.Controller):
                     order="id desc",
                 )
             )
+            env = request.env
+            course = TrainingCoursesMixin._course_title(enrollment)
+            obligation = (
+                "optional" if activity.optional else ("pass" if activity.criterion == "evaluation" else "complete")
+            )
+            place = env._("Training « %(name)s ».", name=course)
+            if obligation == "optional":
+                place += " " + env._("It is optional: it does not block your certificate.")
             values = {
-                "title": activity.training_exam_id.title,
-                "duration": activity.training_exam_id.time_limit,
-                "can_start": bool(activity.training_exam_id.active)
-                and enrollment._effective_state() == "active"
-                and request.env["training.learning.service"]._available(enrollment, activity),
-                "attempts": [
-                    {"id": a.id, "date": portal_datetime(a.start_datetime), "done": a.state == "done"} for a in attempts
-                ],
-                "has_active": any(a.state != "done" and a.deadline > fields.Datetime.now() for a in attempts),
-                "back": f"/my/trainings/{enrollment.id}",
+                "exam": service._overview(
+                    activity.training_exam_id,
+                    attempts,
+                    obligation=obligation,
+                    can_start=bool(activity.training_exam_id.active)
+                    and enrollment._effective_state() == "active"
+                    and env["training.learning.service"]._available(enrollment, activity),
+                    start_url=f"/my/trainings/{enrollment.id}/exams/{activity.id}",
+                    attempt_url=lambda attempt: f"/my/training-exams/{attempt.id}",
+                    back_url=f"/my/trainings/{enrollment.id}",
+                    back_label=course,
+                    place=place,
+                    contact_email=enrollment.delivery_id.company_id.email,
+                )
             }
             return TrainingParticipantPortal._private(request.render("training_management_survey.exam_start", values))
         except (AccessError, MissingError):

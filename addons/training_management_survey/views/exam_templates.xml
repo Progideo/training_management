@@ -46,34 +46,8 @@
     </xpath>
   </template>
   <template id="exam_start" name="Mock Exam Attempts">
-    <t t-call="portal.portal_layout" additional_title.translate="Mock Exam Attempts">
-      <t t-call="training_management.portal_training_navigation" />
-      <div class="container py-4">
-        <a t-att-href="back">My courses</a>
-        <h1 t-out="title" />
-        <p>Mock exam — no official certification.</p>
-        <p>Duration: <t t-out="duration" /> minutes. Time runs continuously after confirmation, including while disconnected.</p>
-        <form t-if="can_start" method="post">
-          <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
-          <button type="submit" class="btn btn-primary">
-            <t t-if="has_active">Resume the active attempt</t>
-            <t t-elif="attempts">Confirm and retake the mock exam</t>
-            <t t-else="">Confirm and start the mock exam</t>
-          </button>
-        </form>
-        <p t-else="">New attempts require active access and completed prerequisites.</p>
-        <h2 class="mt-4">My attempts</h2>
-        <p t-if="not attempts">No attempt yet.</p>
-        <ul>
-          <li t-foreach="attempts" t-as="attempt">
-            <a t-att-href="'/my/training-exams/%s' % attempt['id']">
-              <span t-out="attempt['date']" /> — <t t-if="attempt['done']">Result and correction</t>
-              <t t-else="">Resume</t>
-            </a>
-          </li>
-        </ul>
-      </div>
-    </t>
+    <!-- Same page as online courses: the shared mock exam page of training_mock_exam. -->
+    <t t-call="training_mock_exam.exam_overview" />
   </template>
   <template id="exam_choice_image" inherit_id="training_mock_exam.exam_choice_image" primary="True" name="TM exam_choice_image">
     <xpath expr="//img" position="attributes">

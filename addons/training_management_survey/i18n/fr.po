@@ -1954,3 +1954,16 @@ msgstr "Échéance :"
 #: model_terms:ir.ui.view,arch_db:training_management_survey.portal_feedback
 msgid "My answers"
 msgstr "Mes réponses"
+
+#. module: training_management_survey
+#. odoo-python
+#: code:addons/training_management_survey/controllers/exam.py:0
+msgid "It is optional: it does not block your certificate."
+msgstr "Il est facultatif : il ne bloque pas votre attestation."
+
+#. module: training_management_survey
+#. odoo-python
+#: code:addons/training_management_survey/controllers/exam.py:0
+#, python-format
+msgid "Training « %(name)s »."
+msgstr "Formation « %(name)s »."

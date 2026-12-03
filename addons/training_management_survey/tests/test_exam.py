@@ -292,6 +292,37 @@ class TestMockExam(ExamCase):
             service._submit(attempt.id)
             self.assertEqual(attempt.scoring_total, expected)
 
+    def test_shared_overview_best_score_review_and_attempt_rows(self):
+        exam, q1, q2, activity, enrollment, service = self.published()
+        wrong = service._start(enrollment.id, activity.id)
+        service._save(wrong.id, q1.id, q1.suggested_answer_ids.filtered(lambda c: not c.is_correct).ids, False)
+        service._submit(wrong.id)
+        failed = service._result(wrong)
+        self.assertEqual([r["name"] for r in failed["review"]], ["Basics", "Advanced"])
+        self.assertEqual((failed["review"][0]["errors"], failed["review"][0]["total"]), (1, 1))
+        right = service._start(enrollment.id, activity.id)
+        for q in (q1, q2):
+            service._save(right.id, q.id, q.suggested_answer_ids.filtered("is_correct").ids, False)
+        service._submit(right.id)
+        attempts = wrong | right
+        overview = service._overview(
+            exam,
+            attempts,
+            obligation="pass",
+            can_start=True,
+            start_url="/start",
+            attempt_url=lambda attempt: f"/attempt/{attempt.id}",
+            back_url="/back",
+            back_label="Back",
+            place="",
+            contact_email="",
+        )
+        self.assertEqual((overview["best"], overview["done_count"], overview["kind"]), (100, 2, "done"))
+        self.assertEqual([row["number"] for row in overview["attempts"]], [2, 1], "latest attempt first")
+        self.assertEqual(overview["attempts"][0]["url"], f"/attempt/{right.id}")
+        self.assertEqual(overview["review"], [], "the last attempt has nothing to review")
+        self.assertEqual(overview["questions"], 2)
+
     def test_retake_twice_after_100_percent_preserves_every_result(self):
         exam, q1, q2, activity, enrollment, service = self.published()
         attempts = []
@@ -640,6 +671,8 @@ class TestMockExamHttp(ExamCase, HttpCase):
         start_url = f"/my/trainings/{enrollment.id}/exams/{activity.id}"
         page = self.url_open(start_url)
         self.assertEqual(page.status_code, 200)
+        self.assertIn('id="exam-attempts"', page.text)
+        self.assertIn(f'action="{start_url}"', page.text)
         csrf = re.search(r'name="csrf_token" value="([^"]+)"', page.text).group(1)
         first = self.url_open(start_url, data={"csrf_token": csrf})
         markup = html.fromstring(first.content)
