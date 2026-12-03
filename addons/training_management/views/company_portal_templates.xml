@@ -1,100 +1,219 @@
 <odoo>
     <template id="company_trainings" name="Company training dossiers">
-        <t t-call="portal.portal_layout" additional_title.translate="Company training dossiers">
-            <t t-call="training_management.portal_training_navigation"/>
-            <div class="container py-4">
-                <h1>Formations de mon entreprise</h1>
-                <p>Seuls les dossiers expressément habilités sont présentés. Aucun score, réponse ou échange pédagogique privé n’est partagé.</p>
-                <ul>
-                    <li t-foreach="rows" t-as="r">
-                        <a t-att-href="'/my/company-trainings/%s' % r['id']">
-                            <t t-out="r['customer']"/> — <t t-out="r['name']"/>
-                        </a> · <t t-out="r['state']"/>
-                    </li>
-                </ul>
-                <p t-if="not rows">Aucun dossier de session habilité.</p>
-                <h2>Demandes de mon entreprise</h2>
-                <ul>
-                    <li t-foreach="requests" t-as="r">
-                        <t t-out="r['name']"/> · <t t-out="r['stage']"/>
-                    </li>
-                </ul>
+        <t t-call="website.layout" additional_title.translate="My company's trainings">
+            <div id="wrap" class="o_training_courses o_training_page o_training_page_company">
+                <section class="o_training_page_banner">
+                    <div class="container py-4 d-flex flex-wrap align-items-center gap-4">
+                        <div class="flex-grow-1">
+                            <nav aria-label="Training navigation" class="mb-2 o_not_editable small"><a href="/my/trainings">My courses</a> / My company</nav>
+                            <span t-if="overview['customers']" class="o_training_course_tag o_training_course_tag_company mb-2 d-inline-block" t-out="overview['customers']"/>
+                            <h1 class="mb-2">My company's trainings</h1>
+                            <p class="mb-0">Trainings, employees and documents of your company. Answers and scores remain private.</p>
+                        </div>
+                        <div t-if="overview['year_rate'] is not None" class="o_training_courses_block bg-white p-3 o_training_company_kpi" style="min-width: 16rem;">
+                            <div class="d-flex justify-content-between align-items-baseline">
+                                <strong>Attendance <t t-out="overview['year']"/></strong>
+                                <span class="h3 mb-0"><t t-out="overview['year_rate']"/> %</span>
+                            </div>
+                            <div class="progress rounded-0 my-2" role="progressbar" t-att-aria-valuenow="overview['year_rate']" aria-valuemin="0" aria-valuemax="100" style="height: .6rem;">
+                                <div class="progress-bar" t-attf-style="width: #{overview['year_rate']}%"/>
+                            </div>
+                            <p class="small mb-0">All trainings combined</p>
+                        </div>
+                    </div>
+                </section>
+                <div class="container py-4">
+                    <div class="row g-4">
+                        <div class="col-lg-8 d-flex flex-column gap-4">
+                            <section id="company-trainings" class="o_training_courses_block o_training_page_next">
+                                <h2 class="h4">Your employees' trainings</h2>
+                                <p t-if="not overview['trainings']" class="mb-0">No authorized training dossier.</p>
+                                <div class="o_training_course_rows">
+                                    <t t-foreach="overview['trainings']" t-as="row"><t t-call="training_management.courses_row"/></t>
+                                </div>
+                            </section>
+                            <section t-if="requests" id="company-requests" class="o_training_courses_block">
+                                <h2 class="h4">Your company's requests</h2>
+                                <ul class="list-unstyled mb-0">
+                                    <li t-foreach="requests" t-as="r" class="py-2 border-top"><strong t-out="r['name']"/> · <t t-out="r['stage']"/></li>
+                                </ul>
+                            </section>
+                            <section id="company-documents" class="o_training_courses_block">
+                                <h2 class="h4">Documents</h2>
+                                <p t-if="not overview['documents']" class="mb-0">No document shared yet.</p>
+                                <div class="o_training_course_rows">
+                                    <div t-foreach="overview['documents']" t-as="doc" class="o_training_course_row d-flex flex-wrap align-items-center gap-3 p-3">
+                                        <div class="flex-grow-1">
+                                            <strong t-out="doc['name']"/>
+                                            <div t-if="doc['detail']" class="small text-muted" t-out="doc['detail']"/>
+                                        </div>
+                                        <a t-att-href="doc['url']" class="btn btn-outline-primary rounded-0" t-out="doc['button']"/>
+                                    </div>
+                                </div>
+                            </section>
+                        </div>
+                        <aside id="company-aside" class="col-lg-4 d-flex flex-column gap-4">
+                            <section id="company-identity" class="o_training_courses_block o_training_page_banner">
+                                <h2 class="h5">Your company</h2>
+                                <p t-if="overview['customers']" class="mb-1"><strong t-out="overview['customers']"/></p>
+                                <p class="small mb-1">Representative: <t t-out="request.env.user.name"/></p>
+                                <p class="small mb-0"><t t-out="overview['training_count']"/> training(s) · <t t-out="overview['trained']"/> employee(s) trained in <t t-out="overview['year']"/></p>
+                            </section>
+                            <section t-if="overview['contact_email']" id="company-contact" class="o_training_courses_block">
+                                <h2 class="h5">A question?</h2>
+                                <p class="small mb-2">Your message is sent to <t t-out="overview['contact_email']"/>.</p>
+                                <a t-att-href="'mailto:%s' % overview['contact_email']" class="btn btn-outline-primary rounded-0">Send a message</a>
+                            </section>
+                        </aside>
+                    </div>
+                </div>
             </div>
         </t>
     </template>
     <template id="company_training" name="Company training dossier">
-        <t t-call="portal.portal_layout" additional_title.translate="Company training dossier">
-            <t t-call="training_management.portal_training_navigation"/>
-            <div class="container py-4">
-                <a href="/my/company-trainings">Mes dossiers entreprise</a>
-                <h1 t-out="name"/>
-                <div class="card p-3 mb-3">
-                    <p><strong><t t-out="lot_quantity"/></strong> places in this allocation · <strong><t t-out="lot_remaining"/></strong> places not yet assigned.</p>
-                    <p><t t-out="pending_nominations"/> participant proposals awaiting coordination.</p>
-                    <p t-if="lot_deadline">Reservation deadline: <t t-out="lot_deadline"/></p>
+        <t t-call="website.layout" additional_title.translate="Company training dossier">
+            <div id="wrap" class="o_training_courses o_training_page o_training_page_company">
+                <section class="o_training_page_banner">
+                    <div class="container py-4">
+                        <nav aria-label="Training navigation" class="mb-2 o_not_editable small"><a href="/my/trainings">My courses</a> / <a href="/my/company-trainings">My company</a></nav>
+                        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                            <span t-attf-class="o_training_course_tag o_training_course_tag_#{view['status_kind']}" t-out="view['status']"/>
+                            <span class="o_training_course_tag o_training_course_tag_company" t-out="view['customer']"/>
+                        </div>
+                        <h1 class="mb-2" t-out="view['title']"/>
+                        <p class="mb-3"><t t-out="view['dates']"/><t t-if="view['dates'] and view['places']"> · </t><t t-out="view['places']"/></p>
+                        <dl class="o_training_page_facts d-flex flex-wrap gap-4 mb-0">
+                            <div><dt>Employees</dt><dd t-out="len([e for e in view['employees'] if not e['state']])"/></div>
+                            <div><dt>Seats</dt><dd><t t-out="lot_quantity - lot_remaining"/> / <t t-out="lot_quantity"/></dd></div>
+                            <div t-if="view['rate'] is not None"><dt>Attendance</dt><dd><t t-out="view['rate']"/> %</dd></div>
+                            <div t-if="lot_deadline"><dt>Reservation deadline</dt><dd t-out="lot_deadline"/></div>
+                        </dl>
+                    </div>
+                </section>
+                <div class="container py-4">
+                    <div t-if="saved or approved" id="company-feedback" class="alert alert-success o_training_feedback" tabindex="-1" role="status"><t t-if="approved">Your agreement on this version has been recorded.</t><t t-else="">Participant proposal recorded. Coordination must still confirm the enrollment.</t></div>
+                    <div class="row g-4">
+                        <div class="col-lg-8 d-flex flex-column gap-4">
+                            <section id="company-employees" class="o_training_courses_block o_training_page_next">
+                                <h2 class="h4">Your employees</h2>
+                                <p t-if="not view['employees']" class="mb-0">No employee enrolled yet.</p>
+                                <div t-else="" class="table-responsive">
+                                    <table class="table align-middle mb-2">
+                                        <thead><tr><th scope="col">Employee</th><th scope="col">Attendance (half-days)</th><th scope="col">Progress</th><th scope="col">Certificate</th></tr></thead>
+                                        <tbody>
+                                            <tr t-foreach="view['employees']" t-as="e">
+                                                <td><strong t-out="e['name']"/><div t-if="e['state']" class="small text-muted" t-out="e['state']"/></td>
+                                                <td>
+                                                    <t t-if="not e['due']">—</t>
+                                                    <span t-else="" t-att-class="'fw-bold text-warning-emphasis' if e['low'] else None"><t t-out="e['present']"/> / <t t-out="e['due']"/></span>
+                                                </td>
+                                                <td><t t-if="e['progress'] is None">—</t><t t-else=""><t t-out="e['progress']"/> %</t></td>
+                                                <td>
+                                                    <a t-if="e['certificate']" t-att-href="e['certificate']['url']">Download</a>
+                                                    <t t-elif="e['state']">—</t>
+                                                    <t t-elif="e['closed']">Not shared</t>
+                                                    <t t-else="">Upcoming</t>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <p class="small mb-0">Answers and scores remain private; you see attendance, progress and documents.</p>
+                            </section>
+                            <section id="company-schedule" class="o_training_courses_block">
+                                <h2 class="h4">Schedule</h2>
+                                <p t-if="not view['agenda']" class="mb-0">No scheduled session.</p>
+                                <div t-else="" class="table-responsive">
+                                    <table class="table align-middle mb-0">
+                                        <thead><tr><th scope="col">Session</th><th scope="col">Date</th><th scope="col">Place</th></tr></thead>
+                                        <tbody>
+                                            <tr t-foreach="view['agenda']" t-as="s">
+                                                <td><strong t-out="s['name']"/></td>
+                                                <td><t t-out="s['day']"/> · <t t-out="s['hours']"/></td>
+                                                <td t-out="s['location']"/>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </section>
+                            <section id="company-nominate" class="o_training_courses_block">
+                                <h2 class="h4">Propose a participant</h2>
+                                <p class="small"><t t-out="lot_remaining"/> seat(s) not yet assigned. Coordination checks the enrollment and opens access separately; a proposal grants no access to the course.</p>
+                                <p t-if="pending_nominations" class="small"><t t-out="pending_nominations"/> proposal(s) awaiting coordination.</p>
+                                <div t-if="error" class="alert alert-danger o_training_feedback" role="alert" t-out="error" tabindex="-1"/>
+                                <p t-if="not can_nominate" role="status" class="mb-0">This allocation no longer accepts participant proposals. Contact coordination.</p>
+                                <form t-if="can_nominate" method="post" class="row g-3">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <div class="col-sm-6"><label for="participant_name" class="form-label">Participant name</label><input id="participant_name" name="name" class="form-control" required="required" maxlength="200" t-att-value="values['name']"/></div>
+                                    <div class="col-sm-6"><label for="participant_email" class="form-label">Participant email (optional)</label><input id="participant_email" name="email" type="email" class="form-control" maxlength="254" t-att-value="values['email']"/></div>
+                                    <div class="col-12"><button class="btn btn-primary rounded-0">Propose</button></div>
+                                </form>
+                                <ul t-if="nominations" class="list-unstyled small mt-3 mb-0">
+                                    <li t-foreach="nominations" t-as="n" class="py-1 border-top"><t t-out="n['name']"/> · <t t-out="n['state']"/></li>
+                                </ul>
+                            </section>
+                            <section t-if="practice_summaries" id="company-practice" class="o_training_courses_block">
+                                <h2 class="h4">Authorized practice summaries</h2>
+                                <div t-foreach="practice_summaries" t-as="summary" class="border-top py-2">
+                                    <p class="text-break mb-0" style="white-space:pre-wrap" t-out="summary['body']"/>
+                                </div>
+                            </section>
+                            <section id="company-documents" class="o_training_courses_block">
+                                <h2 class="h4">Documents</h2>
+                                <p t-if="not documents and not any(e['certificate'] for e in view['employees'])" class="mb-0">No document shared yet.</p>
+                                <div class="o_training_course_rows">
+                                    <div t-foreach="documents" t-as="d" class="o_training_course_row d-flex flex-wrap align-items-center gap-3 p-3">
+                                        <strong class="flex-grow-1" t-out="d['name']"/>
+                                        <a t-att-href="'/my/company-trainings/%s/documents/%s' % (allocation_id, d['id'])" class="btn btn-outline-primary rounded-0">Download</a>
+                                    </div>
+                                    <t t-foreach="view['employees']" t-as="e">
+                                        <div t-if="e['certificate']" class="o_training_course_row d-flex flex-wrap align-items-center gap-3 p-3">
+                                            <div class="flex-grow-1"><strong>Certificate — <t t-out="e['name']"/></strong><div class="small text-muted">Issued on <t t-out="e['certificate']['date']"/></div></div>
+                                            <a t-att-href="e['certificate']['url']" class="btn btn-outline-primary rounded-0">Download</a>
+                                        </div>
+                                    </t>
+                                </div>
+                            </section>
+                            <section t-if="versions" id="company-versions" class="o_training_courses_block">
+                                <h2 class="h4">Intra dossier versions</h2>
+                                <div t-foreach="versions" t-as="v" class="border-top py-3">
+                                    <h3 class="h5">Version <t t-out="v['version']"/></h3>
+                                    <p class="mb-2">Standard programme: <t t-out="v['program']"/></p>
+                                    <p t-if="v['selected']" class="mb-2 fw-bold">Version confirmed for this delivery</p>
+                                    <h4 class="h6">Client objectives</h4>
+                                    <p style="white-space:pre-wrap" t-out="v['objectives']"/>
+                                    <h4 class="h6">Business cases</h4>
+                                    <p style="white-space:pre-wrap" t-out="v['cases']"/>
+                                    <h4 class="h6">Instructions</h4>
+                                    <p style="white-space:pre-wrap" t-out="v['instructions']"/>
+                                    <p t-if="v['pdf']"><a t-att-href="'/my/company-trainings/%s/versions/%s/pdf' % (allocation_id, v['id'])">Confidential document of this version</a></p>
+                                    <p t-if="v['approved_at']">Agreement of <t t-out="v['contact']"/> recorded on <t t-out="v['approved_at']"/> (UTC).</p>
+                                    <form t-if="v['state'] == 'submitted'" method="post" t-att-action="'/my/company-trainings/%s/versions/%s/approve' % (allocation_id, v['id'])">
+                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                        <p>The agreement covers the objectives, cases, instructions and document of this precise version.</p>
+                                        <button class="btn btn-primary rounded-0">Record my agreement on this version</button>
+                                    </form>
+                                </div>
+                            </section>
+                        </div>
+                        <aside id="company-aside" class="col-lg-4 d-flex flex-column gap-4">
+                            <section id="company-identity" class="o_training_courses_block o_training_page_banner">
+                                <h2 class="h5">Your company</h2>
+                                <p class="mb-1"><strong t-out="view['customer']"/></p>
+                                <p class="small mb-0">Representative: <t t-out="request.env.user.name"/></p>
+                            </section>
+                            <section t-if="view['trainer_names']" id="company-trainer" class="o_training_courses_block">
+                                <h2 class="h5">Trainer</h2>
+                                <p class="mb-0" t-out="view['trainer_names']"/>
+                            </section>
+                            <section t-if="view['contact_email']" id="company-contact" class="o_training_courses_block">
+                                <h2 class="h5">A question?</h2>
+                                <p class="small mb-2">Your message is sent to <t t-out="view['contact_email']"/>.</p>
+                                <a t-att-href="'mailto:%s' % view['contact_email']" class="btn btn-outline-primary rounded-0">Send a message</a>
+                            </section>
+                        </aside>
+                    </div>
                 </div>
-                <div t-if="saved or approved" id="company-feedback" class="alert alert-success o_training_feedback" tabindex="-1" role="status"><t t-if="approved">Your agreement on this version has been recorded.</t><t t-else="">Participant proposal recorded. Coordination must still confirm the enrollment.</t></div>
-                <p t-out="program"/>
-                <h2>Séances</h2>
-                <ul>
-                    <li t-foreach="sessions" t-as="s">
-                        <t t-out="s['name']"/> · <t t-out="s['start']"/> — <t t-out="s['end']"/> (<t t-out="s['timezone']"/>)</li>
-                </ul>
-                <h2>Participants de mon lot</h2>
-                <ul>
-                    <li t-foreach="participants" t-as="p">
-                        <t t-out="p['name']"/> · <t t-out="p['state']"/>
-                    </li>
-                </ul>
-                <h2>Proposer un participant</h2>
-                <p>La coordination vérifie l’inscription et ouvre séparément les accès. Cette proposition ne donne aucun accès au cours.</p>
-                <div t-if="error" class="alert alert-danger o_training_feedback" role="alert" t-out="error" tabindex="-1"/>
-                <p t-if="not can_nominate" role="status">This allocation no longer accepts participant proposals. Contact coordination.</p><form t-if="can_nominate" method="post">
-                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                    <label for="participant_name">Nom du participant</label>
-                    <input id="participant_name" name="name" class="form-control mb-3" required="required" maxlength="200" t-att-value="values['name']"/>
-                    <label for="participant_email">Email du participant (facultatif)</label>
-                    <input id="participant_email" name="email" type="email" class="form-control mb-3" maxlength="254" t-att-value="values['email']"/>
-                    <button class="btn btn-primary">Proposer</button>
-                </form>
-                <ul class="mt-3">
-                    <li t-foreach="nominations" t-as="n">
-                        <t t-out="n['name']"/> · <t t-out="n['state']"/>
-                    </li>
-                </ul>
-                <h2>Synthèses de mise en pratique autorisées</h2>
-                <section t-foreach="practice_summaries" t-as="summary" class="border rounded p-3 my-3">
-                    <p class="text-break" style="white-space:pre-wrap" t-out="summary['body']"/>
-                </section>
-                <h2>Documents autorisés</h2>
-                <ul>
-                    <li t-foreach="documents" t-as="d">
-                        <a t-att-href="'/my/company-trainings/%s/documents/%s' % (allocation_id, d['id'])" t-out="d['name']"/>
-                    </li>
-                </ul>
-                <h2>Versions du dossier intra</h2>
-                <section t-foreach="versions" t-as="v" class="border rounded p-3 my-3">
-                    <h3>Version <t t-out="v['version']"/>
-                    </h3>
-                    <p>Programme standard : <t t-out="v['program']"/>
-                    </p>
-                    <p t-if="v['selected']">
-                        <strong>Version confirmée pour cette réalisation</strong>
-                    </p>
-                    <h4>Objectifs client</h4>
-                    <p style="white-space:pre-wrap" t-out="v['objectives']"/>
-                    <h4>Cas métiers</h4>
-                    <p style="white-space:pre-wrap" t-out="v['cases']"/>
-                    <h4>Consignes</h4>
-                    <p style="white-space:pre-wrap" t-out="v['instructions']"/>
-                    <a t-if="v['pdf']" t-att-href="'/my/company-trainings/%s/versions/%s/pdf' % (allocation_id, v['id'])">Document confidentiel de cette version</a>
-                    <p t-if="v['approved_at']">Accord de <t t-out="v['contact']"/> enregistré le <t t-out="v['approved_at']"/> (UTC).</p>
-                    <form t-if="v['state'] == 'submitted'" method="post" t-att-action="'/my/company-trainings/%s/versions/%s/approve' % (allocation_id, v['id'])">
-                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                        <p>L’accord porte sur les objectifs, cas, consignes et document de cette version précise.</p>
-                        <button class="btn btn-primary">Enregistrer mon accord sur cette version</button>
-                    </form>
-                </section>
             </div>
         </t>
     </template>

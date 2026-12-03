@@ -14,7 +14,8 @@ class TrainingCompanyPortal(http.Controller):
         service = request.env["training.company.service"]
         return TrainingParticipantPortal._private(
             request.render(
-                "training_management.company_trainings", {"rows": service._rows(), "requests": service._request_rows()}
+                "training_management.company_trainings",
+                {"overview": service._overview(), "requests": service._request_rows()},
             )
         )
 
@@ -62,6 +63,7 @@ class TrainingCompanyPortal(http.Controller):
             request.render(
                 "training_management.company_training",
                 {
+                    "view": request.env["training.company.service"]._company_training(allocation),
                     "practice_summaries": request.env["training.practice.summary"]._client_rows(allocation),
                     "allocation_id": allocation.id,
                     "saved": post.get("saved") == "1",

@@ -74,9 +74,9 @@
     </template>
 
     <template id="company_training_engagement" inherit_id="training_management.company_training" name="Collective Engagement">
-        <xpath expr="//div[hasclass('card')][1]" position="after">
+        <xpath expr="//section[@id='company-identity']" position="after">
             <t t-set="engagement" t-value="request.env['training.gamification.service']._client_indicator(allocation_id)"/>
-            <section t-if="engagement" class="card p-3 mb-3" id="company-engagement">
+            <section t-if="engagement" class="o_training_courses_block" id="company-engagement">
                 <h2 class="h5">Collective engagement</h2>
                 <p><strong><t t-out="engagement['active']"/> %</strong> of your <t t-out="engagement['participants']"/> participants earned engagement points.</p>
                 <p t-if="engagement['challenges'] is not False"><strong><t t-out="engagement['challenges']"/> %</strong> reached a session challenge.</p>

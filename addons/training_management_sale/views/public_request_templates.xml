@@ -88,4 +88,14 @@
             <div class="container py-4 o_training_public_page o_not_editable" id="wrap"><h1>Demande reçue</h1><p>Votre demande est enregistrée. Un accusé de réception est préparé pour votre adresse email. L’équipe vous recontactera ; aucune inscription ni disponibilité n’est confirmée.</p><a href="/formations">Retour au catalogue</a></div>
         </t>
     </template>
+    <!-- Client representatives ask for a new intra session or more seats through the native request form. -->
+    <template id="company_trainings_request" inherit_id="training_management.company_trainings" name="Company page: request a training">
+        <xpath expr="//section[@id='company-identity']" position="after">
+            <section id="company-request" class="o_training_courses_block">
+                <h2 class="h5">Request a training</h2>
+                <p class="small mb-2">A new intra session or additional seats?</p>
+                <a href="/formations/demande?kind=group" class="btn btn-outline-primary rounded-0">Request a quote</a>
+            </section>
+        </xpath>
+    </template>
 </odoo>
