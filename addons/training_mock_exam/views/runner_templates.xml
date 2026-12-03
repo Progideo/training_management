@@ -30,16 +30,14 @@
     </xpath>
   </template>
   <template id="exam_attempt" name="Private Mock Exam">
-    <t t-call="survey.layout" additional_title.translate="Mock exam">
-      <t t-if="result">
-        <div class="container py-4 o_not_editable">
-          <a t-att-href="back">My attempts / retake the mock exam</a>
-          <h1 t-out="survey.title" />
-          <p>Mock exam — no official certification.</p>
-          <t t-call="training_mock_exam.exam_result" />
-        </div>
+    <t t-if="result">
+      <t t-call="website.layout" additional_title.translate="Mock exam">
+        <t t-call="training_mock_exam.exam_result" />
       </t>
-      <t t-else="">
+    </t>
+    <t t-else="">
+    <t t-call="survey.layout" additional_title.translate="Mock exam">
+      <t>
         <t t-set="exam_questions" t-value="answer.predefined_question_ids.sorted(lambda q: (q.sequence, q.id))" />
         <div class="o_tm_exam o_not_editable">
           <div class="o_training_exam" t-att-data-endpoint="save_url">
@@ -143,80 +141,108 @@
         </div>
       </t>
     </t>
+    </t>
   </template>
   <template id="exam_result" name="Mock Exam Correction and Themes">
-    <div class="o_training_exam_result d-flex flex-column gap-4 my-3">
-      <p class="small fw-bold mb-0">Attempt of <span t-field="answer.start_datetime" t-options="{'widget': 'datetime'}" /></p>
-      <section t-attf-class="o_training_exam_score p-3 #{'o_training_exam_success' if result['success'] else 'o_training_exam_failure'}" aria-labelledby="exam-score-title">
-        <h2 id="exam-score-title" class="visually-hidden">Result and final correction</h2>
-        <div class="d-flex flex-wrap align-items-baseline gap-3">
-          <span class="display-6 fw-bold"><t t-out="round(result['percentage'] or 0)" /> %</span>
-          <strong t-if="result['success']">Threshold of <t t-out="round(survey.scoring_success_min)" /> % reached</strong>
-          <strong t-else="">Threshold of <t t-out="round(survey.scoring_success_min)" /> % not reached</strong>
+    <div id="wrap" class="o_training_exam_page o_training_exam_result o_not_editable">
+      <section class="o_training_exam_banner">
+        <div class="container py-4 d-flex flex-wrap gap-4 align-items-center">
+          <div class="flex-grow-1 d-flex flex-column gap-2" style="flex-basis: 30rem">
+            <nav aria-label="Training navigation" class="small"><a t-att-href="back">Mock exam</a> / Correction</nav>
+            <div class="d-flex flex-wrap gap-2">
+              <span t-if="result['success']" class="badge rounded-0 text-bg-success">Passed</span>
+              <span t-else="" class="badge rounded-0 text-bg-warning">Not passed</span>
+            </div>
+            <h1 class="mb-0" t-out="survey.title" />
+            <p class="mb-0">Attempt of <span t-field="answer.start_datetime" t-options="{'widget': 'datetime'}" /></p>
+          </div>
+          <section t-attf-class="o_training_exam_score bg-white p-3 d-flex flex-column gap-2 #{'o_training_exam_success' if result['success'] else 'o_training_exam_failure'}" style="flex: 0 1 22rem" aria-labelledby="exam-score-title">
+            <h2 id="exam-score-title" class="visually-hidden">Result and final correction</h2>
+            <div class="d-flex flex-wrap align-items-baseline gap-3">
+              <span class="display-6 fw-bold"><t t-out="round(result['percentage'] or 0)" /> %</span>
+              <strong t-if="result['success']" class="o_training_exam_passed">Threshold of <t t-out="round(survey.scoring_success_min)" /> % reached</strong>
+              <strong t-else="" class="o_training_exam_failed">Threshold of <t t-out="round(survey.scoring_success_min)" /> % not reached</strong>
+            </div>
+            <div class="o_training_exam_bar" role="img" t-attf-aria-label="#{round(result['percentage'] or 0)} %">
+              <div class="o_training_exam_bar_fill" t-attf-style="width: #{min(100, round(result['percentage'] or 0))}%" />
+              <div class="o_training_exam_bar_threshold" t-attf-style="left: #{round(survey.scoring_success_min)}%" />
+            </div>
+            <p class="small mb-0"><t t-out="len([q for q in result['questions'] if q['right']])" /> correct answer(s) out of <t t-out="len(result['questions'])" /> · <t t-out="result['points_label']" /> / <t t-out="result['maximum_label']" /> pts</p>
+            <p t-if="any(q['partial'] for q in result['questions'])" class="small mb-0"><t t-out="len([q for q in result['questions'] if q['partial']])" /> partially correct answer(s).</p>
+          </section>
         </div>
-        <div class="o_training_exam_bar my-2" role="img" t-attf-aria-label="#{round(result['percentage'] or 0)} %">
-          <div class="o_training_exam_bar_fill" t-attf-style="width: #{min(100, round(result['percentage'] or 0))}%" />
-          <div class="o_training_exam_bar_threshold" t-attf-style="left: #{round(survey.scoring_success_min)}%" />
+      </section>
+      <div class="container py-4">
+        <div class="row g-4">
+          <div class="col-lg-8 d-flex flex-column gap-4">
+            <section t-if="result['review']" id="exam-review" class="o_training_exam_box p-3" aria-labelledby="exam-review-title">
+              <h2 id="exam-review-title" class="h5">To review</h2>
+              <ul class="list-unstyled mb-0">
+                <li t-foreach="result['review']" t-as="theme" class="py-2 border-top">
+                  <strong t-out="theme['name']" />
+                  <div class="small"><t t-out="theme['errors']" /> error(s) out of <t t-out="theme['total']" /> question(s)</div>
+                  <ul t-if="theme['links']" class="small mb-0 mt-1">
+                    <li t-foreach="theme['links']" t-as="link"><a t-att-href="link['url']" t-out="link['title']" /></li>
+                  </ul>
+                </li>
+              </ul>
+            </section>
+            <section id="exam-correction" class="o_training_exam_box p-3 d-flex flex-column gap-3" aria-labelledby="exam-correction-title">
+              <h2 id="exam-correction-title" class="h5 mb-0">Correction</h2>
+              <article t-foreach="result['questions']" t-as="q" t-attf-class="o_training_exam_question #{'o_training_exam_right' if q['right'] else 'o_training_exam_partial' if q['partial'] else 'o_training_exam_wrong'}">
+                <h3 class="h6 mb-1"><t t-out="q_index + 1" />. <t t-out="q['title']" /></h3>
+                <p class="small mb-0">Your answers: <span t-out="', '.join(q['selected']) or '—'" /><t t-if="q['right']"> · right</t><t t-elif="q['partial']"> · partially correct</t></p>
+                <p t-if="not q['right']" class="small fw-bold mb-0 o_training_exam_expected">Expected answers: <span t-out="', '.join(q['correct'])" /></p>
+                <p class="small text-muted mb-0"><span t-out="q['label']" /> / <span t-out="q['maximum_label']" /> pts · <t t-out="q['theme']" /></p>
+                <figure t-foreach="q['images']" t-as="image" class="my-2">
+                  <img t-att-src="image['url']" t-att-alt="image['label']" class="img-fluid" />
+                  <figcaption t-out="image['label']" />
+                </figure>
+                <p t-if="q['explanation']" class="small mb-0" t-out="q['explanation']" />
+                <a t-if="q['url']" t-att-href="q['url']" class="small">Authorized revision resource</a>
+              </article>
+            </section>
+          </div>
+          <aside class="col-lg-4 d-flex flex-column gap-4">
+            <section t-if="can_retake" id="exam-retake" class="o_training_exam_box o_training_exam_box_main p-3" aria-labelledby="exam-retake-title">
+              <h2 id="exam-retake-title" class="h6">Retake the mock exam</h2>
+              <form t-att-action="back" method="post">
+                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
+                <button type="submit" class="btn btn-primary rounded-0">Confirm and retake the mock exam</button>
+                <p class="small mt-2 mb-0">Retaking starts a new attempt with the full duration. Previous results are preserved.</p>
+              </form>
+            </section>
+            <section class="o_training_exam_box p-3" aria-labelledby="exam-themes-title">
+              <h2 id="exam-themes-title" class="h6">Results by theme</h2>
+              <div class="table-responsive" role="region" aria-labelledby="exam-themes-title" tabindex="0">
+                <table class="table table-sm mb-0">
+                  <thead><tr><th scope="col">Theme</th><th scope="col">Points</th><th scope="col">Score</th></tr></thead>
+                  <tbody>
+                    <tr t-foreach="result['themes'].items()" t-as="theme">
+                      <th scope="row" class="fw-normal" t-out="theme[0]" />
+                      <td class="text-nowrap"><span t-out="theme[1]['label']" /> / <span t-out="theme[1]['maximum_label']" /></td>
+                      <td class="text-nowrap">
+                        <t t-if="theme[1]['maximum']"><span t-out="round(100 * theme[1]['points'] / theme[1]['maximum'])" /> %</t>
+                        <t t-else="">Not evaluated</t>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+            <section class="o_training_exam_banner p-3" aria-labelledby="exam-note-title">
+              <h2 id="exam-note-title" class="h6">Mock exam — no official certification.</h2>
+              <p class="small mb-0">This mock exam result does not guarantee success in an official exam.</p>
+              <t t-if="result['revisions']">
+                <p class="small mb-0 mt-2">Initial result preserved: <t t-out="round(result['original_percentage'], 2)" /> %.</p>
+                <ul class="small mb-0">
+                  <li t-foreach="result['revisions']" t-as="revision"><span t-out="revision['date']" />: <t t-out="revision['reason']" /></li>
+                </ul>
+              </t>
+            </section>
+          </aside>
         </div>
-        <p class="small mb-0"><t t-out="len([q for q in result['questions'] if q['right']])" /> correct answer(s) out of <t t-out="len(result['questions'])" /> · <t t-out="result['points_label']" /> / <t t-out="result['maximum_label']" /> pts</p>
-        <p t-if="any(q['partial'] for q in result['questions'])" class="small mb-0"><t t-out="len([q for q in result['questions'] if q['partial']])" /> partially correct answer(s).</p>
-        <p class="small mb-0">This mock exam result does not guarantee success in an official exam.</p>
-        <t t-if="result['revisions']">
-          <p class="small mb-0 mt-2">Initial result preserved: <t t-out="round(result['original_percentage'], 2)" /> %.</p>
-          <ul class="small mb-0">
-            <li t-foreach="result['revisions']" t-as="revision"><span t-out="revision['date']" />: <t t-out="revision['reason']" /></li>
-          </ul>
-        </t>
-      </section>
-      <section t-if="result['review']" aria-labelledby="exam-review-title">
-        <h2 id="exam-review-title" class="h5">To review</h2>
-        <ul class="list-unstyled mb-0 d-flex flex-column gap-2">
-          <li t-foreach="result['review']" t-as="theme">
-            <strong t-out="theme['name']" /> · <t t-out="theme['errors']" /> error(s) out of <t t-out="theme['total']" /> question(s)
-            <ul t-if="theme['links']" class="mb-0">
-              <li t-foreach="theme['links']" t-as="link"><a t-att-href="link['url']" t-out="link['title']" /></li>
-            </ul>
-          </li>
-        </ul>
-      </section>
-      <form t-if="can_retake" t-att-action="back" method="post">
-        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
-        <button type="submit" class="btn btn-primary rounded-0">Confirm and retake the mock exam</button>
-        <p class="small mt-2 mb-0">Retaking starts a new attempt with the full duration. Previous results are preserved.</p>
-      </form>
-      <details>
-        <summary class="fw-bold">Results by theme</summary>
-        <div class="table-responsive mt-2" role="region" aria-label="Results by theme" tabindex="0">
-          <table class="table">
-            <thead><tr><th scope="col">Theme</th><th scope="col">Points</th><th scope="col">Score</th></tr></thead>
-            <tbody>
-              <tr t-foreach="result['themes'].items()" t-as="theme">
-                <th scope="row" t-out="theme[0]" />
-                <td><span t-out="theme[1]['label']" /> / <span t-out="theme[1]['maximum_label']" /></td>
-                <td>
-                  <t t-if="theme[1]['maximum']"><span t-out="round(100 * theme[1]['points'] / theme[1]['maximum'], 2)" /> %</t>
-                  <t t-else="">Not evaluated</t>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </details>
-      <section aria-labelledby="exam-correction-title" class="d-flex flex-column gap-3">
-        <h2 id="exam-correction-title" class="h5 mb-0">Correction</h2>
-        <article t-foreach="result['questions']" t-as="q" t-attf-class="o_training_exam_question #{'o_training_exam_right' if q['right'] else 'o_training_exam_partial' if q['partial'] else 'o_training_exam_wrong'}">
-          <h3 class="h6 mb-1"><t t-out="q_index + 1" />. <t t-out="q['title']" /></h3>
-          <p class="small mb-0">Your answers: <span t-out="', '.join(q['selected']) or '—'" /><t t-if="q['right']"> · right</t><t t-elif="q['partial']"> · partially correct</t></p>
-          <p t-if="not q['right']" class="small fw-bold mb-0 o_training_exam_expected">Expected answers: <span t-out="', '.join(q['correct'])" /></p>
-          <p class="small text-muted mb-0"><span t-out="q['label']" /> / <span t-out="q['maximum_label']" /> pts · <t t-out="q['theme']" /></p>
-          <figure t-foreach="q['images']" t-as="image" class="my-2">
-            <img t-att-src="image['url']" t-att-alt="image['label']" class="img-fluid" />
-            <figcaption t-out="image['label']" />
-          </figure>
-          <p t-if="q['explanation']" class="small mb-0" t-out="q['explanation']" />
-          <a t-if="q['url']" t-att-href="q['url']" class="small">Authorized revision resource</a>
-        </article>
-      </section>
+      </div>
     </div>
   </template>
   <template id="exam_overview" name="Mock exam page">

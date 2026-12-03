@@ -282,6 +282,7 @@ msgstr "Marquer à revoir"
 
 #. module: training_mock_exam
 #: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_attempt
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_result
 msgid "Mock exam — no official certification."
 msgstr "Examen blanc — sans certification officielle."
 
@@ -398,6 +399,7 @@ msgstr "Réessayer la sauvegarde / consulter le résultat"
 
 #. module: training_mock_exam
 #: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_attempt
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_result
 msgid "Mock exam"
 msgstr "Examen blanc"
 
@@ -554,6 +556,7 @@ msgstr "Aucune tentative pour le moment."
 #: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_overview
 #. odoo-python
 #: code:addons/training_mock_exam/models/service.py:0
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_result
 msgid "Not passed"
 msgstr "Non réussi"
 
@@ -561,6 +564,7 @@ msgstr "Non réussi"
 #: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_overview
 #. odoo-python
 #: code:addons/training_mock_exam/models/service.py:0
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_result
 msgid "Passed"
 msgstr "Réussi"
 
@@ -877,3 +881,14 @@ msgstr "Marquée"
 #: model:ir.model.fields,field_description:training_mock_exam.field_survey_question__training_partial_credit
 msgid "Partial credit"
 msgstr "Points partiels"
+
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_result
+msgid "/ Correction"
+msgstr "/ Corrigé"
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_result
+msgid "Retake the mock exam"
+msgstr "Repasser l'examen blanc"
