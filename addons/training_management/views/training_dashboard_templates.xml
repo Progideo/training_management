@@ -160,8 +160,9 @@
                                                 <td t-out="session['location']"/>
                                                 <td>
                                                     <div t-foreach="session['periods']" t-as="period" class="small">
-                                                        <strong t-out="period['label']"/>:
-                                                        <t t-if="not period['started']">upcoming</t>
+                                                        <strong t-out="period['heading']"/>
+                                                        <t t-if="not period['expected']">no participant expected</t>
+                                                        <t t-elif="not period['started']">upcoming</t>
                                                         <t t-else=""><t t-out="period['validated']"/> / <t t-out="period['expected']"/> validated<span t-if="period['to_review']" class="o_training_status_review"> · <t t-out="period['to_review']"/> to review</span></t>
                                                     </div>
                                                 </td>
