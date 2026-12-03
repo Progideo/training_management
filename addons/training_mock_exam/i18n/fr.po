@@ -597,6 +597,7 @@ msgstr "Seuil de réussite :"
 
 #. module: training_mock_exam
 #: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_overview
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_result
 msgid "Training navigation"
 msgstr "Navigation des formations"
 
