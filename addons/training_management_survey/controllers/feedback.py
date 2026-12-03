@@ -6,6 +6,7 @@ from odoo.http import request
 from odoo.exceptions import AccessError, MissingError, ValidationError
 from odoo.addons.portal.controllers.portal import pager as portal_pager
 from odoo.addons.training_management.controllers.material_portal import TrainingParticipantPortal
+from odoo.addons.training_management.controllers.courses_page import TrainingCoursesMixin
 
 
 class FeedbackPortal(http.Controller):
@@ -79,6 +80,31 @@ class FeedbackPortal(http.Controller):
                 for q in campaign.feedback_id.survey_id.question_ids.sorted(lambda q: (q.sequence, q.id))
             ]
             now = fields.Datetime.now()
+            user = request.env.user
+            recipient = campaign.recipient_ids.filtered(lambda r: r.user_id == user and r._eligible())[:1]
+            enrollment = recipient.enrollment_id
+            tz = user.tz or campaign.delivery_id.timezone or "UTC"
+            opens = request.env["training.portal.navigation"]._feedback_opens(campaign, enrollment)
+            training = {}
+            if enrollment:
+                row = TrainingCoursesMixin()._course_training_row(enrollment, now)
+                training = {
+                    "title": TrainingCoursesMixin._course_title(enrollment),
+                    "dates": row["detail"].split(" · ")[0],
+                    "url": "/my/trainings/%s" % enrollment.id,
+                    "name": enrollment.delivery_id.name,
+                }
+            questions_by_id = {q.id: q for q in campaign.feedback_id.survey_id.question_ids}
+            for question in questions:
+                native = questions_by_id[question["id"]]
+                # A single choice of short numeric labels is shown as a rating scale.
+                question["scale"] = (
+                    question["type"] == "simple_choice"
+                    and 2 <= len(question["choices"]) <= 11
+                    and all(str(c["label"]).strip().isdigit() for c in question["choices"])
+                )
+                question["min_label"] = native.scale_min_label if question["scale"] else ""
+                question["max_label"] = native.scale_max_label if question["scale"] else ""
             values = {
                 "campaign_id": campaign.id,
                 "name": campaign.name,
@@ -92,7 +118,12 @@ class FeedbackPortal(http.Controller):
                 ),
                 "anonymous": campaign.anonymous,
                 "completed": completed,
-                "available": campaign.state == "open" and campaign.opens_at <= now <= campaign.due_at,
+                "available": campaign.state == "open" and opens <= now <= campaign.due_at,
+                "upcoming": campaign.state == "open" and now < opens,
+                "opens": format_datetime(request.env, opens, tz=tz, dt_format="d MMMM y, HH:mm"),
+                "due_date": format_datetime(request.env, campaign.due_at, tz=tz, dt_format="d MMMM y"),
+                "immediate": campaign.purpose == "immediate",
+                "training": training,
                 "questions": questions,
                 "message": message,
                 "error": error,

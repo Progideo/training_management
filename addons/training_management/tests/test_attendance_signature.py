@@ -1,16 +1,19 @@
 """Signed half-days: snapshot preservation, role boundaries and actual portal tables."""
 
 import base64
+from io import BytesIO
 from types import SimpleNamespace
 from unittest.mock import patch
 
 from lxml import html
+from PIL import Image, ImageDraw
 
 from odoo import Command
 from odoo.exceptions import AccessError, ValidationError
 from odoo.tests import HttpCase, new_test_user, tagged
 
 from .test_attendance import AttendanceCase
+from .test_material import PDF
 from ..controllers.attendance_matrix import attendance_matrix
 from ..controllers.attendance_portal import AttendancePortal
 
@@ -118,8 +121,8 @@ class TestAttendanceSignatures(AttendanceCase, HttpCase):
         page = self.url_open(f"/my/trainings/{enrollment.id}/attendance")
         self.assertEqual(page.status_code, 200)
         tree = html.fromstring(page.content)
-        self.assertTrue(tree.xpath("//table[contains(@class,'tm_attendance_matrix')]//img"))
-        self.assertTrue(tree.xpath("//span[contains(@class,'tm_attendance_pending')]"))
+        # Signed, waiting for the trainer: the image stays on the session review page.
+        self.assertTrue(tree.xpath("//img[contains(@class,'o_training_attendance_own_signature')]"))
         response = self.url_open(path)
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.content, bytes(event.signature))
@@ -137,6 +140,91 @@ class TestAttendanceSignatures(AttendanceCase, HttpCase):
         enrollment.action_suspend_access(reason="Fictional revoked access")
         self.authenticate(self.portal.login, self.portal.login)
         self.assertEqual(self.url_open(path).status_code, 404)
+
+    def test_trainer_signs_the_sheet_once_with_a_fresh_signature(self):
+        delivery, session, enrollment = self.scheduled()
+        self.sign(session, enrollment)
+        presence = self.env["training.attendance"].search([("enrollment_id", "=", enrollment.id)])
+        self.assertEqual(presence.state, "pending")
+        self.authenticate(self.portal.login, self.portal.login)
+        sign_page = html.fromstring(self.url_open(f"/my/trainings/{enrollment.id}/attendance").content)
+        self.assertTrue(sign_page.xpath("//img[contains(@class,'o_training_attendance_own_signature')]"))
+        self.authenticate(self.portal_b.login, self.portal_b.login)
+        path = f"/my/training-dashboard/{delivery.id}/attendance"
+        tree = html.fromstring(self.url_open(path).content)
+        form = tree.xpath("//section[@id='attendance-sheet']//form")
+        self.assertEqual(len(form), 1, "the trainer signs the sheet from the last half-day on")
+        payload = {"csrf_token": form[0].xpath(".//input[@name='csrf_token']/@value")[0], "drawing": ""}
+        response = self.url_open(path, data={**payload, "accepted": "yes"})
+        self.assertIn("alert-danger", response.text, "a fresh drawing is required")
+        self.assertEqual(presence.state, "pending")
+        response = self.url_open(path, data={**payload, "drawing": self.signature_png})
+        self.assertIn("alert-danger", response.text, "the certification is required")
+        response = self.url_open(path, data={**payload, "drawing": self.signature_png, "accepted": "yes"})
+        self.assertEqual(response.status_code, 200)
+        self.env.invalidate_all()
+        self.assertEqual(presence.state, "validated")
+        review = presence.event_ids.filtered(lambda e: e.kind == "validation")
+        self.assertTrue(review.signature)
+        self.assertEqual(review.signature_version, 0, "a fresh signature, not the saved drawing")
+        tree = html.fromstring(response.content)
+        self.assertTrue(tree.xpath("//div[contains(@class,'o_training_attendance_signed')]/img"))
+        self.assertTrue(tree.xpath("//span[contains(@class,'o_training_attendance_signed_ok')]"))
+        self.assertFalse(tree.xpath("//section[@id='attendance-sheet']//form"), "nothing left to confirm")
+
+    def test_each_half_day_takes_a_fresh_drawing_never_the_saved_one(self):
+        _, session, enrollment = self.scheduled()
+        key = self.service()._periods(session)[0]["key"]
+        definition = self.service()._day_definition(session)
+        with self.assertRaises(ValidationError):
+            self.service()._sign_halfday(enrollment.id, key, drawing="", accepted=True, definition=definition)
+        saved = self.env["training.attendance.signature"].sudo().search([("user_id", "=", self.portal.id)])
+        before = (bytes(saved.drawing), saved.version)
+        image = Image.new("RGBA", (200, 60), (255, 255, 255, 0))
+        ImageDraw.Draw(image).line([(10, 50), (60, 10), (120, 50), (190, 10)], fill=(0, 0, 0, 255), width=4)
+        output = BytesIO()
+        image.save(output, format="PNG")
+        fresh = base64.b64encode(output.getvalue()).decode()
+        self.service()._sign_halfday(enrollment.id, key, drawing=fresh, accepted=True, definition=definition)
+        event = self.env["training.attendance"].search([("enrollment_id", "=", enrollment.id)]).event_ids
+        self.assertEqual(event.kind, "declaration")
+        self.assertNotEqual(bytes(event.signature), before[0], "the saved drawing is not reused")
+        self.assertEqual(event.signature_version, 0)
+        saved.invalidate_recordset()
+        self.assertEqual((bytes(saved.drawing), saved.version), before, "the saved drawing is left untouched")
+
+    def test_paper_sheet_entered_once_after_the_training_without_signature(self):
+        delivery, session, enrollment = self.scheduled()
+        key = self.service()._periods(session)[0]["key"]
+        marks = {(session.id, enrollment.id, key): False}
+        paper = self.service(self.portal_b)
+        with patch("odoo.fields.Datetime.now", return_value=session.start_at):
+            with self.assertRaises(ValidationError):
+                paper._record_paper_sheet(delivery.id, marks, PDF, "sheet.pdf")
+        with patch("odoo.fields.Datetime.now", return_value=session.end_at):
+            with self.assertRaises(AccessError):
+                self.service()._record_paper_sheet(delivery.id, marks, PDF, "sheet.pdf")
+            with self.assertRaises(ValidationError):
+                paper._record_paper_sheet(delivery.id, marks, b"", "")
+            self.assertEqual(paper._record_paper_sheet(delivery.id, marks, PDF, "sheet.pdf"), 1)
+            presence = self.env["training.attendance"].search([("enrollment_id", "=", enrollment.id)])
+            self.assertEqual(presence.state, "validated")
+            self.assertEqual(presence.event_ids.mapped("kind"), ["paper", "validation"])
+            self.assertFalse(presence.event_ids.filtered("signature"), "the sheet carries the signatures")
+            self.assertEqual(paper._record_paper_sheet(delivery.id, marks, PDF, "sheet.pdf"), 0, "entered once")
+
+    def test_paper_sheet_keeps_half_days_signed_online(self):
+        delivery, session, enrollment = self.scheduled()
+        self.sign(session, enrollment)
+        key = self.service()._periods(session)[0]["key"]
+        with patch("odoo.fields.Datetime.now", return_value=session.end_at):
+            count = self.service(self.portal_b)._record_paper_sheet(
+                delivery.id, {(session.id, enrollment.id, key): True}, PDF, "sheet.pdf"
+            )
+        self.assertEqual(count, 0)
+        presence = self.env["training.attendance"].search([("enrollment_id", "=", enrollment.id)])
+        self.assertEqual(presence.state, "pending")
+        self.assertEqual(presence.event_ids.mapped("kind"), ["declaration"])
 
     def test_supervisor_read_only_and_assignment_removal(self):
         delivery, session, enrollment = self.scheduled()

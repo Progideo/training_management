@@ -22,6 +22,8 @@ Consulter son dossier
 #. Ouvrir le lot concerné depuis **Formations de mon entreprise**.
 #. Vérifier quantité, places restant à nommer et échéance de réservation.
 #. Consulter les séances, les noms et états des participants de ce lot.
+#. Ouvrir **Présences par demi-journée** pour lire la grille des participants
+   du lot, signatures comprises (voir :doc:`presences`).
 #. Télécharger seulement les PDF explicitement diffusés et encore autorisés.
 
 .. figure:: images/portail-entreprise.jpg

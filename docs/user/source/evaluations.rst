@@ -55,6 +55,12 @@ Préparer une campagne de retours
 #. Clôturer pour obtenir la synthèse figée. Créer une nouvelle collecte/version
    si les questions ou le périmètre doivent changer.
 
+Une question à choix unique dont les choix sont des nombres (par exemple 1 à 5)
+s'affiche au participant comme une échelle ; saisir les libellés de ses deux
+extrémités dans le groupe **Échelle de notation** de la question. Le participant
+ouvre l'évaluation à partir de la dernière demi-journée de la formation ; après
+**Envoyer mon évaluation**, ses réponses restent lisibles.
+
 La réponse en brouillon n'est pas une réponse reçue. Une non-réponse n'est jamais
 un avis favorable. En nominatif, distinguer invitation en file, erreur,
 invitation envoyée, réponse en cours, reçue et non-réponse à échéance.

@@ -97,10 +97,8 @@ class TestHalfdayAttendance(AttendanceCase, HttpCase):
         self.assertEqual(periods[0]["key"], "2027-03-28-am")
         self.assertEqual(periods[0]["start"], datetime(2027, 3, 28, 7))
         self.assertEqual(periods[0]["end"], datetime(2027, 3, 28, 10))
+        # Signed during the half-day (server time); the next one is refused before it starts.
         with patch("odoo.fields.Datetime.now", return_value=periods[0]["end"] - timedelta(seconds=1)):
-            with self.assertRaises(ValidationError):
-                self.sign(session, enrollment, periods[0]["key"])
-        with patch("odoo.fields.Datetime.now", return_value=periods[0]["end"]):
             self.sign(session, enrollment, periods[0]["key"])
             with self.assertRaises(ValidationError):
                 self.sign(session, enrollment, periods[1]["key"])
@@ -143,7 +141,7 @@ class TestHalfdayAttendance(AttendanceCase, HttpCase):
         self.assertEqual(len(forms), 1)
         self.assertFalse(forms[0].xpath(".//input[@name='start' or @name='end']"))
         payload = {item.get("name"): item.get("value", "") for item in forms[0].xpath(".//input[@type='hidden']")}
-        payload.update(accepted="yes", attendance="present")
+        payload.update(accepted="yes", attendance="present", drawing=self.signature_png)
         self.assertEqual(self.url_open(path, data=payload).status_code, 200)
         self.env.invalidate_all()
         self.assertEqual(len(self.env["training.attendance"].search([("enrollment_id", "=", enrollment.id)])), 2)

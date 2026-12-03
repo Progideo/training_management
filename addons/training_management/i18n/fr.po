@@ -1590,6 +1590,8 @@ msgstr "Créer le brouillon"
 #: model_terms:ir.ui.view,arch_db:training_management.view_quality_operation
 #: model_terms:ir.ui.view,arch_db:training_management.view_quality_export
 #: model_terms:ir.ui.view,arch_db:training_management.view_training_certificate_change
+#: model_terms:ir.ui.view,arch_db:training_management.view_attendance_delegate
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_paper
 msgid "Cancel"
 msgstr "Annuler"
 
@@ -1941,6 +1943,7 @@ msgstr "Autorisation commerciale"
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.view_training_delivery_form
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
 msgid "Confirm"
 msgstr "Confirmer"
 
@@ -2278,6 +2281,7 @@ msgstr "Date de l’opération"
 #: model:ir.model.fields.selection,name:training_management.selection__training_delivery__state__ongoing
 #: code:addons/training_management/controllers/courses_page.py:0
 #: code:addons/training_management/models/training_company_view.py:0
+#: code:addons/training_management/models/training_path_portal.py:0
 msgid "Ongoing"
 msgstr "En cours"
 
@@ -2357,6 +2361,8 @@ msgstr "L’historique des opérations est immuable."
 #: model:ir.model.fields,field_description:training_management.field_training_path_assignment__participant_id
 #: model:ir.model.fields,field_description:training_management.field_training_publication_inspection__participant_id
 #: model_terms:ir.ui.view,arch_db:training_management.attendance_matrix_table
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_paper
 msgid "Participant"
 msgstr "Participant"
 
@@ -4079,6 +4085,9 @@ msgstr "Indisponibilité"
 #: code:addons/training_management/controllers/courses_page.py:0
 #: model_terms:ir.ui.view,arch_db:training_management.company_training
 #: code:addons/training_management/models/training_company_view.py:0
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_path
+#: code:addons/training_management/models/training_path_portal.py:0
+#: code:addons/training_management/controllers/attendance_portal.py:0
 msgid "Upcoming"
 msgstr "À venir"
 
@@ -4612,6 +4621,7 @@ msgstr "Aucun PDF privé disponible actuellement."
 #: model_terms:ir.ui.view,arch_db:training_management.portal_attendance
 #: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
 #: model_terms:ir.ui.view,arch_db:training_management.company_training
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
 msgid "No scheduled session."
 msgstr "Aucune séance planifiée."
 
@@ -5662,6 +5672,10 @@ msgstr "Un formateur ne peut pas valider sa propre présence."
 #: model:ir.model.fields,field_description:training_management.field_training_attendance_edit__absent
 #: model:ir.model.fields,field_description:training_management.field_training_attendance_event__absent
 #: model_terms:ir.ui.view,arch_db:training_management.portal_attendance
+#. odoo-python
+#: code:addons/training_management/controllers/attendance_matrix.py:0
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_sign
+#: code:addons/training_management/controllers/attendance_portal.py:0
 msgid "Absent"
 msgstr "Absent"
 
@@ -5680,6 +5694,8 @@ msgstr "Une présence déjà validée doit être corrigée par le coordinateur."
 #. module: training_management
 #: model:ir.model.fields,field_description:training_management.field_training_attendance_event__anomaly
 #: model:ir.model.fields.selection,name:training_management.selection__training_attendance__state__anomaly
+#. odoo-python
+#: code:addons/training_management/controllers/attendance_matrix.py:0
 msgid "Anomaly"
 msgstr "Anomalie"
 
@@ -5703,6 +5719,10 @@ msgstr "Arrivée (minutes après le début)"
 #: model_terms:ir.ui.view,arch_db:training_management.portal_training_finished
 #: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
 #: model_terms:ir.ui.view,arch_db:training_management.company_trainings
+#: model_terms:ir.ui.view,arch_db:training_management.company_training
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_paper
 msgid "Attendance"
 msgstr "Présences"
 
@@ -5755,6 +5775,7 @@ msgstr "Les présences de cette séance sont recueillies sur papier signé."
 #. module: training_management
 #. odoo-python
 #: code:addons/training_management/models/training_attendance.py:0
+#: code:addons/training_management/models/training_attendance_paper.py:0
 msgid "Attendance requires an active, non-cancelled scheduled session."
 msgstr "La présence exige une séance planifiée active et non annulée."
 
@@ -6027,6 +6048,7 @@ msgstr ""
 #. module: training_management
 #. odoo-python
 #: code:addons/training_management/models/training_attendance.py:0
+#: code:addons/training_management/models/training_attendance_paper.py:0
 msgid "The evidence file must not exceed 10 MB."
 msgstr "Le justificatif ne doit pas dépasser 10 Mo."
 
@@ -6039,6 +6061,7 @@ msgstr "Le formateur doit d’abord valider la présence."
 #. module: training_management
 #. odoo-python
 #: code:addons/training_management/models/training_attendance.py:0
+#: code:addons/training_management/models/training_attendance_paper.py:0
 msgid "This attendance record is unavailable."
 msgstr "Cette présence n’est pas accessible."
 
@@ -6667,6 +6690,8 @@ msgstr "Seul le responsable qualité affecté à ce dossier peut l’approuver."
 #. module: training_management
 #: model:ir.model.fields.selection,name:training_management.selection__training_closure__state__open
 #: model:ir.model.fields.selection,name:training_management.selection__training_feedback_campaign__state__open
+#. odoo-python
+#: code:addons/training_management/models/training_path_portal.py:0
 msgid "Open"
 msgstr "Ouvert"
 
@@ -9915,6 +9940,7 @@ msgstr "Dossiers sans justificatif requis manquant"
 #: model_terms:ir.ui.view,arch_db:training_management.company_training
 #. odoo-python
 #: code:addons/training_management/models/training_company_view.py:0
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_path
 msgid "Download"
 msgstr "Télécharger"
 
@@ -10896,6 +10922,8 @@ msgstr "B"
 #: model_terms:ir.ui.view,arch_db:training_management.public_programme
 #: model:ir.ui.menu,name:training_management.menu_training_catalogue
 #: model_terms:ir.ui.view,arch_db:training_management.session_date_subscriptions
+#: model_terms:ir.ui.view,arch_db:training_management.session_date_confirm
+#: model_terms:ir.ui.view,arch_db:training_management.session_date_unsubscribe
 msgid "Catalogue"
 msgstr "Catalogue"
 
@@ -12065,6 +12093,8 @@ msgstr "Prérequis :"
 #: model_terms:ir.ui.view,arch_db:training_management.portal_paths_from_trainings
 #: model_terms:ir.ui.view,arch_db:training_management.portal_training_paths
 #: model_terms:ir.ui.view,arch_db:training_management.portal_training_path
+#. odoo-python
+#: code:addons/training_management/models/training_path_portal.py:0
 msgid "Open training"
 msgstr "Ouvrir la formation"
 
@@ -13681,6 +13711,8 @@ msgstr "Qualité"
 
 #. module: training_management
 #: model:ir.model.fields.selection,name:training_management.selection__training_attendance__state__invalidated
+#. odoo-python
+#: code:addons/training_management/controllers/attendance_matrix.py:0
 msgid "Invalidated"
 msgstr "Invalidé"
 
@@ -14425,6 +14457,8 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:training_management.attendance_matrix_table
 #: model_terms:ir.ui.view,arch_db:training_management.portal_training
 #: model_terms:ir.ui.view,arch_db:training_management.portal_training_finished
+#: code:addons/training_management/controllers/attendance_matrix.py:0
+#: code:addons/training_management/controllers/attendance_portal.py:0
 msgid "Afternoon"
 msgstr "Après-midi"
 
@@ -14517,6 +14551,8 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:training_management.attendance_matrix_table
 #: model_terms:ir.ui.view,arch_db:training_management.portal_training
 #: model_terms:ir.ui.view,arch_db:training_management.portal_training_finished
+#: code:addons/training_management/controllers/attendance_matrix.py:0
+#: code:addons/training_management/controllers/attendance_portal.py:0
 msgid "Morning"
 msgstr "Matin"
 
@@ -14542,6 +14578,10 @@ msgstr "Clé de demi-journée"
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.portal_attendance
+#. odoo-python
+#: code:addons/training_management/controllers/attendance_matrix.py:0
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_sign
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_paper
 msgid "Present"
 msgstr "Présent"
 
@@ -14857,6 +14897,11 @@ msgstr "Catalogue des formations"
 #: model_terms:ir.ui.view,arch_db:training_management.portal_training_finished
 #: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
 #: model_terms:ir.ui.view,arch_db:training_management.company_trainings
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_path
+#: model_terms:ir.ui.view,arch_db:training_management.company_training
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_sign
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_paper
 msgid "Training navigation"
 msgstr "Navigation des formations"
 
@@ -15051,6 +15096,7 @@ msgstr "Présence mixte — toutes les séances contrôlées"
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.portal_attendance
 #: model_terms:ir.ui.view,arch_db:training_management.portal_personal_signature
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_sign
 msgid "My saved signature"
 msgstr "Ma signature enregistrée"
 
@@ -15060,6 +15106,8 @@ msgstr "Ma signature enregistrée"
 #: model_terms:ir.ui.view,arch_db:training_management.signature_home_link
 #: model:portal.entry,name:training_management.portal_entry_signature
 #: model_terms:ir.ui.view,arch_db:training_management.portal_training
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_sign
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
 msgid "My signature"
 msgstr "Ma signature"
 
@@ -15170,6 +15218,8 @@ msgstr ""
 #. module: training_management
 #. odoo-python
 #: code:addons/training_management/controllers/attendance_matrix.py:0
+#: code:addons/training_management/controllers/attendance_portal.py:0
+#: code:addons/training_management/controllers/courses_page.py:0
 msgid "To sign"
 msgstr "À signer"
 
@@ -15296,6 +15346,7 @@ msgid "Previous Controller"
 msgstr "Contrôleur précédent"
 
 #. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.view_attendance_delegate
 msgid "Reassign"
 msgstr "Réaffecter"
 
@@ -15316,6 +15367,7 @@ msgid "Only a training coordinator may reassign attendance control."
 msgstr "Seul un coordinateur de formation peut réaffecter le contrôle des présences."
 
 #. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.view_attendance_delegate
 msgid "The schedule, declarations and decisions stay unchanged. Only the replacement can validate from now on. Without any available replacement, use Validate for an Unavailable Trainer in the attendance assistant."
 msgstr "Le planning, les déclarations et les décisions restent inchangés. Seul le remplaçant peut désormais valider. Si aucun remplaçant n’est disponible, utilisez « Valider pour un formateur indisponible » dans l’assistant de présences."
 
@@ -15858,6 +15910,9 @@ msgstr "J'anime"
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.portal_trainings
 #: model_terms:ir.ui.view,arch_db:training_management.company_trainings
+#: model_terms:ir.ui.view,arch_db:training_management.company_training
+#. odoo-python
+#: code:addons/training_management/controllers/attendance_matrix.py:0
 msgid "My company"
 msgstr "Mon entreprise"
 
@@ -15980,26 +16035,14 @@ msgstr "Signer"
 #. module: training_management
 #. odoo-python
 #: code:addons/training_management/controllers/courses_page.py:0
-msgid "To check"
-msgstr "À contrôler"
+msgid "Sign the attendance sheet: %(count)s signed half-days"
+msgstr "Signer la feuille d'émargement : %(count)s demi-journées signées"
 
 #. module: training_management
 #. odoo-python
 #: code:addons/training_management/controllers/courses_page.py:0
-msgid "Check %(count)s signed attendances"
-msgstr "Contrôler %(count)s présences signées"
-
-#. module: training_management
-#. odoo-python
-#: code:addons/training_management/controllers/courses_page.py:0
-msgid "Check 1 signed attendance"
-msgstr "Contrôler 1 présence signée"
-
-#. module: training_management
-#. odoo-python
-#: code:addons/training_management/controllers/courses_page.py:0
-msgid "Check"
-msgstr "Contrôler"
+msgid "Sign the attendance sheet: 1 signed half-day"
+msgstr "Signer la feuille d'émargement : 1 demi-journée signée"
 
 #. module: training_management
 #. odoo-python
@@ -16061,6 +16104,9 @@ msgstr "Tous mes cours en ligne"
 #: model_terms:ir.ui.view,arch_db:training_management.portal_training_finished
 #: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
 #: model_terms:ir.ui.view,arch_db:training_management.company_trainings
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_path
+#: model_terms:ir.ui.view,arch_db:training_management.company_training
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_sign
 msgid "My courses"
 msgstr "Mes formations"
 
@@ -16256,6 +16302,7 @@ msgstr "Activités"
 #: model_terms:ir.ui.view,arch_db:training_management.portal_training_follow_up
 #: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
 #: code:addons/training_management/models/training_company_view.py:0
+#: code:addons/training_management/models/training_path_portal.py:0
 msgid "View"
 msgstr "Consulter"
 
@@ -16509,6 +16556,8 @@ msgstr "Accessible à tout moment pour le formateur."
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
 #: model_terms:ir.ui.view,arch_db:training_management.company_trainings
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_path
+#: model_terms:ir.ui.view,arch_db:training_management.company_training
 msgid "A question?"
 msgstr "Une question ?"
 
@@ -16619,6 +16668,7 @@ msgstr "Envoyer la relance"
 #: model_terms:ir.ui.view,arch_db:training_management.company_trainings
 #. odoo-python
 #: code:addons/training_management/models/training_company_view.py:0
+#: model_terms:ir.ui.view,arch_db:training_management.company_training
 msgid "Documents"
 msgstr "Documents"
 
@@ -16675,6 +16725,7 @@ msgstr "validées"
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
 msgid "to review"
 msgstr "à valider"
 
@@ -16777,16 +16828,19 @@ msgstr "Demandes de votre entreprise"
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.company_trainings
+#: model_terms:ir.ui.view,arch_db:training_management.company_training
 msgid "No document shared yet."
 msgstr "Aucun document partagé pour le moment."
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.company_trainings
+#: model_terms:ir.ui.view,arch_db:training_management.company_training
 msgid "Your company"
 msgstr "Votre entreprise"
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.company_trainings
+#: model_terms:ir.ui.view,arch_db:training_management.company_training
 msgid "Representative:"
 msgstr "Représentant :"
 
@@ -16802,11 +16856,15 @@ msgstr "collaborateur(s) formé(s) en"
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.company_trainings
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_path
+#: model_terms:ir.ui.view,arch_db:training_management.company_training
 msgid "Your message is sent to"
 msgstr "Votre message est envoyé à"
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.company_trainings
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_path
+#: model_terms:ir.ui.view,arch_db:training_management.company_training
 msgid "Send a message"
 msgstr "Envoyer un message"
 
@@ -16897,6 +16955,7 @@ msgstr "Attestation —"
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.company_training
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_path
 msgid "Issued on"
 msgstr "Délivrée le"
 
@@ -16994,3 +17053,715 @@ msgstr "Suivre"
 #, python-format
 msgid "Certificates — %(training)s (%(count)s)"
 msgstr "Attestations — %(training)s (%(count)s)"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
+msgid "participant(s) ·"
+msgstr "participant(s) ·"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
+msgid "<span class=\"visually-hidden\">Actions</span>"
+msgstr "<span class=\"visually-hidden\">Actions</span>"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training
+msgid "/ Module"
+msgstr "/ Module"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_path
+msgid "Module"
+msgstr "Module"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training
+msgid "View the path"
+msgstr "Voir le parcours"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_path
+msgid "Your path"
+msgstr "Votre parcours"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training
+msgid "of"
+msgstr "sur"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training
+msgid "· module"
+msgstr "· module"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.company_trainings
+msgid "/ My company"
+msgstr "/ Mon entreprise"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_path
+msgid "/ Path"
+msgstr "/ Parcours"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_path
+msgid "<strong>Progress</strong>"
+msgstr "<strong>Progression</strong>"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_path
+msgid "About"
+msgstr "Environ"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_path
+msgid "Certificate available"
+msgstr "Attestation disponible"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_path
+msgid "Continue: module"
+msgstr "Continuer : module"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_path
+msgid "Issued at the end of the training"
+msgstr "Délivrée à la fin de la formation"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_path
+msgid "My certificates"
+msgstr "Mes attestations"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_path
+msgid "My learning path"
+msgstr "Mon parcours"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_path
+msgid "Path modules"
+msgstr "Modules du parcours"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_path
+msgid "Path ·"
+msgstr "Parcours ·"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_path
+msgid "The modules open in order. Each training issues its own certificate."
+msgstr "Les modules s’ouvrent dans l’ordre. Chaque formation délivre sa propre attestation."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_path
+msgid "The order is recommended; prerequisites still apply. Each training issues its own certificate."
+msgstr "L’ordre est recommandé ; les prérequis s’appliquent toujours. Chaque formation délivre sa propre attestation."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_path
+msgid "h"
+msgstr "h"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_path
+msgid "h of training"
+msgstr "h de formation"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_path
+msgid "module(s)"
+msgstr "module(s)"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_path
+msgid "module(s) completed"
+msgstr "module(s) terminé(s)"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_path
+msgid "module(s) · about"
+msgstr "module(s) · environ"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_path
+msgid "ongoing"
+msgstr "en cours"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_path_portal.py:0
+#, python-format
+msgid "%(count)s day(s)"
+msgstr "%(count)s jour(s)"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_path_portal.py:0
+msgid "Instructor-led training"
+msgstr "Formation avec formateur"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_path_portal.py:0
+#, python-format
+msgid "Opens at the end of module %(number)s"
+msgstr "Ouvert à la fin du module %(number)s"
+
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/controllers/attendance_matrix.py:0
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+msgid "Absence declared"
+msgstr "Absence déclarée"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/controllers/attendance_matrix.py:0
+msgid "My sessions"
+msgstr "Mes séances"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/controllers/attendance_matrix.py:0
+msgid "Paper expected"
+msgstr "Papier attendu"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/controllers/attendance_matrix.py:0
+msgid "Partial"
+msgstr "Partielle"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/controllers/attendance_matrix.py:0
+msgid "Signed"
+msgstr "Signée"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/controllers/attendance_matrix.py:0
+#, python-format
+msgid "Week of %(day)s"
+msgstr "Semaine du %(day)s"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/controllers/attendance_portal.py:0
+msgid "Absence declared · to confirm"
+msgstr "Absence déclarée · à confirmer"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/controllers/attendance_portal.py:0
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+msgid "Absent · confirmed"
+msgstr "Absent · confirmé"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/controllers/attendance_portal.py:0
+msgid "Anomaly: contact the coordination"
+msgstr "Anomalie : contactez la coordination"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/controllers/attendance_portal.py:0
+msgid "Declaration invalidated: sign again"
+msgstr "Déclaration invalidée : signez à nouveau"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/controllers/attendance_portal.py:0
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_paper
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+msgid "Paper sheet"
+msgstr "Feuille papier"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/controllers/attendance_portal.py:0
+msgid "Partially confirmed"
+msgstr "Partiellement confirmée"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/controllers/attendance_portal.py:0
+msgid "Present · confirmed"
+msgstr "Présent · confirmé"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/controllers/attendance_portal.py:0
+msgid "Signed · the trainer confirms"
+msgstr "Signée · le formateur confirme"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/controllers/attendance_portal.py:0
+msgid "afternoon"
+msgstr "après-midi"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/controllers/attendance_portal.py:0
+msgid "morning"
+msgstr "matin"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/controllers/attendance_portal.py:0
+#, python-format
+msgid "Sign the morning of %(day)s"
+msgstr "Signer le matin du %(day)s"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/controllers/attendance_portal.py:0
+#, python-format
+msgid "Sign the afternoon of %(day)s"
+msgstr "Signer l'après-midi du %(day)s"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_sign
+msgid ". You can sign at the end of the half-day."
+msgstr ". Vous pourrez signer à la fin de la demi-journée."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_sign
+msgid "/ Sign my attendance"
+msgstr "/ Signer ma présence"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_sign
+msgid "Attendance signed. The trainer will confirm it."
+msgstr "Présence signée. Le formateur la confirmera."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_sign
+msgid "Change my signature"
+msgstr "Modifier ma signature"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_sign
+msgid "Create my signature"
+msgstr "Créer ma signature"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_sign
+msgid "I was"
+msgstr "J'étais"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_sign
+msgid "My half-days"
+msgstr "Mes demi-journées"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_sign
+msgid "Next:"
+msgstr "Prochaine :"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_sign
+msgid "No half-day to sign right now."
+msgstr "Aucune demi-journée à signer pour le moment."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_sign
+msgid "Other half-days to sign"
+msgstr "Autres demi-journées à signer"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_sign
+msgid "Sign my attendance"
+msgstr "Signer ma présence"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_sign
+msgid "Some sessions use a paper sheet: sign it on site, the trainer records it."
+msgstr "Certaines séances utilisent une feuille papier : signez-la sur place, le formateur l'enregistre."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_sign
+msgid "You have no signature yet."
+msgstr "Vous n'avez pas encore de signature."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_sign
+msgid "Your signature attests your attendance for this half-day. The trainer confirms it afterwards."
+msgstr "Votre signature atteste votre présence pour cette demi-journée. Le formateur la confirme ensuite."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+msgid "Attendance confirmed by the trainer counts in the total. Signatures and results stay private."
+msgstr "Seules les présences confirmées par le formateur comptent dans le total. Les signatures et les résultats restent privés."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+msgid "Attendance period"
+msgstr "Période affichée"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+msgid "Confirm all signed attendance ("
+msgstr "Confirmer toutes les présences signées ("
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+msgid "Create your signature to confirm attendance:"
+msgstr "Créez votre signature pour confirmer les présences :"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+msgid "Next week →"
+msgstr "Semaine suivante →"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+msgid "No half-day scheduled this week."
+msgstr "Aucune demi-journée prévue cette semaine."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+msgid "Paper sheet, absence or correction, by session:"
+msgstr "Feuille papier, absence ou correction, par séance :"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+msgid "Show by week"
+msgstr "Afficher par semaine"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+msgid "Show the whole training"
+msgstr "Afficher toute la formation"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+msgid "Signed: the participant signed, the trainer still confirms. Total: confirmed attendance out of planned hours."
+msgstr "Signée : le participant a signé, le formateur doit encore confirmer. Total : présences confirmées sur les heures prévues."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+msgid "Total"
+msgstr "Total"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+msgid "Whole training"
+msgstr "Toute la formation"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+msgid "anomaly(ies)"
+msgstr "anomalie(s)"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+msgid "half-day(s) confirmed."
+msgstr "demi-journée(s) confirmée(s)."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+msgid "to sign"
+msgstr "à signer"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+msgid "· confirm"
+msgstr "· confirmer"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+msgid "← Previous week"
+msgstr "← Semaine précédente"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.company_training
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+msgid "Attendance by half-day"
+msgstr "Présences par demi-journée"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
+msgid "Attendance grid"
+msgstr "Grille de présence"
+
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
+msgid "Attendance validated per half-day."
+msgstr "Présences validées par demi-journée."
+
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/controllers/attendance_matrix.py:0
+msgid "Paper sheet received"
+msgstr "Feuille papier reçue"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+msgid "✓ Confirmed"
+msgstr "✓ Confirmée"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+msgid "To confirm"
+msgstr "À confirmer"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+msgid "Absence without declaration, invalidation or history, by session:"
+msgstr "Absence sans déclaration, invalidation ou historique, par séance :"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+msgid "Total per participant: hours confirmed by the trainer / hours planned."
+msgstr "Total par participant : heures confirmées par le formateur / heures prévues."
+
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_paper
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+msgid "Enter the paper sheet"
+msgstr "Saisir la feuille papier"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_paper
+msgid "The paper sheet is entered once, after the training."
+msgstr "La feuille papier se saisit une seule fois, après la formation."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_paper
+msgid "1. Scanned signed sheet"
+msgstr "1. Feuille signée scannée"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_paper
+msgid "PDF or image, 10 MB at most. The signatures are on this sheet: you do not sign."
+msgstr "PDF ou image, 10 Mo au plus. Les signatures figurent sur la feuille : vous ne signez pas."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_paper
+msgid "2. Present on the sheet"
+msgstr "2. Présents sur la feuille"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_paper
+msgid "Everyone is ticked present: untick the absences. Half-days already signed online are kept."
+msgstr "Tout le monde est coché présent : décochez les absents. Les demi-journées déjà signées en ligne sont conservées."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_paper
+msgid "Signed online"
+msgstr "Signée en ligne"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_paper
+msgid "Record the paper sheet ("
+msgstr "Enregistrer la feuille papier ("
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_paper
+msgid "half-day(s))"
+msgstr "demi-journée(s))"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_paper
+msgid "The paper sheet has been entered."
+msgstr "La feuille papier a été saisie."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_paper
+msgid "Back to attendance"
+msgstr "Retour aux présences"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+msgid "Paper sheet entered:"
+msgstr "Feuille papier saisie :"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+msgid "half-day(s)."
+msgstr "demi-journée(s)."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+msgid "· paper"
+msgstr "· papier"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+msgid "Enter the signed sheet once: attach the scan and untick the absences."
+msgstr "Saisissez la feuille signée une seule fois : joignez le scan et décochez les absents."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+msgid "Entered once, after the training."
+msgstr "Saisie une seule fois, après la formation."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+msgid "Quiz and exam results are never shown here; the total counts the hours confirmed by the trainer."
+msgstr "Les résultats aux quiz et examens n'apparaissent jamais ici ; le total compte les heures confirmées par le formateur."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_sign
+msgid "Sign below"
+msgstr "Signez ci-dessous"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_sign
+msgid "A new signature for each half-day."
+msgstr "Une nouvelle signature à chaque demi-journée."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_sign
+#. odoo-python
+#: code:addons/training_management/models/training_attendance_signature.py:0
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+msgid "Sign in the box to confirm this half-day."
+msgstr "Signez dans le cadre pour confirmer cette demi-journée."
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_attendance_paper.py:0
+msgid "Only the trainer or supervisor of this training enters its paper sheet."
+msgstr "Seuls le formateur ou le superviseur de la formation saisissent sa feuille papier."
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_attendance_paper.py:0
+msgid "Enter the paper sheet once the training has ended."
+msgstr "Saisissez la feuille papier une fois la formation terminée."
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_attendance_paper.py:0
+msgid "Attach the scanned signed sheet."
+msgstr "Joignez la feuille signée scannée."
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_attendance_paper.py:0
+msgid "There is no half-day left to enter."
+msgstr "Il n'y a plus de demi-journée à saisir."
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_attendance_paper.py:0
+msgid "Signed paper sheet"
+msgstr "Feuille papier signée"
+
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_paper
+msgid "<span class=\"o_training_attendance_signed_state\">Signed online</span>"
+msgstr "<span class=\"o_training_attendance_signed_state\">Signée en ligne</span>"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_paper
+msgid "<span class=\"small\">PDF or image, 10 MB at most. The signatures are on this sheet: you do not sign.</span>"
+msgstr "<span class=\"small\">PDF ou image, 10 Mo au plus. Les signatures figurent sur la feuille : vous ne signez pas.</span>"
+
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+msgid "Sign the attendance sheet"
+msgstr "Signer la feuille d'émargement"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+msgid "You sign the sheet once, from the last half-day on ("
+msgstr "Vous signez la feuille une fois, à partir de la dernière demi-journée ("
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+msgid "), or later."
+msgstr "), ou plus tard."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+msgid "No signed half-day is waiting for your signature. Come back if a participant signs later."
+msgstr "Aucune demi-journée signée n'attend votre signature. Revenez si un participant signe plus tard."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+msgid "Your signature confirms the"
+msgstr "Votre signature confirme les"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+msgid "half-day(s) signed by the participants. A new signature each time; you can sign again later for late signatures."
+msgstr "demi-journée(s) signée(s) par les participants. Une nouvelle signature à chaque fois ; vous pourrez signer à nouveau pour les signatures tardives."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+msgid "I certify that the attendance shown above is accurate."
+msgstr "Je certifie l'exactitude des présences ci-dessus."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+msgid "Attendance sheet signed:"
+msgstr "Feuille d'émargement signée :"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+msgid "Quiz and exam results are never shown here."
+msgstr "Les résultats aux quiz et examens n'apparaissent jamais ici."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_sign
+msgid ". You can sign from the start of the half-day."
+msgstr ". Vous pourrez signer dès le début de la demi-journée."
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/controllers/attendance_matrix.py:0
+msgid "Certify the attendance shown to sign the sheet."
+msgstr "Certifiez les présences affichées pour signer la feuille."
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/controllers/attendance_matrix.py:0
+msgid "Sign the attendance sheet from the last half-day on."
+msgstr "Signez la feuille d'émargement à partir de la dernière demi-journée."
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_attendance_period.py:0
+msgid "Sign once this half-day has started."
+msgstr "Signez une fois la demi-journée commencée."
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_attendance.py:0
+msgid "Review attendance once the half-day has started."
+msgstr "Contrôlez la présence une fois la demi-journée commencée."
+
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+msgid "<span>I certify that the attendance shown above is accurate.</span>"
+msgstr "<span>Je certifie l'exactitude des présences ci-dessus.</span>"
+
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/controllers/attendance_portal.py:0
+msgid "Present · paper sheet"
+msgstr "Présent · feuille papier"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/controllers/attendance_portal.py:0
+msgid "Partially present"
+msgstr "Présent en partie"

@@ -175,6 +175,14 @@ class SharedQuestion(models.Model):
     training_course_id = fields.Many2one(related="survey_id.training_course_id")
     training_theme = fields.Char(string="Main Theme", translate=True)
     training_explanation = fields.Text(string="Final Explanation", translate=True)
+    # Multiple answers only (QCM, matching, ordering); a QCU is always exact.
+    # Unticked (default): all or nothing.
+    training_partial_credit = fields.Boolean(string="Partial credit")
+
+    @api.private
+    def _training_partial(self):
+        self.ensure_one()
+        return self.training_partial_credit and self.question_type == "multiple_choice"
 
     @api.model_create_multi
     def create(self, vals_list):

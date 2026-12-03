@@ -23,6 +23,8 @@ Références : [#19](https://github.com/Progideo/training_management/issues/19),
    conserve destinataire, occurrence et résultat de file. Répéter une occurrence
    ne multiplie pas les envois ; une erreur de transport peut être reprise.
 4. Répondre depuis « Mes retours de formation », avec le compte Odoo invité.
+   La page s'ouvre à la dernière demi-journée ; les notes chiffrées s'affichent
+   en [échelle](espace-personnel-ecrans.md#évaluation-de-la-formation).
    Le nominatif peut enregistrer un brouillon et le reprendre. Le mode anonyme
    remet tout le formulaire ensemble, sans brouillon identifié ni statut individuel.
 5. Clôturer fige la synthèse. La nouvelle collecte conserve l’ancienne échéance

@@ -4,7 +4,7 @@ from contextlib import contextmanager
 from datetime import timedelta
 from unittest.mock import patch
 
-from odoo import fields
+from odoo import Command, fields
 from odoo.exceptions import AccessError, ValidationError
 from odoo.tests import tagged, new_test_user
 
@@ -206,3 +206,95 @@ class TestSharedRuntime(MockCase):
             )
             self.engine._submit(attempt.id)
             self.assertEqual(self.engine._result(attempt)["percentage"], 0)
+
+    def test_partial_credit_is_opt_in_per_question_and_never_negative(self):
+        exam, single = self.exam()
+        qcm = (
+            self.env["survey.question"]
+            .with_user(self.author)
+            .create(
+                {
+                    "survey_id": exam.id,
+                    "title": "Fictional QCM",
+                    "question_type": "multiple_choice",
+                    "answer_score": 3,
+                    "training_partial_credit": True,
+                    "suggested_answer_ids": [
+                        Command.create({"value": "A", "is_correct": True}),
+                        Command.create({"value": "B", "is_correct": True}),
+                        Command.create({"value": "C", "is_correct": True}),
+                        Command.create({"value": "D", "is_correct": False}),
+                    ],
+                }
+            )
+        )
+        ordering = (
+            self.env["survey.question"]
+            .with_user(self.author)
+            .create(
+                {
+                    "survey_id": exam.id,
+                    "title": "Fictional ordering",
+                    "answer_score": 2,
+                    "training_partial_credit": True,
+                }
+            )
+        )
+        ordering._configure_interaction("ordering", "One\nTwo\nThree\nFour")
+        strict = (
+            self.env["survey.question"]
+            .with_user(self.author)
+            .create(
+                {
+                    "survey_id": exam.id,
+                    "title": "Fictional strict QCM",
+                    "question_type": "multiple_choice",
+                    "answer_score": 1,
+                    "suggested_answer_ids": [
+                        Command.create({"value": "Yes", "is_correct": True}),
+                        Command.create({"value": "Also", "is_correct": True}),
+                    ],
+                }
+            )
+        )
+        self.assertFalse(strict.training_partial_credit)
+        single.training_partial_credit = True  # ignored: a single choice stays exact
+        exam.action_mock_publish()
+        answers = {q: q.suggested_answer_ids for q in (single, qcm, ordering, strict)}
+
+        def label(question, *values):
+            return answers[question].filtered(lambda a: a.value in values)
+
+        def run(choices):
+            attempt = self.engine._start_native(exam.sudo(), "test.grant:%s" % len(self.allowed), {})
+            self.allowed.add(attempt.id)
+            with self.grant():
+                for question, selected in choices.items():
+                    self.engine._save(attempt.id, question.id, selected.ids, False)
+                self.engine._submit(attempt.id)
+                return self.engine._result(attempt)
+
+        rows = answers[ordering].filtered("is_correct")
+        # Two right boxes and one wrong: (2 - 1) / 3 of 3 points; two right positions of four.
+        result = run(
+            {
+                single: label(single, "Incorrect"),
+                qcm: label(qcm, "A", "B", "D"),
+                ordering: rows.filtered(lambda a: a.training_row_key in ("r00", "r01")),
+                strict: label(strict, "Yes"),
+            }
+        )
+        points = {q["title"]: q["points"] for q in result["questions"]}
+        self.assertAlmostEqual(points["Fictional QCM"], 1)
+        self.assertAlmostEqual(points["Fictional ordering"], 1)
+        self.assertEqual(points["Fictional strict QCM"], 0)
+        self.assertEqual(points["Fictional fixed question"], 0)
+        partial = [q["title"] for q in result["questions"] if q["partial"]]
+        self.assertEqual(partial, ["Fictional QCM", "Fictional ordering"])
+        self.assertAlmostEqual(result["percentage"], 100 * 2 / 8)
+        # Ticking every box cancels the credit instead of going negative.
+        result = run({qcm: label(qcm, "A", "D"), strict: label(strict, "Yes", "Also")})
+        points = {q["title"]: q["points"] for q in result["questions"]}
+        self.assertEqual(points["Fictional QCM"], 0)
+        self.assertEqual(points["Fictional strict QCM"], 1)
+        self.assertEqual(self.engine._points_label(2 / 3), "0.67")

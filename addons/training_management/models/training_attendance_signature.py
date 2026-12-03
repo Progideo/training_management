@@ -57,6 +57,13 @@ class AttendanceSignature(models.Model):
         record = self._current(lock=True)
         if str(record.version or 0) != str(version):
             raise ValidationError(self.env._("Your signature changed. Reload before confirming."))
+        normalized = self._normalize(drawing) if drawing else False
+        values = {"drawing": normalized, "version": (record.version or 0) + 1}
+        record.write(values)
+
+    @api.private
+    def _normalize(self, drawing):
+        """A non-empty PNG drawing, re-encoded; raises a readable error otherwise."""
         normalized = False
         if drawing:
             try:
@@ -80,8 +87,7 @@ class AttendanceSignature(models.Model):
                 raise ValidationError(
                     self.env._("Use a non-empty PNG signature, at most 2000 × 1000 pixels.")
                 ) from error
-        values = {"drawing": normalized, "version": (record.version or 0) + 1}
-        record.write(values)
+        return normalized
 
     @api.private
     def _snapshot(self, version):
@@ -110,15 +116,30 @@ class AttendanceSigning(models.AbstractModel):
     _inherit = "training.attendance.service"  # pylint: disable=consider-merging-classes-inherited  # signature transactions are separate from period computation
 
     @api.private
-    def _sign_halfday(self, enrollment_id, key, *, signature_version, **values):
+    def _sign_halfday(self, enrollment_id, key, *, signature_version=None, drawing=None, **values):
+        """Sign one half-day. With ``drawing``, a fresh signature drawn for this half-day only."""
         with self.env.cr.savepoint():
             self.env["training.learning.service"]._enrollment(enrollment_id, lock=True)
-            snapshot = self.env["training.attendance.signature"]._snapshot(signature_version)
+            if drawing is not None:
+                snapshot = self._fresh_snapshot(drawing)
+            else:
+                snapshot = self.env["training.attendance.signature"]._snapshot(signature_version)
             return self._declare_halfday(enrollment_id, key, signature=snapshot, **values)
 
     @api.private
-    def _sign_review(self, session_id, enrollment_id, start, end, *, signature_version, **values):
+    def _fresh_snapshot(self, drawing):
+        if not drawing:
+            raise ValidationError(self.env._("Sign in the box to confirm this half-day."))
+        image = self.env["training.attendance.signature"]._normalize(drawing)
+        return {"signature": image, "signature_version": 0, "signature_digest": image.checksum}
+
+    @api.private
+    def _sign_review(self, session_id, enrollment_id, start, end, *, signature_version=None, drawing=None, **values):
+        """Trainer review; with ``drawing``, the fresh signature of the attendance sheet."""
         with self.env.cr.savepoint():
             self._session(session_id, lock=True)
-            snapshot = self.env["training.attendance.signature"]._snapshot(signature_version)
+            if drawing is not None:
+                snapshot = self._fresh_snapshot(drawing)
+            else:
+                snapshot = self.env["training.attendance.signature"]._snapshot(signature_version)
             return self._review(session_id, enrollment_id, start, end, signature=snapshot, **values)

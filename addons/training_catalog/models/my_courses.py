@@ -26,6 +26,11 @@ class TrainingMyCourses(models.AbstractModel):
         return []
 
     @api.private
+    def _path_rows(self):
+        """Learning paths of contributing modules, with the keys of « My courses » rows."""
+        return []
+
+    @api.private
     def _online_url(self):
         """Page listing every autonomous course, or False."""
         return False

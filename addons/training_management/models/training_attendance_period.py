@@ -57,8 +57,9 @@ class AttendancePeriods(models.AbstractModel):
         if key == "legacy":
             return self._interval(session, start, end, absent)
         period = self._period(session, key)
-        if fields.Datetime.now() < period["end"]:
-            raise ValidationError(self.env._("Confirm attendance after this half-day ends."))
+        # Signed from the start of the half-day, and later without limit when forgotten.
+        if fields.Datetime.now() < period["start"]:
+            raise ValidationError(self.env._("Sign once this half-day has started."))
         return (False, False) if absent else (period["start"], period["end"])
 
     @api.private

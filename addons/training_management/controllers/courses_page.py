@@ -72,6 +72,7 @@ class TrainingCoursesMixin:
             if present
         ]
         paths = [self._course_path_row(path) for path in env["training.path.portal"]._rows()]
+        paths += contributions._path_rows()
         links = env["training.portal.navigation"]._links()
         tutoring = (
             [
@@ -386,6 +387,7 @@ class TrainingCoursesMixin:
 
     def _todo_attendance_review(self, now):
         from .attendance_portal import AttendancePortal  # noqa: PLC0415
+        from .attendance_matrix import AttendanceMatrixPortal  # noqa: PLC0415
         from .trainer_portal import TrainingTrainerPortal  # noqa: PLC0415
 
         env = request.env
@@ -395,11 +397,19 @@ class TrainingCoursesMixin:
         ]
         sessions = env["training.session"].sudo().search(domain, order="start_at, id", limit=20)
         portal = AttendancePortal()
+        partner = env.user.partner_id
         items = []
-        for session in sessions:
-            enrollments = session.delivery_id.enrollment_ids.filtered(lambda e: e.state == "confirmed")
+        # The trainer signs the attendance sheet once per training, from the start
+        # of the last half-day he leads: one action per training, opening the grid.
+        for delivery in sessions.delivery_id:
+            led = delivery.session_ids.filtered(lambda s: not s.cancelled and s._control_partner() == partner)
+            opens = AttendanceMatrixPortal._sheet_opens(led)
+            if not opens or now < opens:
+                continue
+            enrollments = delivery.enrollment_ids.filtered(lambda e: e.state == "confirmed")
             pending = [
                 row
+                for session in sessions.filtered(lambda s, d=delivery: s.delivery_id == d)
                 for row in portal._all_rows(session, enrollments)
                 if row["review_url"] and row["has_source"] and not row["validated"] and row["can_review"]
             ]
@@ -408,15 +418,15 @@ class TrainingCoursesMixin:
             items.append(
                 {
                     "role": "trainer",
-                    "tag": env._("To check"),
+                    "tag": env._("To sign"),
                     "urgent": False,
-                    "title": env._("Check %(count)s signed attendances", count=len(pending))
+                    "title": env._("Sign the attendance sheet: %(count)s signed half-days", count=len(pending))
                     if len(pending) > 1
-                    else env._("Check 1 signed attendance"),
-                    "detail": " · ".join(filter(None, [session.delivery_id.name, session.name])),
-                    "url": f"/my/training-sessions/{session.id}/attendance",
-                    "button": env._("Check"),
-                    "sort": session.start_at,
+                    else env._("Sign the attendance sheet: 1 signed half-day"),
+                    "detail": delivery.name,
+                    "url": f"/my/training-dashboard/{delivery.id}/attendance",
+                    "button": env._("Sign"),
+                    "sort": min(s.start_at for s in led),
                 }
             )
         return items
@@ -520,6 +530,8 @@ class TrainingCoursesMixin:
             summary["progress"] = "%s / %s" % (learning["complete"], learning["required"])
         return {
             "summary": summary,
+            # « Your path » appears only when this training is a module of a path.
+            "path": env["training.path.portal"]._context(enrollment),
             "next_session": self._training_next_session(sessions, tz, now),
             "page_todo": self._training_page_todo(enrollment, learning, now),
             "agenda": self._training_agenda(enrollment, sessions, tz),

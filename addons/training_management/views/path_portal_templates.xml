@@ -23,22 +23,78 @@
         </t>
     </template>
     <template id="portal_training_path" name="My Learning Path">
-        <t t-call="portal.portal_layout" additional_title.translate="My learning paths">
-            <t t-call="training_management.portal_training_navigation"/><a href="/my/training-paths">My learning paths</a><h1 t-out="path['name']"/>
-            <p><t t-out="path['completed']"/> / <t t-out="path['total']"/> completed steps</p>
-            <progress t-att-value="str(path['completed'])" t-att-max="str(path['total'])" t-att-aria-label="path['name']" class="w-100"/>
-            <p><t t-out="path['hours']"/> estimated learning hours</p>
-            <p t-if="path['mandatory']">Follow the required order below.</p>
-            <p t-else="">The order below is recommended. Explicit prerequisites still apply.</p>
-            <ol class="list-group list-group-numbered">
-                <li t-foreach="path['steps']" t-as="step" class="list-group-item">
-                    <h2 class="h5" t-out="step['name']"/>
-                    <p><strong t-out="step['status']"/> · <t t-out="step['hours']"/> estimated learning hours</p>
-                    <p t-if="step['equivalent']">Validated equivalence</p>
-                    <p t-if="step['prerequisites']">Prerequisites: <t t-out="', '.join(step['prerequisites'])"/></p>
-                    <a t-if="step['url']" t-att-href="step['url']" class="btn btn-primary">Open training</a>
-                </li>
-            </ol>
+        <t t-call="website.layout" additional_title.translate="My learning path">
+            <div id="wrap" class="o_training_courses o_training_page o_training_page_path">
+                <section class="o_training_page_banner">
+                    <div class="container py-4 d-flex flex-wrap align-items-center gap-4">
+                        <div class="flex-grow-1 d-flex flex-column gap-2" style="flex-basis: 30rem">
+                            <nav aria-label="Training navigation" class="o_not_editable small"><a href="/my/trainings">My courses</a> / Path</nav>
+                            <div class="d-flex flex-wrap align-items-center gap-2">
+                                <span t-attf-class="o_training_course_tag o_training_course_tag_#{path['kind']}" t-out="path['label']"/>
+                                <span class="o_training_course_tag o_training_course_tag_regularize">Path · <t t-out="path['total']"/> module(s)</span>
+                            </div>
+                            <h1 class="mb-0" t-out="path['name']"/>
+                            <p class="mb-0"><t t-out="path['total']"/> module(s) · about <t t-out="path['hours']"/> h</p>
+                            <div t-if="path['current']" class="mt-1">
+                                <a class="btn btn-primary rounded-0" t-att-href="path['current']['url']">Continue: module <t t-out="path['current']['number']"/></a>
+                            </div>
+                        </div>
+                        <div class="o_training_courses_block bg-white p-3" style="flex: 0 1 18rem">
+                            <div class="d-flex justify-content-between align-items-baseline"><strong>Progress</strong><span class="h3 mb-0"><t t-out="path['completed']"/> / <t t-out="path['total']"/></span></div>
+                            <div class="progress rounded-0 my-2" role="progressbar" t-att-aria-valuenow="str(path['percentage'])" aria-valuemin="0" aria-valuemax="100" style="height: .6rem;"><div class="progress-bar" t-attf-style="width: #{path['percentage']}%"/></div>
+                            <p class="small mb-0"><t t-out="path['completed']"/> module(s) completed<t t-if="path['ongoing']"> · <t t-out="path['ongoing']"/> ongoing</t></p>
+                        </div>
+                    </div>
+                </section>
+                <div class="container py-4">
+                    <div class="row g-4">
+                        <div class="col-lg-8 d-flex flex-column gap-4">
+                            <section id="path-modules" class="o_training_courses_block">
+                                <h2 class="h4">Path modules</h2>
+                                <div class="o_training_course_rows">
+                                    <div t-foreach="path['modules']" t-as="module" t-attf-class="o_training_course_row d-flex flex-wrap align-items-center gap-3 p-3 #{'o_training_page_next' if path['current'] and module['number'] == path['current']['number'] else ''}">
+                                        <div class="flex-grow-1" style="flex-basis: 16rem">
+                                            <span class="small fw-bold text-muted">Module <t t-out="module['number']"/></span>
+                                            <div><strong t-out="module['title']"/></div>
+                                            <div class="small" t-out="module['detail']"/>
+                                            <div t-if="module['equivalent']" class="small fst-italic">Validated equivalence</div>
+                                            <div t-if="module['certificate']" class="small fst-italic">Certificate available</div>
+                                            <div t-if="module['note']" class="small fst-italic" t-out="module['note']"/>
+                                        </div>
+                                        <span t-attf-class="o_training_course_tag o_training_course_tag_#{'upcoming' if module['kind'] == 'waiting' else module['kind']}" t-out="module['label']"/>
+                                        <a t-if="module['url'] and module['button']" t-att-href="module['url']" t-attf-class="btn rounded-0 #{'btn-primary' if path['current'] and module['number'] == path['current']['number'] else 'btn-outline-primary'}" t-out="module['button']"/>
+                                    </div>
+                                </div>
+                            </section>
+                            <section id="path-certificates" class="o_training_courses_block">
+                                <h2 class="h4">My certificates</h2>
+                                <div class="o_training_course_rows">
+                                    <div t-foreach="path['modules']" t-as="module" class="o_training_course_row d-flex flex-wrap align-items-center gap-3 p-3">
+                                        <div class="flex-grow-1"><strong t-out="module['title']"/>
+                                            <div class="small"><t t-if="module['certificate']">Issued on <t t-out="module['certificate']['date']"/></t><t t-else="">Issued at the end of the training</t></div>
+                                        </div>
+                                        <a t-if="module['certificate']" t-att-href="module['certificate']['url']" class="btn btn-outline-primary rounded-0">Download</a>
+                                        <span t-else="" class="small fw-bold text-muted">Upcoming</span>
+                                    </div>
+                                </div>
+                            </section>
+                        </div>
+                        <aside class="col-lg-4 d-flex flex-column gap-4">
+                            <section id="path-about" class="o_training_courses_block o_training_page_banner">
+                                <h2 class="h5">Your path</h2>
+                                <p t-if="path['mandatory']" class="small mb-1">The modules open in order. Each training issues its own certificate.</p>
+                                <p t-else="" class="small mb-1">The order is recommended; prerequisites still apply. Each training issues its own certificate.</p>
+                                <p class="small mb-0"><strong>About <t t-out="path['hours']"/> h of training</strong></p>
+                            </section>
+                            <section t-if="path['contact_email']" id="path-contact" class="o_training_courses_block">
+                                <h2 class="h5">A question?</h2>
+                                <p class="small mb-2">Your message is sent to <t t-out="path['contact_email']"/>.</p>
+                                <a t-att-href="'mailto:%s' % path['contact_email']" class="btn btn-outline-primary rounded-0">Send a message</a>
+                            </section>
+                        </aside>
+                    </div>
+                </div>
+            </div>
         </t>
     </template>
 </odoo>

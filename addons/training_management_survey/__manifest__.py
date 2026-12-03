@@ -23,6 +23,7 @@
         "web.assets_frontend": [
             "training_management_survey/static/src/exam.js",
             "training_management_survey/static/src/feedback.js",
+            "training_management_survey/static/src/feedback.scss",
             "training_management_survey/static/src/orientation.js",
         ],
         "web.assets_unit_tests": [

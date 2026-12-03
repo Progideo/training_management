@@ -37,10 +37,10 @@ de fichier privé à un tiers ou de capture contenant les données d'un autre pa
      - Garder la page ouverte, utiliser la reprise et attendre l'accusé avant l'échéance. Un rechargement perd les changements non reçus.
      - Participant puis assistance
    * - La présence déclarée compte zéro minute
-     - Faire effectuer le contrôle distinct du formateur. Une déclaration seule n'est pas validée ; une invalidation remet aussi les minutes à zéro.
+     - Le formateur doit signer la feuille d'émargement de la formation. Une déclaration seule n'est pas validée ; une invalidation remet aussi les minutes à zéro.
      - Formateur affecté
-   * - Signature absente ou remplacée
-     - Ouvrir Ma signature, enregistrer son dessin personnel puis recharger la déclaration ou le contrôle et relire le texte avant de signer. Les anciennes preuves restent inchangées.
+   * - Envoi refusé faute de signature
+     - Tracer une nouvelle signature dans le cadre de la page, puis relire le texte et signer. Le dessin enregistré n'est pas réutilisé ; les anciennes preuves restent inchangées.
      - Personne signataire
    * - Formulaire périmé ou décision concurrente
      - Recharger puis relire la situation avant d'agir. Vérifier qu'un autre intervenant ou une nouvelle remise n'a pas changé le dossier.

@@ -24,7 +24,8 @@ approuvés dans le dossier du lot.
 
 Pour chaque lot, le représentant voit les séances, les noms et statuts des
 participants de ce lot, ses nominations et les PDF explicitement diffusés.
-Réponses, scores, positionnements, adaptations personnelles et tutorat ne sont
+Il consulte aussi la [grille des présences](espace-personnel-ecrans.md#grille-commune)
+de ses lots, signatures comprises. Réponses, scores, positionnements, adaptations personnelles et tutorat ne sont
 pas projetés. Les nominations ne créent ni contact, ni utilisateur, ni inscription.
 Le nom, l’email et l’auteur de la proposition transmise ne sont plus modifiables.
 La coordination traite la proposition dans le circuit d’inscription existant,

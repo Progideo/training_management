@@ -1,0 +1,41 @@
+// Evaluate the training: rating scales and large answer areas.
+.o_training_feedback_page {
+    --tm-ink: var(--dark, #0b2545);
+    --tm-accent: var(--primary, #00509d);
+    --tm-line: #d5deea;
+    .o_training_feedback_question legend { float: none; width: auto; color: var(--tm-ink); }
+    .o_training_feedback_required { color: #8a4b00; }
+}
+.o_training_feedback_scale {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+.o_training_feedback_option {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .6rem;
+    min-width: 3rem;
+    min-height: 3rem;
+    padding: .5rem .9rem;
+    border: 2px solid var(--tm-line);
+    background: #fff;
+    color: var(--tm-ink);
+    font-weight: 700;
+    cursor: pointer;
+    &:has(input:checked) { border-color: var(--tm-ink); background: var(--tm-ink); color: #fff; }
+    &:has(input:focus-visible) { outline: 3px solid var(--tm-accent); outline-offset: 2px; }
+    &.o_training_feedback_option_wide {
+        justify-content: flex-start;
+        font-weight: 600;
+        &:has(input:checked) { background: #eaf0f7; color: var(--tm-ink); }
+    }
+}
+.o_training_feedback_ends {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    max-width: 17.5rem;
+    margin-top: .35rem;
+}

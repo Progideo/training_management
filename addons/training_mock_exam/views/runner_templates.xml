@@ -30,124 +30,322 @@
     </xpath>
   </template>
   <template id="exam_attempt" name="Private Mock Exam">
+    <t t-if="result">
+      <t t-call="website.layout" additional_title.translate="Mock exam">
+        <t t-call="training_mock_exam.exam_result" />
+      </t>
+    </t>
+    <t t-else="">
     <t t-call="survey.layout" additional_title.translate="Mock exam">
-      <div class="container py-4 o_not_editable">
-        <a t-att-href="back">My attempts / retake the mock exam</a>
-        <h1 t-out="survey.title" />
-        <p>Mock exam — no official certification.</p>
-        <t t-if="result">
-          <form t-if="can_retake" t-att-action="back" method="post" class="my-3">
-            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
-            <p>Retaking starts a new attempt with the full duration. Previous results are preserved.</p>
-            <button type="submit" class="btn btn-primary">Confirm and retake the mock exam</button>
-          </form>
-          <t t-call="training_mock_exam.exam_result" />
-        </t>
-        <t t-else="">
+      <t>
+        <t t-set="exam_questions" t-value="answer.predefined_question_ids.sorted(lambda q: (q.sequence, q.id))" />
+        <div class="o_tm_exam o_not_editable">
           <div class="o_training_exam" t-att-data-endpoint="save_url">
             <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
             <div class="o_survey_form_content_data d-none" t-att-data-server-time="server_time" t-att-data-timer="answer.start_datetime.isoformat()" t-att-data-time-limit-minutes="survey.time_limit" />
-            <p class="o_survey_timer_container">Time remaining: <strong class="o_survey_timer" role="timer" />
-            </p>
-            <p class="tm_save_status alert alert-info" role="status" aria-live="polite">Answers received by the server are saved. Unsaved changes will be reported here.</p>
-            <button type="button" class="tm_retry btn btn-warning mb-3" hidden="hidden">Retry saving / check the result</button>
-            <nav aria-label="Question palette" class="d-flex flex-wrap gap-2 mb-3">
-              <button t-foreach="answer.predefined_question_ids.sorted(lambda q: (q.sequence, q.id))" t-as="question" type="button" class="btn btn-outline-secondary tm_question_link" t-att-data-question="question.id">
-                <t t-out="question_index + 1" />
-                <span class="tm_question_state" />
-              </button>
-            </nav>
-            <fieldset t-foreach="answer.predefined_question_ids.sorted(lambda q: (q.sequence, q.id))" t-as="question" class="tm_question border p-3 mb-3" t-att-data-question="question.id">
-              <legend class="h5" tabindex="-1">
-                <span t-out="question_index + 1" />. <t t-out="question.title" />
-              </legend>
-              <div t-field="question.description" />
-              <t t-set="answer_lines" t-value="answer.user_input_line_ids.filtered(lambda line: line.question_id == question)" />
-              <t t-if="question.question_type == 'simple_choice'" t-call="training_mock_exam.exam_simple_choice" />
-              <t t-else="">
-                <t t-if="question.training_interaction" t-call="training_mock_exam.enriched_question" />
-                <t t-else="" t-call="training_mock_exam.exam_multiple_choice" />
-              </t>
-              <label class="mt-3 d-block">
-                <input type="checkbox" class="tm_review form-check-input me-2" t-att-checked="question in answer.training_review_ids" />Mark for review</label>
-              <button type="button" class="tm_clear btn btn-link">Clear answer</button>
-              <p class="tm_question_save_state small" role="status" />
-            </fieldset>
-            <div class="d-flex flex-column flex-sm-row flex-wrap gap-2 my-3">
-              <button type="button" class="tm_previous btn btn-outline-secondary">Previous</button>
-              <button type="button" class="tm_next btn btn-outline-secondary">Next</button>
-              <button type="button" class="tm_summary btn btn-secondary">Review and submit</button>
+            <header class="o_tm_exam_header">
+              <div class="container d-flex align-items-center gap-3 py-2">
+                <div class="d-flex flex-column flex-grow-1 o_tm_exam_heading">
+                  <h1 class="h6 fw-bold mb-0" t-out="survey.title" />
+                  <p class="small mb-0">Question <span class="tm_position">1</span> of <t t-out="len(exam_questions)" /> · <span class="tm_save_status" role="status" aria-live="polite">✓ Answers saved</span></p>
+                </div>
+                <div class="o_survey_timer_container o_tm_exam_timer">
+                  <span class="o_survey_timer" role="timer" />
+                  <div class="small fw-bold">remaining</div>
+                </div>
+              </div>
+              <div class="o_tm_exam_progress" aria-hidden="true"><div class="tm_progress_fill" /></div>
+            </header>
+            <div class="container py-3 py-lg-4">
+              <button type="button" class="tm_retry btn btn-warning rounded-0 mb-3" hidden="hidden">Retry saving / check the result</button>
+              <div class="o_tm_exam_grid">
+                <aside class="o_tm_exam_aside">
+                  <details class="tm_palette_box" open="open">
+                    <summary class="fw-bold">Questions: <span class="tm_count_answered">0</span> answered out of <t t-out="len(exam_questions)" /> · <span class="tm_count_marked">0</span> marked</summary>
+                    <nav aria-label="Question palette" class="o_tm_exam_palette">
+                      <button t-foreach="exam_questions" t-as="question" type="button" class="tm_question_link" t-att-data-question="question.id">
+                        <t t-out="question_index + 1" />
+                        <span class="tm_question_state" aria-hidden="true" />
+                      </button>
+                    </nav>
+                    <ul class="o_tm_exam_legend list-unstyled small mb-0">
+                      <li><span class="o_tm_exam_key o_tm_exam_key_answered" aria-hidden="true" /><span>Answered (<span class="tm_count_answered">0</span>)</span></li>
+                      <li><span class="o_tm_exam_key" aria-hidden="true" /><span>Unanswered (<span class="tm_count_unanswered">0</span>)</span></li>
+                      <li><span class="o_tm_exam_key o_tm_exam_key_marked" aria-hidden="true" /><span>Marked for review (<span class="tm_count_marked">0</span>)</span></li>
+                      <li><span class="o_tm_exam_key o_tm_exam_key_current" aria-hidden="true" /><span>Current question</span></li>
+                    </ul>
+                  </details>
+                  <button type="button" class="tm_summary o_tm_exam_finish">Finish the exam</button>
+                  <p class="small mb-0 d-none d-lg-block">Each answer is saved as soon as you choose it. The timer keeps running if you leave the page.</p>
+                </aside>
+                <div class="o_tm_exam_main">
+                  <fieldset t-foreach="exam_questions" t-as="question" class="tm_question o_tm_exam_question" t-att-data-question="question.id">
+                    <legend class="o_tm_exam_title" tabindex="-1">
+                      <span t-out="question_index + 1" />. <t t-out="question.title" />
+                    </legend>
+                    <div class="d-flex flex-wrap gap-2 mb-2">
+                      <span t-if="question.training_theme" class="o_tm_exam_badge">Theme: <t t-out="question.training_theme" /></span>
+                      <span class="o_tm_exam_badge"><t t-out="int(question.answer_score) if question.answer_score == int(question.answer_score) else question.answer_score" /> pt(s)</span>
+                    </div>
+                    <t t-set="partial" t-value="question._training_partial()" />
+                    <p class="o_tm_exam_hint">
+                      <t t-if="question.question_type == 'simple_choice'">One answer only.</t>
+                      <t t-elif="question.training_interaction and partial">Partial credit: points for each right row.</t>
+                      <t t-elif="question.training_interaction">All or nothing: every row must be right.</t>
+                      <t t-elif="partial">Several answers possible · partial credit: each right box earns points, each wrong box takes some away.</t>
+                      <t t-else="">Several answers possible · all or nothing: tick every right answer and nothing else.</t>
+                    </p>
+                    <div t-field="question.description" />
+                    <t t-set="answer_lines" t-value="answer.user_input_line_ids.filtered(lambda line: line.question_id == question)" />
+                    <t t-if="question.question_type == 'simple_choice'" t-call="training_mock_exam.exam_simple_choice" />
+                    <t t-else="">
+                      <t t-if="question.training_interaction" t-call="training_mock_exam.enriched_question" />
+                      <t t-else="" t-call="training_mock_exam.exam_multiple_choice" />
+                    </t>
+                    <div class="d-flex flex-wrap gap-4 mt-3">
+                      <label class="o_tm_exam_tool">
+                        <input type="checkbox" class="tm_review form-check-input me-2" t-att-checked="question in answer.training_review_ids" />Mark for review</label>
+                      <button type="button" class="tm_clear o_tm_exam_tool">Clear answer</button>
+                    </div>
+                    <p class="tm_question_save_state visually-hidden" role="status" />
+                  </fieldset>
+                  <nav class="o_tm_exam_nav" aria-label="Question navigation">
+                    <button type="button" class="tm_previous o_tm_exam_button"><span aria-hidden="true">← </span>Previous</button>
+                    <button type="button" class="tm_summary o_tm_exam_button o_tm_exam_finish_small">Finish</button>
+                    <button type="button" class="tm_next o_tm_exam_button o_tm_exam_button_primary">Next<span aria-hidden="true"> →</span></button>
+                  </nav>
+                  <section class="tm_recap o_tm_exam_recap" hidden="hidden" aria-labelledby="exam-recap-title">
+                    <h2 id="exam-recap-title" class="h4 fw-bold" tabindex="-1">Finish the exam?</h2>
+                    <div class="o_tm_exam_counts">
+                      <div><strong class="tm_recap_answered">0</strong><span>answered</span></div>
+                      <div class="o_tm_exam_count_warning"><strong class="tm_recap_unanswered">0</strong><span>unanswered</span></div>
+                      <div><strong class="tm_recap_marked">0</strong><span>marked</span></div>
+                    </div>
+                    <div class="tm_recap_check">
+                      <h3 class="h6 fw-bold">To check before submitting</h3>
+                      <ul class="tm_recap_list list-unstyled d-flex flex-column gap-2" />
+                    </div>
+                    <p class="small">An unanswered question scores 0 points. Once submitted, your answers can no longer be changed; the correction is shown immediately.</p>
+                    <div class="d-flex flex-column flex-sm-row gap-2">
+                      <button type="button" class="tm_submit o_tm_exam_button o_tm_exam_button_primary">Submit my answers</button>
+                      <button type="button" class="tm_back o_tm_exam_button">Back to the questions</button>
+                    </div>
+                  </section>
+                  <noscript>
+                    <p class="alert alert-warning">JavaScript is required for answer saving and navigation. This attempt remains timed; reload after enabling JavaScript.</p>
+                  </noscript>
+                </div>
+              </div>
             </div>
-            <div class="tm_recap card p-3" hidden="hidden">
-              <h2>Submission summary</h2>
-              <p class="tm_recap_text" />
-              <p>Submitting ends this attempt. Its answers cannot then be changed.</p>
-              <button type="button" class="tm_submit btn btn-primary">Confirm final submission</button>
-            </div>
-            <noscript>
-              <p class="alert alert-warning">JavaScript is required for answer saving and navigation. This attempt remains timed; reload after enabling JavaScript.</p>
-            </noscript>
           </div>
-        </t>
-      </div>
+        </div>
+      </t>
+    </t>
     </t>
   </template>
   <template id="exam_result" name="Mock Exam Correction and Themes">
-    <h2>Result and final correction</h2>
-    <p>
-      <strong t-out="result['points']" /> / <span t-out="result['maximum']" /> — <strong t-out="round(result['percentage'], 2)" /> % · <t t-if="result['success']">Threshold reached</t>
-      <t t-else="">Threshold not reached</t>
-    </p>
-    <p>This mock exam result does not guarantee success in an official exam.</p>
-    <t t-if="result['revisions']">
-      <p>Initial result preserved: <t t-out="round(result['original_percentage'], 2)" /> %.</p>
-      <ul>
-        <li t-foreach="result['revisions']" t-as="revision">
-          <span t-out="revision['date']" />: <t t-out="revision['reason']" />
-        </li>
-      </ul>
-    </t>
-    <h3>Results by theme</h3>
-    <div class="table-responsive" role="region" aria-label="Results by theme" tabindex="0">
-      <table class="table">
-        <thead>
-          <tr>
-            <th>Theme</th>
-            <th>Points</th>
-            <th>Score</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr t-foreach="result['themes'].items()" t-as="theme">
-            <th t-out="theme[0]" />
-            <td>
-              <span t-out="theme[1]['points']" /> / <span t-out="theme[1]['maximum']" />
-            </td>
-            <td>
-              <t t-if="theme[1]['maximum']">
-                <span t-out="round(100 * theme[1]['points'] / theme[1]['maximum'], 2)" /> %</t>
-              <t t-else="">Not evaluated</t>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+    <div id="wrap" class="o_training_exam_page o_training_exam_result o_not_editable">
+      <section class="o_training_exam_banner">
+        <div class="container py-4 d-flex flex-wrap gap-4 align-items-center">
+          <div class="flex-grow-1 d-flex flex-column gap-2" style="flex-basis: 30rem">
+            <nav aria-label="Training navigation" class="small"><a t-att-href="back">Mock exam</a> / Correction</nav>
+            <div class="d-flex flex-wrap gap-2">
+              <span t-if="result['success']" class="badge rounded-0 text-bg-success">Passed</span>
+              <span t-else="" class="badge rounded-0 text-bg-warning">Not passed</span>
+            </div>
+            <h1 class="mb-0" t-out="survey.title" />
+            <p class="mb-0">Attempt of <span t-field="answer.start_datetime" t-options="{'widget': 'datetime'}" /></p>
+          </div>
+          <section t-attf-class="o_training_exam_score bg-white p-3 d-flex flex-column gap-2 #{'o_training_exam_success' if result['success'] else 'o_training_exam_failure'}" style="flex: 0 1 22rem" aria-labelledby="exam-score-title">
+            <h2 id="exam-score-title" class="visually-hidden">Result and final correction</h2>
+            <div class="d-flex flex-wrap align-items-baseline gap-3">
+              <span class="display-6 fw-bold"><t t-out="round(result['percentage'] or 0)" /> %</span>
+              <strong t-if="result['success']" class="o_training_exam_passed">Threshold of <t t-out="round(survey.scoring_success_min)" /> % reached</strong>
+              <strong t-else="" class="o_training_exam_failed">Threshold of <t t-out="round(survey.scoring_success_min)" /> % not reached</strong>
+            </div>
+            <div class="o_training_exam_bar" role="img" t-attf-aria-label="#{round(result['percentage'] or 0)} %">
+              <div class="o_training_exam_bar_fill" t-attf-style="width: #{min(100, round(result['percentage'] or 0))}%" />
+              <div class="o_training_exam_bar_threshold" t-attf-style="left: #{round(survey.scoring_success_min)}%" />
+            </div>
+            <p class="small mb-0"><t t-out="len([q for q in result['questions'] if q['right']])" /> correct answer(s) out of <t t-out="len(result['questions'])" /> · <t t-out="result['points_label']" /> / <t t-out="result['maximum_label']" /> pts</p>
+            <p t-if="any(q['partial'] for q in result['questions'])" class="small mb-0"><t t-out="len([q for q in result['questions'] if q['partial']])" /> partially correct answer(s).</p>
+          </section>
+          <t t-if="can_retake" t-call="training_mock_exam.exam_retake" retake_id.f="exam-retake-phone" retake_class.f="d-lg-none bg-white w-100" />
+        </div>
+      </section>
+      <div class="container py-4">
+        <div class="row g-4">
+          <div class="col-lg-8 d-flex flex-column gap-4">
+            <section t-if="result['review']" id="exam-review" class="o_training_exam_box p-3" aria-labelledby="exam-review-title">
+              <h2 id="exam-review-title" class="h5">To review</h2>
+              <ul class="list-unstyled mb-0">
+                <li t-foreach="result['review']" t-as="theme" class="py-2 border-top">
+                  <strong t-out="theme['name']" />
+                  <div class="small"><t t-out="theme['errors']" /> error(s) out of <t t-out="theme['total']" /> question(s)</div>
+                  <ul t-if="theme['links']" class="small mb-0 mt-1">
+                    <li t-foreach="theme['links']" t-as="link"><a t-att-href="link['url']" t-out="link['title']" /></li>
+                  </ul>
+                </li>
+              </ul>
+            </section>
+            <section id="exam-correction" class="o_training_exam_box p-3 d-flex flex-column gap-3" aria-labelledby="exam-correction-title">
+              <h2 id="exam-correction-title" class="h5 mb-0">Correction</h2>
+              <article t-foreach="result['questions']" t-as="q" t-attf-class="o_training_exam_question #{'o_training_exam_right' if q['right'] else 'o_training_exam_partial' if q['partial'] else 'o_training_exam_wrong'}">
+                <h3 class="h6 mb-1"><t t-out="q_index + 1" />. <t t-out="q['title']" /></h3>
+                <p class="small mb-0">Your answers: <span t-out="', '.join(q['selected']) or '—'" /><t t-if="q['right']"> · right</t><t t-elif="q['partial']"> · partially correct</t></p>
+                <p t-if="not q['right']" class="small fw-bold mb-0 o_training_exam_expected">Expected answers: <span t-out="', '.join(q['correct'])" /></p>
+                <p class="small text-muted mb-0"><span t-out="q['label']" /> / <span t-out="q['maximum_label']" /> pts · <t t-out="q['theme']" /></p>
+                <figure t-foreach="q['images']" t-as="image" class="my-2">
+                  <img t-att-src="image['url']" t-att-alt="image['label']" class="img-fluid" />
+                  <figcaption t-out="image['label']" />
+                </figure>
+                <p t-if="q['explanation']" class="small mb-0" t-out="q['explanation']" />
+                <a t-if="q['url']" t-att-href="q['url']" class="small">Authorized revision resource</a>
+              </article>
+            </section>
+          </div>
+          <aside class="col-lg-4 d-flex flex-column gap-4">
+            <t t-if="can_retake" t-call="training_mock_exam.exam_retake" retake_id.f="exam-retake" retake_class.f="d-none d-lg-block" />
+            <section class="o_training_exam_box p-3" aria-labelledby="exam-themes-title">
+              <h2 id="exam-themes-title" class="h6">Results by theme</h2>
+              <div class="table-responsive" role="region" aria-labelledby="exam-themes-title" tabindex="0">
+                <table class="table table-sm mb-0">
+                  <thead><tr><th scope="col">Theme</th><th scope="col">Points</th><th scope="col">Score</th></tr></thead>
+                  <tbody>
+                    <tr t-foreach="result['themes'].items()" t-as="theme">
+                      <th scope="row" class="fw-normal" t-out="theme[0]" />
+                      <td class="text-nowrap"><span t-out="theme[1]['label']" /> / <span t-out="theme[1]['maximum_label']" /></td>
+                      <td class="text-nowrap">
+                        <t t-if="theme[1]['maximum']"><span t-out="round(100 * theme[1]['points'] / theme[1]['maximum'])" /> %</t>
+                        <t t-else="">Not evaluated</t>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+            <section class="o_training_exam_banner p-3" aria-labelledby="exam-note-title">
+              <h2 id="exam-note-title" class="h6">Mock exam — no official certification.</h2>
+              <p class="small mb-0">This mock exam result does not guarantee success in an official exam.</p>
+              <t t-if="result['revisions']">
+                <p class="small mb-0 mt-2">Initial result preserved: <t t-out="round(result['original_percentage'], 2)" /> %.</p>
+                <ul class="small mb-0">
+                  <li t-foreach="result['revisions']" t-as="revision"><span t-out="revision['date']" />: <t t-out="revision['reason']" /></li>
+                </ul>
+              </t>
+            </section>
+          </aside>
+        </div>
+      </div>
     </div>
-    <section t-foreach="result['questions']" t-as="q" class="card p-3 my-3">
-      <h3 class="h5" t-out="q['title']" />
-      <p>Your answers: <span t-out="', '.join(q['selected']) or '—'" />
-      </p>
-      <p>Expected answers: <span t-out="', '.join(q['correct'])" />
-      </p>
-      <p>
-        <span t-out="q['points']" /> / <span t-out="q['maximum']" />
-      </p>
-      <figure t-foreach="q['images']" t-as="image">
-        <img t-att-src="image['url']" t-att-alt="image['label']" class="img-fluid" />
-        <figcaption t-out="image['label']" />
-      </figure>
-      <p t-if="q['explanation']" t-out="q['explanation']" />
-      <a t-if="q['url']" t-att-href="q['url']">Authorized revision resource</a>
+  </template>
+  <template id="exam_retake" name="Retake the mock exam (correction)">
+    <section t-att-id="retake_id" t-attf-class="o_training_exam_box o_training_exam_box_main p-3 #{retake_class}" t-att-aria-labelledby="retake_id + '-title'">
+      <h2 t-att-id="retake_id + '-title'" class="h6">Retake the mock exam</h2>
+      <form t-att-action="back" method="post">
+        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
+        <button type="submit" class="btn btn-primary rounded-0">Confirm and retake the mock exam</button>
+        <p class="small mt-2 mb-0">Retaking starts a new attempt with the full duration. Previous results are preserved.</p>
+      </form>
     </section>
+  </template>
+  <template id="exam_overview" name="Mock exam page">
+    <t t-call="website.layout" additional_title="exam['title']">
+      <div id="wrap" class="o_training_exam_page">
+        <section class="o_training_exam_banner">
+          <div class="container py-4 d-flex flex-wrap gap-4 align-items-center">
+            <div class="flex-grow-1 d-flex flex-column gap-2" style="flex-basis: 30rem">
+              <nav aria-label="Training navigation" class="small o_not_editable"><a t-att-href="exam['back_url']" t-out="exam['back_label']" /> / Mock exam</nav>
+              <div class="d-flex flex-wrap gap-2">
+                <span t-if="exam['obligation']" class="badge rounded-0 text-bg-light border" t-out="exam['obligation']" />
+                <span t-attf-class="badge rounded-0 #{'text-bg-success' if exam['kind'] == 'done' else ('text-bg-warning' if exam['kind'] == 'regularize' else ('text-bg-primary' if exam['kind'] == 'ongoing' else 'text-bg-light'))}" t-out="exam['label']" />
+              </div>
+              <h1 class="mb-0" t-out="exam['title']" />
+              <p class="mb-0"><t t-out="exam['questions']" /> question(s)<t t-if="exam['duration']"> · <t t-out="exam['duration']" /> minutes</t> · threshold <t t-out="exam['threshold']" /> %</p>
+            </div>
+            <div class="bg-white p-3 d-flex flex-column gap-2" style="flex: 0 1 18rem">
+              <div class="d-flex justify-content-between align-items-baseline"><strong>Best score</strong><span class="fs-3 fw-bold"><t t-if="exam['best'] is not None"><t t-out="exam['best']" /> %</t><t t-else="">—</t></span></div>
+              <div class="o_training_exam_bar" role="img" t-attf-aria-label="#{exam['best'] or 0} %">
+                <div class="o_training_exam_bar_fill" t-attf-style="width: #{exam['best'] or 0}%" />
+                <div class="o_training_exam_bar_threshold" t-attf-style="left: #{exam['threshold']}%" />
+              </div>
+              <p class="small mb-0"><t t-out="exam['done_count']" /> attempt(s) · threshold <t t-out="exam['threshold']" /> %</p>
+            </div>
+          </div>
+        </section>
+        <div class="container py-4">
+          <div class="row g-4">
+            <div class="col-lg-8 d-flex flex-column gap-4">
+              <section id="exam-start" class="o_training_exam_box o_training_exam_box_main p-3 d-flex flex-column gap-2" aria-labelledby="exam-start-title">
+                <h2 id="exam-start-title" class="h5">Before you start</h2>
+                <ul class="mb-0">
+                  <li><t t-out="exam['questions']" /> question(s) from the exam bank.</li>
+                  <li t-if="exam['duration']">Duration: <t t-out="exam['duration']" /> minutes. Time runs continuously after confirmation, including while disconnected.</li>
+                  <li>Success threshold: <t t-out="exam['threshold']" /> %. Mock exam — no official certification.</li>
+                  <li>Unlimited attempts. The detailed correction appears at the end of each attempt.</li>
+                </ul>
+                <form t-if="exam['can_start']" method="post" t-att-action="exam['start_url']" class="d-flex flex-wrap gap-3 align-items-center mt-2">
+                  <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
+                  <button type="submit" class="btn btn-primary rounded-0">
+                    <t t-if="exam['has_active']">Resume the active attempt</t>
+                    <t t-elif="exam['attempts']">Confirm and retake the mock exam</t>
+                    <t t-else="">Confirm and start the mock exam</t>
+                  </button>
+                  <span t-if="exam['best'] is not None" class="small">Your best score is kept.</span>
+                </form>
+                <p t-else="" class="mb-0 mt-2">New attempts require active access and completed prerequisites.</p>
+              </section>
+              <section id="exam-attempts" class="o_training_exam_box p-3" aria-labelledby="exam-attempts-title">
+                <h2 id="exam-attempts-title" class="h5">My attempts</h2>
+                <p t-if="not exam['attempts']" class="mb-0">No attempt yet.</p>
+                <div t-else="" class="table-responsive">
+                  <table class="table align-middle mb-0">
+                    <thead><tr><th scope="col">Date</th><th scope="col">Duration</th><th scope="col">Score</th><th scope="col">Result</th><th scope="col"><span class="visually-hidden">Correction</span></th></tr></thead>
+                    <tbody>
+                      <tr t-foreach="exam['attempts']" t-as="attempt">
+                        <td t-out="attempt['date']" />
+                        <td><t t-if="attempt['minutes']"><t t-out="attempt['minutes']" /> min</t><t t-elif="attempt['minutes'] == 0">&lt; 1 min</t><t t-else="">—</t></td>
+                        <td><strong t-if="attempt['score'] is not None"><t t-out="attempt['score']" /> %</strong><t t-else="">—</t></td>
+                        <td>
+                          <span t-if="attempt['interrupted']" class="small fw-bold">Interrupted by the organisation</span>
+                          <span t-elif="not attempt['done']" class="small fw-bold">In progress</span>
+                          <span t-elif="attempt['success']" class="small fw-bold o_training_exam_passed">Passed</span>
+                          <span t-else="" class="small fw-bold o_training_exam_failed">Not passed</span>
+                        </td>
+                        <td class="text-end">
+                          <a t-att-href="attempt['url']" class="btn btn-outline-primary btn-sm rounded-0"><t t-if="attempt['done']">View the correction</t><t t-elif="attempt['interrupted']">View</t><t t-else="">Resume</t></a>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+              <section t-if="exam['review']" id="exam-review" class="o_training_exam_box p-3" aria-labelledby="exam-review-overview-title">
+                <h2 id="exam-review-overview-title" class="h5">My points to review</h2>
+                <p class="small">From your last attempt, by chapter.</p>
+                <ul class="list-unstyled mb-0">
+                  <li t-foreach="exam['review']" t-as="theme" class="py-2 border-top">
+                    <strong t-out="theme['name']" />
+                    <div class="small"><t t-out="theme['errors']" /> error(s) out of <t t-out="theme['total']" /> question(s)</div>
+                  </li>
+                </ul>
+              </section>
+            </div>
+            <aside class="col-lg-4 d-flex flex-column gap-4">
+              <section t-if="exam['place']" class="o_training_exam_banner p-3" aria-labelledby="exam-place-title">
+                <h2 id="exam-place-title" class="h6">Where this exam is</h2>
+                <p class="small mb-0" t-out="exam['place']" />
+              </section>
+              <section t-if="exam['contact_email']" class="o_training_exam_box p-3" aria-labelledby="exam-help-title">
+                <h2 id="exam-help-title" class="h6">A question?</h2>
+                <p class="small">Your message is sent to <t t-out="exam['contact_email']" />.</p>
+                <a t-att-href="'mailto:%s?subject=%s' % (exam['contact_email'], exam['title'])" class="btn btn-outline-primary rounded-0">Send a message</a>
+              </section>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </t>
   </template>
   <template id="enriched_question" name="Matching or ordering question">
     <div class="tm_enriched" t-att-data-kind="question.training_interaction">

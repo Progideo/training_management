@@ -27,14 +27,15 @@ prévenir la coordination au lieu de consulter un autre compte.
 
    Le portail affiche les responsabilités effectivement affectées au formateur.
 
-Contrôler les présences
------------------------
+Signer la feuille d'émargement
+------------------------------
 
-Depuis une séance affectée, ouvrir **Contrôler les présences** et suivre
-:doc:`presences`. Les décisions se font par demi-journée écoulée. Une
-déclaration participant ne compte pas encore comme durée validée.
-Le formateur ne peut valider sa propre présence ni une déclaration dont il
-est l'auteur. Une anomalie se motive et garde son historique.
+Depuis la formation animée, ouvrir **Présences par demi-journée**, puis
+signer une fois la feuille d'émargement à partir de la dernière demi-journée,
+et saisir la feuille papier si besoin : voir :doc:`presences`. Une déclaration
+participant ne compte pas encore comme durée validée. Le formateur ne peut
+valider sa propre présence ni une déclaration dont il est l'auteur. Une anomalie
+se motive et garde son historique.
 
 Accompagner les travaux
 -----------------------

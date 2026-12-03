@@ -129,7 +129,7 @@
 </li>
 <li class="toctree-l1"><a class="reference internal" href="formateur.html">Travailler comme formateur, tuteur ou évaluateur</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="formateur.html#preparer-une-seance">Préparer une séance</a></li>
-<li class="toctree-l2"><a class="reference internal" href="formateur.html#controler-les-presences">Contrôler les présences</a></li>
+<li class="toctree-l2"><a class="reference internal" href="formateur.html#signer-la-feuille-d-emargement">Signer la feuille d’émargement</a></li>
 <li class="toctree-l2"><a class="reference internal" href="formateur.html#accompagner-les-travaux">Accompagner les travaux</a></li>
 <li class="toctree-l2"><a class="reference internal" href="formateur.html#evaluer-des-acquis">Évaluer des acquis</a></li>
 <li class="toctree-l2"><a class="reference internal" href="formateur.html#tutorat-reserve-et-suivi-apres-formation">Tutorat réservé et suivi après formation</a></li>
@@ -137,10 +137,10 @@
 </li>
 <li class="toctree-l1"><a class="reference internal" href="presences.html">Déclarer et contrôler les présences</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="presences.html#preparer-la-collecte">Préparer la collecte</a></li>
-<li class="toctree-l2"><a class="reference internal" href="presences.html#enregistrer-sa-signature-personnelle">Enregistrer sa signature personnelle</a></li>
-<li class="toctree-l2"><a class="reference internal" href="presences.html#lire-le-tableau-des-presences">Lire le tableau des présences</a></li>
-<li class="toctree-l2"><a class="reference internal" href="presences.html#declarer-sa-presence-comme-participant">Déclarer sa présence comme participant</a></li>
-<li class="toctree-l2"><a class="reference internal" href="presences.html#valider-comme-formateur">Valider comme formateur</a></li>
+<li class="toctree-l2"><a class="reference internal" href="presences.html#signer-sa-presence-comme-participant">Signer sa présence comme participant</a></li>
+<li class="toctree-l2"><a class="reference internal" href="presences.html#lire-la-grille-des-presences">Lire la grille des présences</a></li>
+<li class="toctree-l2"><a class="reference internal" href="presences.html#signer-la-feuille-comme-formateur">Signer la feuille comme formateur</a></li>
+<li class="toctree-l2"><a class="reference internal" href="presences.html#saisir-la-feuille-papier">Saisir la feuille papier</a></li>
 <li class="toctree-l2"><a class="reference internal" href="presences.html#importer-un-papier-et-corriger-une-erreur">Importer un papier et corriger une erreur</a></li>
 </ul>
 </li>
@@ -251,11 +251,12 @@ ou durée. Les tentatives anciennes conservent leur contenu et résultat.</p>
 la palette de questions pour naviguer.</p></li>
 <li><p>Utiliser <strong>Marquer à revoir</strong> pour signaler une question à reprendre et
 <strong>Effacer la réponse</strong> pour supprimer un choix.</p></li>
-<li><p>Contrôler les messages de sauvegarde, puis <strong>Vérifier et remettre</strong>.</p></li>
-<li><p>Relire le récapitulatif et confirmer la remise finale.</p></li>
+<li><p>Contrôler les messages de sauvegarde, puis <strong>Terminer l’examen</strong>.</p></li>
+<li><p>Relire le récapitulatif (répondues, sans réponse, à revoir) et cliquer sur
+<strong>Remettre mes réponses</strong>.</p></li>
 </ol>
 <figure class="align-default" id="id1">
-<a class="reference internal image-reference" href="_images/examen-passation.jpg"><img alt="Question d'examen sur ordinateur avec temps restant, état de sauvegarde, marquage, effacement et navigation." src="_images/examen-passation.jpg" style="width: 100%;" />
+<a class="reference internal image-reference" href="_images/examen-passation.jpg"><img alt="Question QCM à points partiels avec palette des questions, temps restant, état de sauvegarde, marquage et effacement." src="_images/examen-passation.jpg" style="width: 100%;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Navigation et sauvegarde des réponses pendant une tentative.</span><a class="headerlink" href="#id1" title="Lien vers cette image"></a></p>
@@ -274,20 +275,27 @@ seules les réponses arrivées au serveur à temps sont retenues.</p>
 </section>
 <section id="comprendre-le-score-et-la-correction">
 <h2>Comprendre le score et la correction<a class="headerlink" href="#comprendre-le-score-et-la-correction" title="Lien vers cette rubrique"></a></h2>
-<p>Pour chaque question, l’ensemble exact des réponses attendues donne les points
-de la question ; une réponse partielle, inexacte ou absente donne zéro.
-Il n’y a ni crédit partiel ni pénalité. Le seuil s’applique au score avant
-l’arrondi d’affichage. Exemple : 18 points sur 24 donnent 75 % ; un seuil de
-75 % est atteint.</p>
-<p>Après remise ou expiration, le résultat présente score, points, détail par
-thème et correction finale. Une section sans question évaluée reste non évaluée.
+<p>Par défaut, une question rapporte ses points seulement si l’ensemble exact des
+réponses attendues est donné : tout ou rien. Cocher <strong>Points partiels</strong> sur la
+question (QCM, appariement, remise en ordre) pour accorder une partie des points :</p>
+<ul class="simple">
+<li><p>QCM : points × (bonnes cases cochées − mauvaises cases cochées) ÷ nombre de
+bonnes réponses, jamais en dessous de zéro ;</p></li>
+<li><p>appariement et ordre : points × lignes justes ÷ nombre de lignes.</p></li>
+</ul>
+<p>La consigne de la question indique la règle appliquée. Le seuil s’applique au
+score avant l’arrondi d’affichage. Exemple : 18 points sur 24 donnent 75 % ;
+un seuil de 75 % est atteint.</p>
+<p>Après remise ou expiration, le résultat présente score et seuil, les thèmes
+<strong>À revoir</strong>, la correction de chaque question et les résultats par thème. Sur
+téléphone, <strong>Repasser l’examen blanc</strong> figure juste sous le score. Une section sans question évaluée reste non évaluée.
 Les ressources de révision sont proposées seulement si leur accès est encore
 autorisé. Une révision motivée du résultat ajoute un historique sans effacer l’initial.</p>
 <figure class="align-default" id="id2">
-<a class="reference internal image-reference" href="_images/examen-resultat.jpg"><img alt="Résultat par thème et correction détaillée avec réponses choisies, réponses attendues et explication." src="_images/examen-resultat.jpg" style="width: 100%;" />
+<a class="reference internal image-reference" href="_images/examen-resultat.jpg"><img alt="Corrigé avec score et seuil, thèmes à revoir, question partiellement juste, réponses attendues et résultats par thème." src="_images/examen-resultat.jpg" style="width: 100%;" />
 </a>
 <figcaption>
-<p><span class="caption-text">Lire les points par thème et l’explication après remise.</span><a class="headerlink" href="#id2" title="Lien vers cette image"></a></p>
+<p><span class="caption-text">Corrigé d’une tentative, avec une réponse partiellement juste.</span><a class="headerlink" href="#id2" title="Lien vers cette image"></a></p>
 </figcaption>
 </figure>
 </section>

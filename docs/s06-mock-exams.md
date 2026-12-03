@@ -17,7 +17,7 @@ Aucun fichier du cœur ni module standard n’est copié ou modifié.
 | --- | --- |
 | Créer un examen | Éditeur et vues héritées de `survey.survey`, `survey.question`, `survey.question.answer`. Création depuis la version de programme. |
 | Questions fixes | Configuration native : toutes les questions, ordre défini, QCU/QCM, sans condition ni tirage aléatoire. Publication vérifiée côté serveur. |
-| Barème | Champ natif de points de la question ; extension ciblée de la notation : ensemble exact = points, sinon zéro. Aucun crédit partiel ni pénalité. |
+| Barème | Champ natif de points de la question ; extension ciblée de la notation : ensemble exact = points, sinon zéro ; points partiels au choix par question ([règle](espace-personnel-ecrans.md#examens-blancs)). |
 | Réponses et tentatives | `survey.user_input` et `survey.user_input.line`, sauvegarde native `_save_lines`. Pas de référentiel concurrent. |
 | Chronométrage | Début et échéance natifs ; durée figée par publication. Composant `survey.SurveyTimer` conservé. Contrôle serveur strict, sans la tolérance de dix secondes du contrôleur générique. |
 | Expiration | Les réponses reçues sont figées à échéance, à la requête suivante ou par tâche native `ir.cron` chaque minute. L’échéance logique reste exacte même si la tâche s’exécute plus tard. |

@@ -2,8 +2,9 @@ Déclarer et contrôler les présences
 ===================================
 
 L'émargement se fait **par demi-journée**, à partir des séances prévues.
-Une déclaration électronique et sa validation par le formateur sont deux
-étapes distinctes. Le papier reste possible selon le mode de collecte configuré.
+Le participant signe chaque demi-journée ; le formateur confirme ensuite en
+signant une fois la feuille d'émargement. Le papier reste possible selon le
+mode de collecte configuré.
 
 Préparer la collecte
 --------------------
@@ -13,107 +14,85 @@ et le texte de confirmation. Vérifier participants, horaires et durée du plann
 avant la collecte : une présence validée retient cette durée prévue, une absence zéro.
 L'asynchrone reste suivi par ses activités, sans création de séances fictives.
 
-Enregistrer sa signature personnelle
--------------------------------------
+Signer sa présence comme participant
+------------------------------------
 
-#. Depuis **Mes formations**, ouvrir **Ma signature** ; ce lien est aussi
-   disponible dans le contrôle des présences du formateur.
-#. Dessiner sa signature ou charger un dessin **PNG** comme alternative accessible.
-#. Cocher l'accord personnel puis enregistrer.
+#. Depuis **Mes cours**, choisir l'action **Signer** ou ouvrir la formation puis
+   **Signer ma présence**.
+#. Vérifier la date, la demi-journée et les horaires, puis choisir présent ou absent.
+#. Tracer sa signature dans le cadre, accepter le texte affiché et cliquer sur
+   **Signer cette demi-journée**.
 
-Chaque personne utilise sa propre signature. Elle est réutilisée seulement après
-une confirmation explicite pour chaque déclaration ou contrôle. Enregistrer le
-dessin ne signe aucune demi-journée automatiquement.
+La signature est possible **dès le début de la demi-journée**, et après, sans
+délai, en cas d'oubli : avant clôture et avec des accès encore valides. Une
+nouvelle signature est tracée à chaque émargement ; sans tracé, l'envoi est
+refusé. La déclaration conserve sa vraie date, sans antidatage. Un accès
+expiré, suspendu ou révoqué n'est pas rouvert, et un lien collectif n'autorise
+pas à émarger pour une autre personne. Si le planning ou le texte a changé,
+recharger, relire et confirmer.
 
-Remplacer ou supprimer le dessin ne modifie pas les preuves déjà signées.
-Recharger les formulaires ouverts avant ce changement. Les anciennes présences
-et pièces papier ne reçoivent aucune signature inventée lors de la mise à jour.
+La liste **Mes demi-journées** montre sa signature pour chaque demi-journée
+déclarée présente, ou **Absent** / **À signer** pour les autres.
 
 .. figure:: images/signature-personnelle.png
-   :alt: Signature de démonstration enregistrée, avec possibilité de dessiner ou charger un PNG.
+   :alt: Page Signer ma présence avec choix présent ou absent, cadre de signature vide et liste des demi-journées.
    :width: 100%
 
-   Ma signature ; capture en anglais sur un compte de test fictif.
+   Signer ma présence ; données fictives.
 
-Lire le tableau des présences
------------------------------
+Lire la grille des présences
+----------------------------
 
-Le participant voit une ligne par jour et deux colonnes **matin / après-midi**.
-Dans le suivi d'une réalisation, le tableau collectif présente les participants
-par ligne et les demi-journées par date. Ses filtres jour, semaine ou tous les
-jours limitent aussi les compteurs affichés. Le contrôle par séance conserve
-ses actions et un lien vers le tableau collectif.
+La grille **Présences par demi-journée** est commune au formateur, au superviseur
+et au représentant de l'entreprise, chacun selon ses droits. Elle montre une
+ligne par participant et tous les jours travaillés, matin et après-midi.
+Le représentant ne voit que les participants de ses lots, signatures comprises.
 
-.. list-table:: Pastilles et statut
-   :class: attendance-legend
-   :header-rows: 1
-   :widths: 20 80
+Chaque cellule signée affiche la signature avec **✓ Confirmée** ou **À confirmer**.
+Une présence saisie depuis le papier porte **Présent · papier**. Une absence
+déclarée ou constatée est indiquée en clair. Sur petit écran, faire défiler la
+grille horizontalement ; la colonne des noms reste visible.
 
-   * - Pastille
-     - Signification
-   * - Verte
-     - Présence validée par le formateur.
-   * - Orange
-     - Déclaration en attente, validation partielle x/y, ou présence mixte après contrôle de toutes les séances. Lire le libellé et le détail.
-   * - Rouge
-     - Absence validée, déclaration invalidée ou anomalie ; le libellé distingue ces cas.
-   * - Grise
-     - Demi-journée à venir, à signer ou papier attendu.
-   * - Contour vide
-     - Aucune séance planifiée.
+Signer la feuille comme formateur
+---------------------------------
 
-La signature de l'apprenant apparaît dès sa déclaration active, avant contrôle
-formateur. Elle ne prouve pas la validation finale. La cellule distingue présent
-et absent déclarés, et affiche les minutes validées. Développer les séances et
-actions pour retrouver horaires, fuseaux et historique. Les anciens intervalles
-restent accessibles séparément.
+#. Depuis **Mes cours**, ouvrir la formation animée puis **Présences par demi-journée**.
+#. Vérifier les déclarations, puis, dans **Signer la feuille d'émargement**,
+   tracer une nouvelle signature et cocher la certification.
+#. Cliquer sur le bouton de signature : les déclarations de ses séances passent
+   en **✓ Confirmée**.
 
-Sur petit écran, faire défiler le tableau horizontalement. Au clavier, placer
-le focus sur la zone de défilement puis utiliser les flèches.
-
-Déclarer sa présence comme participant
---------------------------------------
-
-#. Ouvrir **Mes formations**, choisir la formation, puis **Mes présences**.
-#. Repérer la demi-journée écoulée, développer ses séances et actions, puis ouvrir la déclaration et vérifier date, horaires et fuseau.
-#. Choisir présent ou absent, lire et accepter le texte affiché.
-#. Cliquer sur **Signer cette demi-journée**, puis vérifier dessin, statut et date de déclaration.
-
-Les demi-journées futures ou étrangères à la séance sont refusées. La
-régularisation après séance reste possible sans délai arbitraire, avant clôture
-et avec des accès encore valides ; elle conserve la vraie date de déclaration.
-Un accès expiré, suspendu ou révoqué n'est pas rouvert pour cette opération.
-
-Si le planning ou le texte a changé depuis l'ouverture du formulaire, recharger,
-relire et confirmer les nouvelles informations. La déclaration ne doit pas
-être antidatée. Un lien collectif n'autorise pas à émarger pour une autre personne.
-
-Valider comme formateur
------------------------
-
-#. Depuis sa séance affectée, ouvrir **Contrôler les présences**.
-#. Vérifier la personne, la demi-journée et la déclaration reçue.
-#. Choisir la décision et renseigner le commentaire requis en cas d'anomalie.
-#. Accepter le texte et cliquer sur **Signer et valider**, puis vérifier les minutes retenues et l'historique.
-
-Le formateur peut constater une absence sans déclaration. Il ne valide pas
-sa propre présence ni une déclaration qu'il a lui-même créée. En cas d'erreur
-de saisie, les valeurs du formulaire concerné restent disponibles pour correction.
-
-Le superviseur consulte les réalisations affectées sans recevoir d'action de
-validation par ce rôle. Le formateur ne contrôle que ses séances affectées.
-Constater une absence sans déclaration ne fabrique aucune signature de l'apprenant.
+La signature est possible à partir du début de la dernière demi-journée animée,
+sans date limite. Le formateur ne confirme pas sa propre présence ni une
+déclaration dont il est l'auteur. Depuis la page de la séance, il constate une
+absence sans déclaration, invalide ou corrige avec motif. Le superviseur lit
+la grille sans signer les déclarations en ligne.
 
 .. figure:: images/tableau-presences-signe.png
-   :alt: Tableau collectif avec une absence validée en rouge, zéro minute et signature de déclaration de l'apprenant.
+   :alt: Grille des présences avec signatures des participants, mentions Confirmée ou À confirmer et cadre de signature du formateur.
    :width: 100%
 
-   Absence signée puis contrôlée séparément ; capture en anglais sur des données fictives.
+   Grille commune et signature de la feuille ; données fictives.
+
+Saisir la feuille papier
+------------------------
+
+Pour une séance papier ou mixte, la feuille signée est saisie **une seule fois,
+après la formation**, par le formateur ou le superviseur :
+
+#. Dans la grille, ouvrir **Saisir la feuille papier**.
+#. Joindre le scan de la feuille signée (10 Mo au plus).
+#. Cocher chaque personne présente par demi-journée, puis enregistrer.
+
+Aucune signature du formateur ou du superviseur n'est demandée : les signatures
+sont sur le papier. En mixte, chacun peut signer en ligne ; la saisie papier
+marque ensuite présents ceux qui n'ont pas signé en ligne, sans modifier les
+demi-journées déjà signées.
 
 Importer un papier et corriger une erreur
 -----------------------------------------
 
-Le coordinateur utilise l'import depuis la séance, indique personne,
+Le coordinateur peut aussi importer une pièce depuis la séance dans le back-office, indique personne,
 demi-journée et provenance, puis dépose le papier signé. Le dépôt attend
 le contrôle du formateur. Une feuille collective reste réservée aux
 coordinateurs autorisés ; elle n'est pas diffusée aux autres participants ou au client.
