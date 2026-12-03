@@ -165,7 +165,9 @@ class TestAttendanceSignatures(AttendanceCase, HttpCase):
         self.assertEqual(presence.state, "validated")
         tree = html.fromstring(response.content)
         self.assertFalse(tree.xpath("//button[contains(@class,'o_training_attendance_confirm')]"))
-        self.assertTrue(tree.xpath("//span[contains(@class,'o_training_attendance_validated')]"))
+        # The participant's signature replaces the state, marked as confirmed.
+        self.assertTrue(tree.xpath("//div[contains(@class,'o_training_attendance_signed')]/img"))
+        self.assertTrue(tree.xpath("//span[contains(@class,'o_training_attendance_signed_ok')]"))
 
     def test_supervisor_read_only_and_assignment_removal(self):
         delivery, session, enrollment = self.scheduled()
