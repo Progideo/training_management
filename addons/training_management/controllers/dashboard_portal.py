@@ -8,6 +8,9 @@ from odoo.addons.portal.controllers.portal import pager as portal_pager
 from .material_portal import TrainingParticipantPortal
 from .portal_utils import portal_datetime
 
+# Participants listed per page on the follow-up screen.
+PAGE_STEP = 20
+
 
 class DashboardPortal(http.Controller):
     @http.route("/my/training-dashboard", type="http", auth="user", website=True, methods=["GET"])
@@ -31,32 +34,16 @@ class DashboardPortal(http.Controller):
         try:
             # Authorize before parsing filters, including on the error path.
             delivery = service._delivery(delivery_id)
+            issue = kwargs.get("issue", "all")
+            name = (kwargs.get("name") or "").strip()
             try:
-                session_id = int(kwargs.get("session_id", 0))
-            except (ValueError, TypeError):
-                raise ValidationError(request.env._("Choose a valid scheduled session.")) from None
-            try:
-                values = service._dashboard(
-                    delivery_id,
-                    page=page,
-                    state=kwargs.get("state", "all"),
-                    session_id=session_id,
-                    start=kwargs.get("start"),
-                    end=kwargs.get("end"),
-                    issue=kwargs.get("issue", "all"),
-                )
+                values = service._dashboard(delivery_id, page=page, issue=issue, name=name, step=PAGE_STEP)
             except ValidationError as error:
-                # Keep the user's filters editable; do not display fabricated totals.
+                # An invalid follow-up filter from a hand-edited link: no fabricated totals.
                 values = {
                     "name": delivery.name,
                     "program": delivery.program_id.display_name,
                     "company": delivery.company_id.name,
-                    "state": kwargs.get("state", "all"),
-                    "session_id": session_id,
-                    "start": kwargs.get("start", ""),
-                    "end": kwargs.get("end", ""),
-                    "issue": kwargs.get("issue", "all"),
-                    "sessions": [{"id": row.id, "name": row.name} for row in service._sessions(delivery)],
                     "filter_error": str(error),
                 }
             else:
@@ -64,18 +51,21 @@ class DashboardPortal(http.Controller):
                     url="/my/training-dashboard/%s" % delivery_id,
                     total=values["population"],
                     page=page,
-                    step=40,
-                    url_args={k: kwargs[k] for k in ("state", "session_id", "start", "end", "issue") if k in kwargs},
+                    step=PAGE_STEP,
+                    url_args={k: v for k, v in (("issue", issue), ("name", name)) if v and v != "all"},
                 )
                 values.update(pager=pager, filter_error=False)
             values.update(
-                states=request.env["training.enrollment"]._fields["state"]._description_selection(request.env),
-                issues=[
-                    ("attendance", request.env._("Attendance to review")),
-                    ("feedback", request.env._("Feedback expected")),
-                    ("evaluation", request.env._("Evaluation to finish / validate")),
-                    ("overdue", request.env._("Overdue")),
-                ],
+                issue=issue,
+                search=name,
+                issues=dict(
+                    [
+                        ("attendance", request.env._("Attendance to review")),
+                        ("feedback", request.env._("Feedback expected")),
+                        ("evaluation", request.env._("Evaluation to finish / validate")),
+                        ("overdue", request.env._("Overdue")),
+                    ]
+                ),
             )
             if not values["filter_error"]:
                 values["extracted_at"] = portal_datetime(values["extracted_at"])

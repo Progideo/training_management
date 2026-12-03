@@ -704,7 +704,17 @@ class DashboardService(models.AbstractModel):
 
     @api.private
     def _dashboard(
-        self, delivery_id, *, state="all", session_id=0, start=None, end=None, issue="all", page=None, step=40
+        self,
+        delivery_id,
+        *,
+        state="all",
+        session_id=0,
+        start=None,
+        end=None,
+        issue="all",
+        name=None,
+        page=None,
+        step=40,
     ):
         delivery = self._delivery(delivery_id)
         if state != "all" and state not in dict(STATES):
@@ -818,6 +828,10 @@ class DashboardService(models.AbstractModel):
                     else None,
                 }
             )
+        # The name search only narrows the displayed list; indicators keep the whole population.
+        search = (name or "").strip().casefold()
+        if search:
+            rows = [row for row in rows if search in (row["name"] or "").casefold()]
         population = len(rows)
         if page is not None:
             page = max(1, min(page, max(1, (population + step - 1) // step)))

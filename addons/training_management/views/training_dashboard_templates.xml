@@ -64,7 +64,7 @@
                     <div class="container py-4">
                         <nav aria-label="Training navigation" class="mb-2 o_not_editable small"><a href="/my/trainings">My courses</a> / <a href="/my/training-dashboard">Assigned deliveries</a></nav>
                         <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-                            <span t-if="view['trainer']" class="o_training_course_tag o_training_course_tag_trainer">I lead</span>
+                            <span t-if="view['instructor'] or (view['trainer'] and not view['supervisor'])" class="o_training_course_tag o_training_course_tag_trainer">I lead</span>
                             <span t-elif="view['supervisor']" class="o_training_course_tag o_training_course_tag_trainer">I supervise</span>
                             <span class="small" t-out="name"/>
                         </div>
@@ -183,17 +183,18 @@
                             <section id="training-participants" class="o_training_courses_block">
                                 <h2 class="h4">Participant follow-up</h2>
                                 <p t-if="filter_error" role="alert" class="alert alert-danger o_training_feedback" t-out="filter_error" tabindex="-1"/>
-                                <form method="get" class="row g-3 mb-3" action="#training-participants">
-                                    <div class="col-sm-4"><label for="dashboard_state" class="form-label">Enrollment status</label><select id="dashboard_state" name="state" class="form-select"><option value="all" t-att-selected="state == 'all'">All, including abandoned and cancelled</option><option t-foreach="states" t-as="choice" t-att-value="choice[0]" t-att-selected="state == choice[0]" t-out="choice[1]"/></select></div>
-                                    <div class="col-sm-4"><label for="dashboard_session" class="form-label">Scheduled Session</label><select id="dashboard_session" name="session_id" class="form-select"><option value="0">All authorized sessions</option><option t-foreach="sessions" t-as="choice" t-att-value="choice['id']" t-att-selected="session_id == choice['id']" t-out="choice['name']"/></select></div>
-                                    <div class="col-sm-4"><label for="dashboard_issue" class="form-label">Follow-up</label><select id="dashboard_issue" name="issue" class="form-select"><option value="all" t-att-selected="issue == 'all'">All</option><option t-foreach="issues" t-as="choice" t-att-value="choice[0]" t-att-selected="issue == choice[0]" t-out="choice[1]"/></select></div>
-                                    <div class="col-sm-4"><label for="dashboard_from" class="form-label">From</label><input id="dashboard_from" type="date" name="start" t-att-value="start" class="form-control"/></div>
-                                    <div class="col-sm-4"><label for="dashboard_to" class="form-label">To</label><input id="dashboard_to" type="date" name="end" t-att-value="end" class="form-control"/></div>
-                                    <div class="col-sm-4 d-flex align-items-end"><button type="submit" class="btn btn-primary rounded-0">Apply filters</button></div>
+                                <form method="get" class="d-flex flex-wrap gap-2 mb-3" role="search" action="#training-participants">
+                                    <input t-if="issue != 'all'" type="hidden" name="issue" t-att-value="issue"/>
+                                    <label for="dashboard_name" class="visually-hidden">Participant name</label>
+                                    <input id="dashboard_name" type="search" name="name" t-att-value="search" class="form-control w-auto flex-grow-1" placeholder="Participant name"/>
+                                    <button type="submit" class="btn btn-primary rounded-0">Search</button>
                                 </form>
                                 <t t-if="not filter_error">
-                                    <p class="small">Population after filters: <strong t-out="population"/> enrollments.</p>
-                                    <p t-if="not rows">No enrollment matches these filters.</p>
+                                    <p t-if="issue != 'all' or search" class="small">
+                                        <t t-if="issue in issues"><t t-out="issues[issue]"/> · </t><t t-out="population"/> participant(s) ·
+                                        <a t-att-href="'/my/training-dashboard/%s#training-participants' % delivery_id">Show all participants</a>
+                                    </p>
+                                    <p t-if="not rows">No participant matches this search.</p>
                                     <details t-foreach="rows" t-as="row" class="o_training_dashboard_row">
                                         <summary class="d-flex flex-wrap gap-3 align-items-center py-2">
                                             <strong class="flex-grow-1" t-out="row['name']"/>
@@ -245,7 +246,6 @@
                                         <t t-if="'count' in m"><t t-out="m['count']"/></t><t t-else=""><t t-out="m['numerator']"/> / <t t-out="m['denominator']"/><span t-if="m['rate'] is not None"> = <t t-out="m['rate_text']"/> %</span><span t-else=""> — Not calculable</span></t>
                                     </li>
                                 </ul>
-                                <p class="small mt-3 mb-0">The period filters session start dates and evaluation/questionnaire deadlines. Enrollment status is current; no historical situation is reconstructed.</p>
                             </section>
                             <section t-if="not filter_error and (campaigns or quality or commercial or notifications)" id="training-coordination" class="o_training_courses_block">
                                 <h2 class="h4">Coordination</h2>
@@ -300,11 +300,10 @@
                                 <h2 class="h5">Trainer</h2>
                                 <p class="mb-0" t-out="view['trainer_names']"/>
                             </section>
-                            <section t-if="view['supervisor']" id="training-documents" class="o_training_courses_block">
+                            <section t-if="view['supervisor'] and view['programme_url']" id="training-documents" class="o_training_courses_block">
                                 <h2 class="h5">Documents</h2>
                                 <ul class="list-unstyled mb-0 d-flex flex-column gap-1">
                                     <li t-if="view['programme_url']"><a t-att-href="view['programme_url']">Programme (PDF)</a></li>
-                                    <li><a t-att-href="'/my/training-dashboard/%s/attendance' % delivery_id">Attendance by day and half-day</a></li>
                                 </ul>
                             </section>
                             <section t-if="view['trainer'] and view['contact_email']" id="training-contact" class="o_training_courses_block">

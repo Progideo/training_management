@@ -62,6 +62,7 @@ class TestCoursesPage(AttendanceCase, HttpCase):
                 return dashboard._trainer_view(delivery, dashboard._dashboard(delivery.id, state="confirmed")["rows"])
 
         current = view()
+        self.assertTrue(current["instructor"], "the session trainer is shown as leading the training")
         row = current["agenda"][0]
         self.assertTrue(row["periods"])
         self.assertEqual(row["periods"][0]["heading"], "%s:" % row["periods"][0]["label"])

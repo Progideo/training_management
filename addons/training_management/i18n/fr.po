@@ -16702,3 +16702,23 @@ msgstr "%(label)s :"
 #: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
 msgid "no participant expected"
 msgstr "aucun participant attendu"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
+msgid "Participant name"
+msgstr "Nom du participant"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
+msgid "Search"
+msgstr "Rechercher"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
+msgid "Show all participants"
+msgstr "Afficher tous les participants"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
+msgid "No participant matches this search."
+msgstr "Aucun participant ne correspond à cette recherche."

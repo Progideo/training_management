@@ -405,14 +405,33 @@ class TestDashboardHttp(EvaluationCase, HttpCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn("no-store", response.headers.get("Cache-Control", ""))
         self.assertIn(assignment.enrollment_id.participant_id.name, response.text)
-        self.assertIn("dashboard_state", response.text)
+        self.assertIn("dashboard_name", response.text)
+        self.assertNotIn("dashboard_state", response.text)
         assignment.delivery_id.write({"evaluation_instructor_ids": [Command.clear()]})
         self.assertEqual(self.url_open(url).status_code, 404)
 
-    def test_invalid_period_is_explained_without_disclosing_an_unauthorized_delivery(self):
+    def test_participant_search_by_name_keeps_follow_up_filter(self):
         assignment, _grant = self.assigned_evaluation()
         self.authenticate(self.portal_b.login, self.portal_b.login)
-        url = "/my/training-dashboard/%s?start=2027-02-01&end=2027-01-01" % assignment.delivery_id.id
+        name = assignment.enrollment_id.participant_id.name
+        base = "/my/training-dashboard/%s" % assignment.delivery_id.id
+        found = self.url_open(base + "?name=" + name.split()[0].lower()).text
+        self.assertIn(name, found)
+        self.assertIn('href="%s#training-participants"' % base, found, "a link shows all participants again")
+        missing = self.url_open(base + "?name=zz-no-such-participant").text
+        self.assertNotIn("<summary", missing)
+        self.assertIn('href="%s#training-participants"' % base, missing)
+        service = self.env["training.dashboard.service"].with_user(self.portal_b)
+        self.assertEqual(service._dashboard(assignment.delivery_id.id, name="zz-no-such-participant")["population"], 0)
+        self.assertEqual(
+            service._dashboard(assignment.delivery_id.id, name=name.upper())["population"],
+            service._dashboard(assignment.delivery_id.id)["population"],
+        )
+
+    def test_invalid_filter_is_explained_without_disclosing_an_unauthorized_delivery(self):
+        assignment, _grant = self.assigned_evaluation()
+        self.authenticate(self.portal_b.login, self.portal_b.login)
+        url = "/my/training-dashboard/%s?issue=unknown" % assignment.delivery_id.id
         response = self.url_open(url)
         self.assertEqual(response.status_code, 400)
         from lxml import html
@@ -420,13 +439,10 @@ class TestDashboardHttp(EvaluationCase, HttpCase):
         document = html.fromstring(response.content)
         language = document.get("lang", "en-US").replace("-", "_")
         message = (
-            self.env["training.dashboard.service"]
-            .with_context(lang=language)
-            .env._("The end of the period must follow its start.")
+            self.env["training.dashboard.service"].with_context(lang=language).env._("Choose a valid dashboard filter.")
         )
         self.assertIn(message, document.xpath("string(//p[@role='alert'])"))
         self.assertIn('role="alert"', response.text)
-        self.assertIn('value="2027-02-01"', response.text)
         self.assertNotIn(assignment.enrollment_id.participant_id.name, response.text)
         self.assertIn("no-store", response.headers.get("Cache-Control", ""))
         assignment.delivery_id.write({"evaluation_instructor_ids": [Command.clear()]})
