@@ -267,7 +267,9 @@ class AttendanceMatrixPortal(http.Controller):
                         raise ValidationError(request.env._("Sign the attendance sheet from the last half-day on."))
                     count = confirm_cells(rows, drawing=kwargs.get("drawing") or "")
                     return TrainingParticipantPortal._private(
-                        request.redirect(f"/my/training-dashboard/{delivery.id}/attendance?confirmed={count}#attendance-grid")
+                        request.redirect(
+                            f"/my/training-dashboard/{delivery.id}/attendance?confirmed={count}#attendance-grid"
+                        )
                     )
                 except ValidationError as exc:
                     error = str(exc)
@@ -296,9 +298,7 @@ class AttendanceMatrixPortal(http.Controller):
                         ],
                         "paper_url": f"/my/training-dashboard/{delivery.id}/attendance/paper"
                         if any(
-                            r["session_id"] in paper_sessions.ids
-                            and r["period_key"] != "legacy"
-                            and not r["history"]
+                            r["session_id"] in paper_sessions.ids and r["period_key"] != "legacy" and not r["history"]
                             for r in AttendancePortal()._all_rows(paper_sessions, enrollments)
                         )
                         else False,
@@ -405,7 +405,9 @@ class AttendanceMatrixPortal(http.Controller):
                         delivery.id, marks, upload.read() if upload else b"", upload.filename if upload else ""
                     )
                     return TrainingParticipantPortal._private(
-                        request.redirect(f"/my/training-dashboard/{delivery.id}/attendance?paper={count}#attendance-grid")
+                        request.redirect(
+                            f"/my/training-dashboard/{delivery.id}/attendance?paper={count}#attendance-grid"
+                        )
                     )
                 except ValidationError as exc:
                     error = str(exc)
@@ -492,7 +494,9 @@ class AttendanceMatrixPortal(http.Controller):
                         # A client representative sees the signatures of the employees of an authorized allocation.
                         company = request.env["training.company.service"]
                         allocation = presence.enrollment_id.sudo().allocation_id
-                        if not allocation or presence.enrollment_id not in company._employees(company._allocation(allocation.id)):
+                        if not allocation or presence.enrollment_id not in company._employees(
+                            company._allocation(allocation.id)
+                        ):
                             raise AccessError(request.env._("This attendance signature is unavailable.")) from None
                 data = event.signature
             if not data:

@@ -100,7 +100,9 @@ class TestCoursesPage(AttendanceCase, HttpCase):
             delivery.program_id.course_id.name or delivery.program_id.title or delivery.name,
         )
         self.assertTrue(
-            page.xpath(f"//section[@id='training-schedule']//a[starts-with(@href, '/my/training-dashboard/{delivery.id}/attendance')]")
+            page.xpath(
+                f"//section[@id='training-schedule']//a[starts-with(@href, '/my/training-dashboard/{delivery.id}/attendance')]"
+            )
         )
         self.assertTrue(page.xpath("//section[@id='training-todo']"))
         self.assertTrue(page.xpath("//section[@id='training-participants']//details"))

@@ -300,7 +300,6 @@ class TrainingCoursesMixin:
         return sorted(rows, key=lambda row: ({"ongoing": 0, "upcoming": 1, "done": 2}[row["kind"]], row["sort"]))
 
     def _course_session_rows(self, now):
-        from .attendance_matrix import AttendanceMatrixPortal  # noqa: PLC0415
         from .trainer_portal import TrainingTrainerPortal  # noqa: PLC0415
 
         env = request.env

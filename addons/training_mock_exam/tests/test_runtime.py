@@ -228,8 +228,17 @@ class TestSharedRuntime(MockCase):
                 }
             )
         )
-        ordering = self.env["survey.question"].with_user(self.author).create(
-            {"survey_id": exam.id, "title": "Fictional ordering", "answer_score": 2, "training_partial_credit": True}
+        ordering = (
+            self.env["survey.question"]
+            .with_user(self.author)
+            .create(
+                {
+                    "survey_id": exam.id,
+                    "title": "Fictional ordering",
+                    "answer_score": 2,
+                    "training_partial_credit": True,
+                }
+            )
         )
         ordering._configure_interaction("ordering", "One\nTwo\nThree\nFour")
         strict = (
