@@ -417,10 +417,10 @@ class TestDashboardHttp(EvaluationCase, HttpCase):
         base = "/my/training-dashboard/%s" % assignment.delivery_id.id
         found = self.url_open(base + "?name=" + name.split()[0].lower()).text
         self.assertIn(name, found)
-        self.assertIn("Show all participants", found)
+        self.assertIn('href="%s#training-participants"' % base, found, "a link shows all participants again")
         missing = self.url_open(base + "?name=zz-no-such-participant").text
         self.assertNotIn("<summary", missing)
-        self.assertIn("No participant matches this search.", missing)
+        self.assertIn('href="%s#training-participants"' % base, missing)
         service = self.env["training.dashboard.service"].with_user(self.portal_b)
         self.assertEqual(service._dashboard(assignment.delivery_id.id, name="zz-no-such-participant")["population"], 0)
         self.assertEqual(
