@@ -70,7 +70,7 @@ Autres actions et historiques
 Depuis l'espace personnel, retrouver :
 
 * **Mes parcours** : étapes, progression et conditions d'accès ;
-* **Mes présences** : déclarations par demi-journée, détaillées dans :doc:`presences` ;
+* **Signer ma présence** : émargement par demi-journée, détaillé dans :doc:`presences` ;
 * les examens blancs et **Mes tentatives**, détaillés dans :doc:`examens` ;
 * **Mes évaluations de formation**, détaillées dans :doc:`evaluations` ;
 * plans de mise en pratique, demandes de publication et réclamations,

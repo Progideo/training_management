@@ -11,7 +11,7 @@ valides. Aucun accès expiré, suspendu ou révoqué n’est rouvert. Le texte d
 confirmation est configurable. Les anciennes séances ne reçoivent aucune présence inventée à la mise à jour.
 
 Depuis « Mes formations », le participant authentifié confirme son statut présent ou absent par demi-journée
-écoulée et accepte le texte affiché. Le [parcours par demi-journée](review-experience-performance.md)
+commencée (voir [les écrans de l'espace personnel](espace-personnel-ecrans.md#présences)) et accepte le texte affiché. Le [parcours par demi-journée](review-experience-performance.md)
 définit le découpage, le regroupement des séances et la conservation des anciens intervalles. Le serveur conserve identité, séance, texte,
 méthode et date réelle de déclaration. Une déclaration tardive conserve son
 horodatage réel, sans antidatage ; les intervalles futurs ou hors séance sont refusés.
@@ -21,7 +21,7 @@ Un formulaire devenu périmé après modification du planning ou du texte est re
 le participant doit relire et confirmer les informations actualisées. L'empreinte
 du formulaire détecte ce changement ; elle ne donne aucun droit d'accès.
 
-Depuis ses séances affectées, le formateur contrôle les demi-journées écoulées, valide séparément et peut constater une absence sans déclaration.
+Le formateur confirme les déclarations de ses séances en signant une fois la feuille d'émargement, à partir de la dernière demi-journée ; depuis la séance, il peut constater une absence sans déclaration.
 Il ne valide ni sa propre présence ni une déclaration dont il est l'auteur.
 Une absence papier reste cochée au contrôle. En cas d'erreur, le choix de présence et le
 commentaire saisis sont conservés sur le seul formulaire concerné.
@@ -39,6 +39,8 @@ le coordinateur valide lui-même, avec motif et justificatif, sans contrôler sa
 
 Le coordinateur importe un papier signé depuis la séance en indiquant la personne,
 la demi-journée et la provenance ; ce dépôt attend le contrôle du formateur.
+Après la formation, le formateur ou le superviseur peut aussi saisir une fois la
+feuille papier collective, sans signature de sa part.
 Un fichier collectif reste réservé aux coordinateurs de la société exploitante :
 aucune diffusion aux autres participants ni au client.
 

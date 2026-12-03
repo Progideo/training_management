@@ -42,21 +42,25 @@
     },
     {
       "file": "source/images/examen-passation.jpg",
-      "captured_at_utc": "2026-11-01T10:49:10+00:00",
+      "captured_at_utc": "2026-12-03T22:16:32+00:00",
       "role": "Participant",
       "screen": "examen passation",
-      "sha256": "90d53c1101c929cfdb119cb931474b770c3fc09741cc611c846f414542e37a99",
+      "sha256": "9ff082388aae1750c7a5e0cc5d8371c45890bbc3e5e65e2ba48e8cf02a7a3cad",
       "data": "synthetic",
-      "retouched": false
+      "retouched": false,
+      "code_commit": "c1a2533",
+      "language": "fr"
     },
     {
       "file": "source/images/examen-resultat.jpg",
-      "captured_at_utc": "2026-11-01T10:49:28+00:00",
+      "captured_at_utc": "2026-12-03T22:16:32+00:00",
       "role": "Participant",
       "screen": "examen resultat",
-      "sha256": "b873d7756d72035e1cb2cd5361c409664489de02d0823bd0e52a0fb4a9596061",
+      "sha256": "90597728797aca340e42169a0ab112e97043e9366a71a7cb8a527a8c2e20f8e1",
       "data": "synthetic",
-      "retouched": false
+      "retouched": false,
+      "code_commit": "c1a2533",
+      "language": "fr"
     },
     {
       "file": "source/images/fiche-publique.jpg",
@@ -150,28 +154,28 @@
     },
     {
       "file": "source/images/signature-personnelle.png",
-      "capture_date": "2026-11-01",
       "role": "Participant portail",
-      "screen": "signature-personnelle",
-      "code_commit": "40fa7140c1eda3f0532aa55758d3a3ed458c29e7",
-      "sha256": "e0c256a453dbf27c358c656cf63213115fdad7ab3ff680cff29572ec7aff542d",
+      "screen": "signer-ma-presence",
+      "code_commit": "c1a2533",
+      "sha256": "4700ca97fb32c1ec3a54a0ae5733f6ed8191efe65dad48170d45388b723f1fb4",
       "data": "synthetic",
       "retouched": false,
-      "language": "en"
+      "language": "fr",
+      "captured_at_utc": "2026-12-03T22:16:32+00:00"
     },
     {
       "file": "source/images/tableau-presences-signe.png",
-      "capture_date": "2026-11-01",
       "role": "Formateur affecté",
-      "screen": "tableau-presences-signe",
-      "code_commit": "40fa7140c1eda3f0532aa55758d3a3ed458c29e7",
-      "sha256": "4119bc6b34427b4b80fb1061a79225646fb5c13da868f18dbd4db9607006a76e",
+      "screen": "grille-presences",
+      "code_commit": "c1a2533",
+      "sha256": "dec41a71926e4d4557f7f9bed27343027e811c6063f216bcd22f8235ced64d64",
       "data": "synthetic",
       "retouched": false,
-      "language": "en"
+      "language": "fr",
+      "captured_at_utc": "2026-12-03T22:16:32+00:00"
     }
   ],
   "chapter_code_commits": {
-    "presences": "8393622d9e8978f7f1baabf4efff10d4b56bb7f9"
+    "presences": "c1a2533"
   }
 }

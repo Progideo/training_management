@@ -30,11 +30,12 @@ Commencer et répondre
    la palette de questions pour naviguer.
 #. Utiliser **Marquer à revoir** pour signaler une question à reprendre et
    **Effacer la réponse** pour supprimer un choix.
-#. Contrôler les messages de sauvegarde, puis **Vérifier et remettre**.
-#. Relire le récapitulatif et confirmer la remise finale.
+#. Contrôler les messages de sauvegarde, puis **Terminer l'examen**.
+#. Relire le récapitulatif (répondues, sans réponse, à revoir) et cliquer sur
+   **Remettre mes réponses**.
 
 .. figure:: images/examen-passation.jpg
-   :alt: Question d'examen sur ordinateur avec temps restant, état de sauvegarde, marquage, effacement et navigation.
+   :alt: Question QCM à points partiels avec palette des questions, temps restant, état de sauvegarde, marquage et effacement.
    :width: 100%
 
    Navigation et sauvegarde des réponses pendant une tentative.
@@ -52,22 +53,29 @@ Rouvrir une tentative en cours reprend la même tentative ; cela n'en crée pas 
 Comprendre le score et la correction
 ------------------------------------
 
-Pour chaque question, l'ensemble exact des réponses attendues donne les points
-de la question ; une réponse partielle, inexacte ou absente donne zéro.
-Il n'y a ni crédit partiel ni pénalité. Le seuil s'applique au score avant
-l'arrondi d'affichage. Exemple : 18 points sur 24 donnent 75 % ; un seuil de
-75 % est atteint.
+Par défaut, une question rapporte ses points seulement si l'ensemble exact des
+réponses attendues est donné : tout ou rien. Cocher **Points partiels** sur la
+question (QCM, appariement, remise en ordre) pour accorder une partie des points :
 
-Après remise ou expiration, le résultat présente score, points, détail par
-thème et correction finale. Une section sans question évaluée reste non évaluée.
+* QCM : points × (bonnes cases cochées − mauvaises cases cochées) ÷ nombre de
+  bonnes réponses, jamais en dessous de zéro ;
+* appariement et ordre : points × lignes justes ÷ nombre de lignes.
+
+La consigne de la question indique la règle appliquée. Le seuil s'applique au
+score avant l'arrondi d'affichage. Exemple : 18 points sur 24 donnent 75 % ;
+un seuil de 75 % est atteint.
+
+Après remise ou expiration, le résultat présente score et seuil, les thèmes
+**À revoir**, la correction de chaque question et les résultats par thème. Sur
+téléphone, **Repasser l'examen blanc** figure juste sous le score. Une section sans question évaluée reste non évaluée.
 Les ressources de révision sont proposées seulement si leur accès est encore
 autorisé. Une révision motivée du résultat ajoute un historique sans effacer l'initial.
 
 .. figure:: images/examen-resultat.jpg
-   :alt: Résultat par thème et correction détaillée avec réponses choisies, réponses attendues et explication.
+   :alt: Corrigé avec score et seuil, thèmes à revoir, question partiellement juste, réponses attendues et résultats par thème.
    :width: 100%
 
-   Lire les points par thème et l'explication après remise.
+   Corrigé d'une tentative, avec une réponse partiellement juste.
 
 Repasser et consulter son historique
 ------------------------------------

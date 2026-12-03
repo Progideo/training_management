@@ -131,6 +131,7 @@ c5cfc7033533a76c98c1dd40ba09520014348d5766930ab57a19782ea2392068  docs/reference
 | S05 — supports privés, activités, progression et tutorat | [s05-private-materials.md](s05-private-materials.md) |
 | S06 — examens blancs, navigation et thèmes | [s06-mock-exams.md](s06-mock-exams.md) |
 | S07 — présences et émargement | [s07-attendance.md](s07-attendance.md), [tableau et signatures](s07-attendance-signatures.md) |
+| Écrans de l'espace personnel — examens, évaluation, présences | [espace-personnel-ecrans.md](espace-personnel-ecrans.md) |
 | S08 — attestations, preuves et clôture | [s08-closure-documents.md](s08-closure-documents.md) |
 | S09 — évaluations, retours et qualité (cadrage validé) | [s09-evaluations-quality.md](s09-evaluations-quality.md) |
 | S09.1 — évaluations nominatives et droits | [s091-evaluations.md](s091-evaluations.md) |
