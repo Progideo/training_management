@@ -136,6 +136,8 @@ class TrainingDashboardService(models.AbstractModel):
         ]
         return {
             "trainer": bool(led),
+            # The banner says "I lead" for the session trainer; delegated attendance control alone does not.
+            "instructor": bool(sessions.filtered(lambda s: s.instructor_id == user.partner_id)),
             "title": program.course_id.name or program.title or delivery.name,
             "dates": " – ".join(dict.fromkeys(dates)),
             "places": ", ".join(dict.fromkeys(row["location"] for row in agenda if row["location"])),
