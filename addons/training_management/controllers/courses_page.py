@@ -72,6 +72,7 @@ class TrainingCoursesMixin:
             if present
         ]
         paths = [self._course_path_row(path) for path in env["training.path.portal"]._rows()]
+        paths += contributions._path_rows()
         links = env["training.portal.navigation"]._links()
         tutoring = (
             [
