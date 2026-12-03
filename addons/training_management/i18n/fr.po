@@ -1942,6 +1942,7 @@ msgstr "Autorisation commerciale"
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.view_training_delivery_form
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
 msgid "Confirm"
 msgstr "Confirmer"
 
@@ -17215,6 +17216,7 @@ msgstr "Ouvert à la fin du module %(number)s"
 #. module: training_management
 #. odoo-python
 #: code:addons/training_management/controllers/attendance_matrix.py:0
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
 msgid "Absence declared"
 msgstr "Absence déclarée"
 
@@ -17258,6 +17260,7 @@ msgstr "Absence déclarée · à confirmer"
 #. module: training_management
 #. odoo-python
 #: code:addons/training_management/controllers/attendance_portal.py:0
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
 msgid "Absent · confirmed"
 msgstr "Absent · confirmé"
 
@@ -17493,3 +17496,30 @@ msgstr "Grille de présence"
 #: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
 msgid "Attendance validated per half-day."
 msgstr "Présences validées par demi-journée."
+
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/controllers/attendance_matrix.py:0
+msgid "Paper sheet received"
+msgstr "Feuille papier reçue"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+msgid "✓ Confirmed"
+msgstr "✓ Confirmée"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+msgid "To confirm"
+msgstr "À confirmer"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+msgid "Absence without declaration, invalidation or history, by session:"
+msgstr "Absence sans déclaration, invalidation ou historique, par séance :"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+msgid "Total per participant: hours confirmed by the trainer / hours planned."
+msgstr "Total par participant : heures confirmées par le formateur / heures prévues."

@@ -166,7 +166,11 @@ def attendance_grid(rows, people, *, start=None, view="week", confirm=False):
             "invalidated": env._("Invalidated"),
             "anomaly": env._("Anomaly"),
             "future": env._("Upcoming"),
-            "pending": env._("Absence declared") if absent else env._("Signed"),
+            "pending": env._("Absence declared")
+            if absent
+            else env._("Signed")
+            if data["signatures"]
+            else env._("Paper sheet received"),
             "paper": env._("Paper expected"),
             "declare": env._("To sign"),
         }[data["code"]]

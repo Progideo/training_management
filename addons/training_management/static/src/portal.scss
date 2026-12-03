@@ -179,3 +179,12 @@ body[class*="o_training_management"] {
     max-width: 22rem;
     img { width: 100%; height: 5rem; object-fit: contain; }
 }
+.o_training_attendance_signed {
+    display: flex;
+    flex-direction: column;
+    gap: .15rem;
+    img { width: 7.5rem; height: 2.5rem; object-fit: contain; object-position: left; }
+    + form { margin-top: .25rem; }
+}
+.o_training_attendance_signed_state { font-size: .75rem; color: #3d4653; }
+.o_training_attendance_signed_ok { color: #0f5132; font-weight: 700; }

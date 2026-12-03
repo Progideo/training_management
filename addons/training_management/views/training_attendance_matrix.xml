@@ -84,6 +84,14 @@
                                     <tr t-foreach="grid['lines']" t-as="line">
                                         <th scope="row" t-out="line['label']"/>
                                         <td t-foreach="line['cells']" t-as="cell">
+                                            <t t-set="signed" t-value="role != 'company' and cell['signatures'] and cell['code'] in ('pending', 'validated', 'absent', 'partial')"/>
+                                            <div t-if="signed" class="o_training_attendance_signed">
+                                                <img t-foreach="cell['signatures'][:1]" t-as="signature" t-att-src="'/my/training-attendance-signature/%s' % signature['id']" t-att-alt="signature['actor']" width="120" height="40" loading="lazy"/>
+                                                <span t-if="cell['code'] == 'validated'" class="o_training_attendance_signed_state o_training_attendance_signed_ok">✓ Confirmed</span>
+                                                <span t-elif="cell['code'] == 'absent'" class="o_training_attendance_signed_state">Absent · confirmed</span>
+                                                <span t-elif="cell['absent']" class="o_training_attendance_signed_state">Absence declared</span>
+                                                <span t-elif="not cell['confirmable']" class="o_training_attendance_signed_state">To confirm</span>
+                                            </div>
                                             <form t-if="cell['confirmable']" method="post" t-att-action="grid_url">
                                                 <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                                                 <input type="hidden" name="enrollment_id" t-att-value="cell['enrollment_id']"/>
@@ -91,16 +99,16 @@
                                                 <input type="hidden" name="signature_version" t-att-value="signature_version"/>
                                                 <input type="hidden" name="view" t-att-value="grid['view']"/>
                                                 <input type="hidden" name="start" t-att-value="grid['start']"/>
-                                                <button type="submit" class="o_training_attendance_chip o_training_attendance_confirm" t-att-disabled="not has_signature or None" t-att-title="cell['label']"><t t-out="cell['short']"/> · confirm</button>
+                                                <button type="submit" class="o_training_attendance_chip o_training_attendance_confirm" t-att-disabled="not has_signature or None" t-att-title="cell['label']"><t t-if="signed">Confirm</t><t t-else=""><t t-out="cell['short']"/> · confirm</t></button>
                                             </form>
-                                            <span t-else="" t-attf-class="o_training_attendance_chip o_training_attendance_#{cell['code']}" t-att-title="cell['label']" t-out="cell['short']"/>
+                                            <span t-elif="not signed" t-attf-class="o_training_attendance_chip o_training_attendance_#{cell['code']}" t-att-title="cell['label']" t-out="cell['short']"/>
                                         </td>
                                         <td class="text-nowrap small"><t t-out="line['present']"/> / <t t-out="line['planned']"/></td>
                                     </tr>
                                 </tbody>
                             </table>
                         </div>
-                        <p class="small mb-0 mt-3"><t t-if="role == 'company'">Attendance confirmed by the trainer counts in the total. Signatures and results stay private.</t><t t-else="">Signed: the participant signed, the trainer still confirms. Total: confirmed attendance out of planned hours.</t></p>
+                        <p class="small mb-0 mt-3"><t t-if="role == 'company'">Attendance confirmed by the trainer counts in the total. Signatures and results stay private.</t><t t-else="">Total per participant: hours confirmed by the trainer / hours planned.</t></p>
                     </section>
                     <div t-if="role == 'trainer'" class="d-flex flex-wrap gap-2 align-items-center">
                         <form t-if="grid['confirmable']" method="post" t-att-action="grid_url">
@@ -110,7 +118,7 @@
                             <input type="hidden" name="start" t-att-value="grid['start']"/>
                             <button type="submit" class="btn btn-primary rounded-0" t-att-disabled="not has_signature or None">Confirm all signed attendance (<t t-out="grid['confirmable']"/>)</button>
                         </form>
-                        <p t-if="paper_sessions" class="small mb-0">Paper sheet, absence or correction, by session:
+                        <p t-if="paper_sessions" class="small mb-0">Absence without declaration, invalidation or history, by session:
                             <t t-foreach="paper_sessions" t-as="paper"><a t-att-href="paper['url']" class="ms-1" t-out="paper['name']"/><t t-if="not paper_last"> · </t></t></p>
                     </div>
                 </div>
