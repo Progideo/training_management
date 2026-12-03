@@ -192,6 +192,12 @@ class TestCompanyPortal(PreparationCase, HttpCase):
         employees = detail.xpath("string(//section[@id='company-employees'])")
         self.assertIn(self.portal_b.partner_id.name, employees)
         self.assertTrue(detail.xpath("//section[@id='company-nominate']//form"))
+        # The shared attendance grid: read-only, only this client's allocation.
+        self.assertTrue(detail.xpath(f"//a[@href='/my/company-trainings/{allocation.id}/attendance']"))
+        grid = self.url_open(f"/my/company-trainings/{allocation.id}/attendance")
+        self.assertEqual(grid.status_code, 200)
+        self.assertFalse(html.fromstring(grid.content).xpath("//form[@method='post']"))
+        self.assertEqual(self.url_open(f"/my/company-trainings/{other.id}/attendance").status_code, 404)
 
     def test_variant_approval_version_history_and_client_isolation(self):
         delivery = self.delivery()

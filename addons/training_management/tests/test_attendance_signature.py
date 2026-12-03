@@ -118,8 +118,8 @@ class TestAttendanceSignatures(AttendanceCase, HttpCase):
         page = self.url_open(f"/my/trainings/{enrollment.id}/attendance")
         self.assertEqual(page.status_code, 200)
         tree = html.fromstring(page.content)
-        self.assertTrue(tree.xpath("//table[contains(@class,'tm_attendance_matrix')]//img"))
-        self.assertTrue(tree.xpath("//span[contains(@class,'tm_attendance_pending')]"))
+        # Signed, waiting for the trainer: the image stays on the session review page.
+        self.assertTrue(tree.xpath("//span[contains(@class,'o_training_attendance_pending')]"))
         response = self.url_open(path)
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.content, bytes(event.signature))
@@ -137,6 +137,35 @@ class TestAttendanceSignatures(AttendanceCase, HttpCase):
         enrollment.action_suspend_access(reason="Fictional revoked access")
         self.authenticate(self.portal.login, self.portal.login)
         self.assertEqual(self.url_open(path).status_code, 404)
+
+    def test_trainer_confirms_signed_half_days_from_the_shared_grid(self):
+        delivery, session, enrollment = self.scheduled()
+        self.sign(session, enrollment)
+        presence = self.env["training.attendance"].search([("enrollment_id", "=", enrollment.id)])
+        self.assertEqual(presence.state, "pending")
+        self.authenticate(self.portal.login, self.portal.login)
+        sign_page = html.fromstring(self.url_open(f"/my/trainings/{enrollment.id}/attendance").content)
+        self.assertTrue(sign_page.xpath("//span[contains(@class,'o_training_attendance_pending')]"))
+        self.authenticate(self.portal_b.login, self.portal_b.login)
+        path = f"/my/training-dashboard/{delivery.id}/attendance"
+        tree = html.fromstring(self.url_open(path + "?view=all").content)
+        cell = tree.xpath(f"//form[.//input[@name='period_key'][@value='{presence.period_key}']]")
+        self.assertEqual(len(cell), 1, "the signed half-day can be confirmed in the grid")
+        response = self.url_open(
+            path,
+            data={
+                "csrf_token": cell[0].xpath(".//input[@name='csrf_token']/@value")[0],
+                "enrollment_id": enrollment.id,
+                "period_key": presence.period_key,
+                "signature_version": 1,
+                "view": "all",
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(presence.state, "validated")
+        tree = html.fromstring(response.content)
+        self.assertFalse(tree.xpath("//button[contains(@class,'o_training_attendance_confirm')]"))
+        self.assertTrue(tree.xpath("//span[contains(@class,'o_training_attendance_validated')]"))
 
     def test_supervisor_read_only_and_assignment_removal(self):
         delivery, session, enrollment = self.scheduled()

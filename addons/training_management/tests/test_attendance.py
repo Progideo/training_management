@@ -859,9 +859,9 @@ class TestAttendanceHttp(AttendanceCase, HttpCase):
         self.assertEqual(response.status_code, 200)
         french = html.fromstring(response.content).get("lang", "en").startswith("fr")
         expected = (
-            "Votre déclaration est enregistrée. Contactez le coordinateur pour une correction."
+            "Présence signée. Le formateur la confirmera."
             if french
-            else "Your declaration is recorded. Contact the coordinator for a correction."
+            else "Attendance signed. The trainer will confirm it."
         )
         self.assertIn(expected, html.fromstring(response.content).text_content())
         self.env.invalidate_all()

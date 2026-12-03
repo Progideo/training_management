@@ -69,7 +69,7 @@ class TestCoursesPage(AttendanceCase, HttpCase):
         self.assertTrue(all(p["expected"] for p in row["periods"]), "expected participants drive the half-day status")
         self.assertEqual(row["expected"], len(row["periods"]), "one participant expected per half-day")
         self.assertEqual(row["to_review"], row["expected"])
-        self.assertEqual(current["control"][0]["attendance_url"], f"/my/training-sessions/{session.id}/attendance")
+        self.assertTrue(current["control"][0]["attendance_url"].startswith(f"/my/training-dashboard/{delivery.id}/attendance?start="))
         half = current["half_days"][enrollment.id]
         self.assertEqual(half["due"], len(row["periods"]))
         self.assertEqual({code for _label, code in half["lines"]}, {"missing"})
@@ -97,7 +97,7 @@ class TestCoursesPage(AttendanceCase, HttpCase):
             delivery.program_id.course_id.name or delivery.program_id.title or delivery.name,
         )
         self.assertTrue(
-            page.xpath(f"//section[@id='training-schedule']//a[@href='/my/training-sessions/{session.id}/attendance']")
+            page.xpath(f"//section[@id='training-schedule']//a[starts-with(@href, '/my/training-dashboard/{delivery.id}/attendance')]")
         )
         self.assertTrue(page.xpath("//section[@id='training-todo']"))
         self.assertTrue(page.xpath("//section[@id='training-participants']//details"))

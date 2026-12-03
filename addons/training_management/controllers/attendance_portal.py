@@ -1,7 +1,7 @@
 from odoo import fields, http
 from odoo.exceptions import AccessError, MissingError, ValidationError
 from odoo.http import request
-from odoo.tools.misc import format_datetime
+from odoo.tools.misc import format_date, format_datetime
 
 from .material_portal import TrainingParticipantPortal
 from .portal_utils import session_navigation
@@ -39,20 +39,89 @@ class AttendancePortal(http.Controller):
                 self._draft(rows, post, trainer=False)
         except (AccessError, MissingError):
             raise request.not_found() from None
+        values = self._sign_values(enrollment, rows, raw_rows, post.get("period") or post.get("period_key"))
         return TrainingParticipantPortal._private(
             request.render(
-                "training_management.portal_attendance",
+                "training_management.portal_attendance_sign",
                 {
                     **self._table_values(raw_rows, trainer=False),
-                    "rows": rows,
+                    **values,
                     "error": error,
                     "saved": post.get("saved") == "1",
-                    "trainer": False,
                     "name": enrollment.delivery_id.name,
                     "attendance_back": f"/my/trainings/{enrollment.id}",
                 },
             )
         )
+
+    def _sign_values(self, enrollment, rows, raw_rows, wanted=None):
+        """The half-day to sign now, the others still to sign, and every half-day with its state."""
+        from .attendance_matrix import attendance_cell
+
+        env = request.env
+        delivery = enrollment.delivery_id
+        tz = delivery.timezone or env.user.tz or "UTC"
+        by_key = {}
+        for row in raw_rows:
+            by_key.setdefault(row["period_key"], []).append(row)
+        halfdays = []
+        for row in sorted(rows, key=lambda r: (r["start_at"], r["period_key"])):
+            if row["period_key"] == "legacy":
+                continue
+            half = row["period_key"][-2:]
+            day = format_date(env, row["start_at"].date(), date_format="EEE d MMM")
+            cell = attendance_cell(by_key.get(row["period_key"], []))
+            halfdays.append(
+                {
+                    **row,
+                    "day": day,
+                    "half": env._("morning") if half == "am" else env._("afternoon"),
+                    "half_title": env._("Morning") if half == "am" else env._("Afternoon"),
+                    "sign_label": env._("Sign the morning of %(day)s", day=day)
+                    if half == "am"
+                    else env._("Sign the afternoon of %(day)s", day=day),
+                    "hours": "%s – %s"
+                    % (
+                        format_datetime(env, row["start_at"], tz=tz, dt_format="HH:mm"),
+                        format_datetime(env, row["end_at"], tz=tz, dt_format="HH:mm"),
+                    ),
+                    "code": cell["code"],
+                    "status": {
+                        "validated": env._("Present · confirmed"),
+                        "absent": env._("Absent · confirmed"),
+                        "partial": env._("Partially confirmed"),
+                        "pending": env._("Absence declared · to confirm")
+                        if row["absent"]
+                        else env._("Signed · the trainer confirms"),
+                        "invalidated": env._("Declaration invalidated: sign again"),
+                        "anomaly": env._("Anomaly: contact the coordination"),
+                        "future": env._("Upcoming"),
+                        "paper": env._("Paper sheet"),
+                        "declare": env._("To sign"),
+                        "none": "—",
+                    }[cell["code"]],
+                    "signable": row["elapsed"]
+                    and not row["declared"]
+                    and row["mode"] != "paper"
+                    and not row["validated"],
+                }
+            )
+        signable = [h for h in halfdays if h["signable"]]
+        current = next((h for h in signable if h["period_key"] == wanted), signable[-1] if signable else None)
+        days = []
+        for item in halfdays:
+            if not days or days[-1]["day"] != item["day"]:
+                days.append({"day": item["day"], "halves": []})
+            days[-1]["halves"].append(item)
+        upcoming = next((h for h in halfdays if h["code"] == "future"), None)
+        return {
+            "current": current,
+            "others": [h for h in signable if h is not current],
+            "days": days,
+            "upcoming": upcoming,
+            "title": delivery.program_id.course_id.name or delivery.program_id.title or delivery.name,
+            "paper": any(h["mode"] == "paper" for h in halfdays),
+        }
 
     @http.route(
         "/my/training-sessions/<int:session_id>/attendance",
@@ -187,6 +256,12 @@ class AttendancePortal(http.Controller):
                 elapsed=all(r["elapsed"] for r in rows),
                 signatures=[sig for r in rows for sig in r["signatures"]],
                 schedule=[part for r in rows for part in r["schedule"]],
+                start_at=min(r["start_at"] for r in rows),
+                end_at=max(r["end_at"] for r in rows),
+                place=", ".join(dict.fromkeys(r["place"] for r in rows if r["place"])),
+                validated=all(r["validated"] for r in rows),
+                has_source=all(r["has_source"] for r in rows),
+                invalidated=any(r["invalidated"] for r in rows),
             )
             result.append(row)
         return result
@@ -290,6 +365,12 @@ class AttendancePortal(http.Controller):
                         ],
                         "start": format_datetime(request.env, period["start"], tz=session.timezone),
                         "end": format_datetime(request.env, period["end"], tz=session.timezone),
+                        "start_at": period["start"],
+                        "end_at": period["end"],
+                        "place": session.location or session.room_id.name or "",
+                        "session_mode": session.mode,
+                        "planned": (period["end"] - period["start"]).total_seconds() / 60,
+                        "controlled": session._control_partner() == request.env.user.partner_id,
                         "signatures": [
                             {
                                 "id": event.id,

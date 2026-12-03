@@ -105,7 +105,10 @@ class TrainingDashboardService(models.AbstractModel):
                 "expected": sum(p["expected"] for p in periods),
                 "to_review": sum(p["to_review"] for p in periods),
                 "review_labels": ", ".join(p["label"] for p in periods if p["to_review"]),
-                "attendance_url": "/my/training-sessions/%s/attendance" % session.id if session in led else "",
+                # The attendance grid of the training, on the week of this session; only the session trainer confirms.
+                "attendance_url": "/my/training-dashboard/%s/attendance?start=%s"
+                % (session.delivery_id.id, format_datetime(env, session.start_at, tz=tz, dt_format="yyyy-MM-dd")),
+                "led": session in led,
                 "today": session.start_at.date() <= now.date() <= session.end_at.date(),
                 "past": session.end_at < now,
             }
@@ -157,7 +160,7 @@ class TrainingDashboardService(models.AbstractModel):
                 }
                 for enrollment_id, lines in half_days.items()
             },
-            "control": [row for row in agenda if row["to_review"] and row["attendance_url"]],
+            "control": [row for row in agenda if row["to_review"] and row["led"]],
             "todo": {
                 "evaluation": len([r for r in rows if r["evaluation_pending"]]),
                 "feedback": len([r for r in rows if r["feedback_pending"]]),

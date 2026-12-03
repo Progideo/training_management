@@ -36,17 +36,85 @@
         </div>
         <p t-if="matrix['legacy']">Historical intervals are preserved separately; no half-day or signature is invented.</p>
     </template>
-    <template id="portal_attendance_matrix">
-        <t t-call="portal.portal_layout" additional_title.translate="Attendance">
-            <t t-call="training_management.portal_training_navigation"/>
-            <a t-att-href="attendance_back">Back to training</a><h1 t-out="name"/><h2>Attendance</h2>
-            <form method="get" class="d-flex flex-wrap gap-2 align-items-end mb-3">
-                <label>Starting date<input type="date" name="start" t-att-value="matrix['start']" class="form-control"/></label>
-                <label>Period<select name="view" class="form-select"><option value="day" t-att-selected="matrix['view'] == 'day'">Day</option><option value="week" t-att-selected="matrix['view'] == 'week'">Week</option><option value="all" t-att-selected="matrix['view'] == 'all'">All scheduled days</option></select></label>
-                <button class="btn btn-primary">Apply</button>
-            </form>
-            <t t-call="training_management.attendance_matrix_table"/>
-            <details t-if="matrix['legacy']"><summary>Historical attendance</summary><ul><li t-foreach="matrix['legacy']" t-as="item"><t t-out="item['participant']"/> — <t t-out="item['name']"/> — <t t-out="item['state']"/><a t-if="item['review_url']" t-att-href="item['review_url']"> View history</a></li></ul></details>
+    <template id="portal_attendance_grid" name="Attendance grid (trainer, supervisor, company)">
+        <t t-call="website.layout" additional_title.translate="Attendance">
+            <div id="wrap" class="o_training_attendance_page">
+                <section class="o_training_attendance_banner">
+                    <div class="container py-4"><div class="d-flex flex-wrap gap-4 align-items-end justify-content-between">
+                        <div class="d-flex flex-column gap-2">
+                            <nav aria-label="Training navigation" class="small"><a t-att-href="back_url" t-out="back_label"/> / <t t-out="name"/></nav>
+                            <h1 class="mb-0">Attendance</h1>
+                            <p class="mb-0" t-out="title"/>
+                        </div>
+                        <ul class="list-unstyled d-flex flex-wrap gap-2 mb-0 o_training_attendance_counters">
+                            <li t-if="role != 'company'" class="o_training_attendance_chip o_training_attendance_pending"><t t-out="grid['counters']['pending']"/> to review</li>
+                            <li class="o_training_attendance_chip o_training_attendance_declare"><t t-out="grid['counters']['declare']"/> to sign</li>
+                            <li class="o_training_attendance_chip o_training_attendance_anomaly"><t t-out="grid['counters']['anomaly']"/> anomaly(ies)</li>
+                        </ul>
+                    </div></div>
+                </section>
+                <div class="container py-4 d-flex flex-column gap-3">
+                    <div t-if="error" class="alert alert-danger rounded-0 mb-0" role="alert" t-out="error"/>
+                    <div t-if="confirmed" class="alert alert-success rounded-0 mb-0" role="status"><t t-out="confirmed"/> half-day(s) confirmed.</div>
+                    <div t-if="role == 'trainer' and not has_signature" class="alert alert-warning rounded-0 mb-0" role="status">Create your signature to confirm attendance: <a href="/my/training-signature">My signature</a></div>
+                    <section id="attendance-grid" class="o_training_attendance_box p-3" aria-labelledby="attendance-grid-title">
+                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                            <h2 id="attendance-grid-title" class="h5 mb-0"><t t-if="grid['view'] == 'all'">Whole training</t><t t-else="" t-out="grid['week_label']"/></h2>
+                            <nav class="d-flex flex-wrap gap-3 small" aria-label="Attendance period">
+                                <t t-if="grid['view'] == 'week'">
+                                    <a t-if="grid['previous']" t-att-href="'%s?start=%s' % (grid_url, grid['previous'])">← Previous week</a>
+                                    <a t-if="grid['next']" t-att-href="'%s?start=%s' % (grid_url, grid['next'])">Next week →</a>
+                                    <a t-att-href="grid_url + '?view=all'">Show the whole training</a>
+                                </t>
+                                <a t-else="" t-att-href="grid_url">Show by week</a>
+                            </nav>
+                        </div>
+                        <p t-if="not grid['columns']" class="mb-0">No half-day scheduled this week.</p>
+                        <div t-else="" class="table-responsive" tabindex="0" role="region" aria-labelledby="attendance-grid-title">
+                            <table class="table align-middle mb-0 o_training_attendance_grid">
+                                <thead>
+                                    <tr>
+                                        <th scope="col" rowspan="2">Participant</th>
+                                        <th t-foreach="grid['columns']" t-as="day" scope="colgroup" t-att-colspan="len(day['halves'])" class="o_training_attendance_day"><t t-out="day['label']"/><span class="d-block small fw-normal" t-out="day['mode']"/></th>
+                                        <th scope="col" rowspan="2">Total</th>
+                                    </tr>
+                                    <tr><t t-foreach="grid['columns']" t-as="day"><th t-foreach="day['halves']" t-as="half" scope="col" class="small fw-normal" t-out="half['label']"/></t></tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="grid['lines']" t-as="line">
+                                        <th scope="row" t-out="line['label']"/>
+                                        <td t-foreach="line['cells']" t-as="cell">
+                                            <form t-if="cell['confirmable']" method="post" t-att-action="grid_url">
+                                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                                <input type="hidden" name="enrollment_id" t-att-value="cell['enrollment_id']"/>
+                                                <input type="hidden" name="period_key" t-att-value="cell['key']"/>
+                                                <input type="hidden" name="signature_version" t-att-value="signature_version"/>
+                                                <input type="hidden" name="view" t-att-value="grid['view']"/>
+                                                <input type="hidden" name="start" t-att-value="grid['start']"/>
+                                                <button type="submit" class="o_training_attendance_chip o_training_attendance_confirm" t-att-disabled="not has_signature or None" t-att-title="cell['label']"><t t-out="cell['short']"/> · confirm</button>
+                                            </form>
+                                            <span t-else="" t-attf-class="o_training_attendance_chip o_training_attendance_#{cell['code']}" t-att-title="cell['label']" t-out="cell['short']"/>
+                                        </td>
+                                        <td class="text-nowrap small"><t t-out="line['present']"/> / <t t-out="line['planned']"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <p class="small mb-0 mt-3"><t t-if="role == 'company'">Attendance confirmed by the trainer counts in the total. Signatures and results stay private.</t><t t-else="">Signed: the participant signed, the trainer still confirms. Total: confirmed attendance out of planned hours.</t></p>
+                    </section>
+                    <div t-if="role == 'trainer'" class="d-flex flex-wrap gap-2 align-items-center">
+                        <form t-if="grid['confirmable']" method="post" t-att-action="grid_url">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <input type="hidden" name="signature_version" t-att-value="signature_version"/>
+                            <input type="hidden" name="view" t-att-value="grid['view']"/>
+                            <input type="hidden" name="start" t-att-value="grid['start']"/>
+                            <button type="submit" class="btn btn-primary rounded-0" t-att-disabled="not has_signature or None">Confirm all signed attendance (<t t-out="grid['confirmable']"/>)</button>
+                        </form>
+                        <p t-if="paper_sessions" class="small mb-0">Paper sheet, absence or correction, by session:
+                            <t t-foreach="paper_sessions" t-as="paper"><a t-att-href="paper['url']" class="ms-1" t-out="paper['name']"/><t t-if="not paper_last"> · </t></t></p>
+                    </div>
+                </div>
+            </div>
         </t>
     </template>
     <template id="portal_personal_signature">

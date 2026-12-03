@@ -114,3 +114,68 @@ body[class*="o_training_management"] {
     [id] { scroll-margin-top: 6rem; }
 }
 
+
+// Attendance: participant signing page and the grid shared by trainer, supervisor and company.
+.o_training_attendance_page {
+    .o_training_attendance_banner { background: var(--light, #f8f9fa); }
+    .o_training_attendance_box { border: 1px solid var(--border-color, #dee2e6); }
+    .o_training_attendance_box_main { border: 2px solid var(--primary, #0d6efd); }
+}
+.o_training_attendance_chip {
+    display: inline-block;
+    padding: .2rem .6rem;
+    font-size: .8rem;
+    font-weight: 700;
+    white-space: nowrap;
+    border: 1px solid transparent;
+    background: #eef1f5;
+    color: #3d4653;
+}
+.o_training_attendance_validated { background: #d1e7dd; color: #0f5132; }
+.o_training_attendance_absent { background: #e2e3e5; color: #2b2f33; }
+.o_training_attendance_partial { background: #e8f0e9; color: #1e6b34; border-color: #1e6b34; }
+.o_training_attendance_pending { background: #e7f0fb; color: #00509d; border-color: #00509d; }
+.o_training_attendance_declare { background: #fff3cd; color: #7a4d00; }
+.o_training_attendance_paper { background: #fff3cd; color: #7a4d00; border-style: dashed; border-color: #b45309; }
+.o_training_attendance_future, .o_training_attendance_none { background: transparent; color: #6c757d; font-weight: 400; }
+.o_training_attendance_anomaly, .o_training_attendance_invalidated { background: #f8d7da; color: #842029; }
+.o_training_attendance_confirm {
+    background: #00509d;
+    color: #fff;
+    border-color: #00509d;
+    cursor: pointer;
+    &:hover { background: #0b2545; }
+    &:disabled { opacity: .5; cursor: not-allowed; }
+}
+.o_training_attendance_grid {
+    th, td { border-color: var(--border-color, #dee2e6); }
+    thead th { background: var(--light, #f8f9fa); }
+    tbody th { font-weight: 700; white-space: nowrap; }
+    tbody th, thead tr:first-child th:first-child { position: sticky; left: 0; z-index: 1; background: #fff; }
+    thead tr:first-child th:first-child { background: var(--light, #f8f9fa); }
+    .o_training_attendance_day { border-left: 2px solid var(--border-color, #dee2e6); }
+}
+.o_training_attendance_choice {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    label {
+        display: inline-flex;
+        align-items: center;
+        min-height: 3rem;
+        padding: .5rem 1.25rem;
+        border: 2px solid var(--border-color, #dee2e6);
+        font-weight: 700;
+        cursor: pointer;
+        &:has(input:checked) { border-color: var(--dark, #0b2545); background: var(--dark, #0b2545); color: #fff; }
+        &:has(input:focus-visible) { outline: 3px solid var(--primary, #0d6efd); outline-offset: 2px; }
+    }
+}
+.o_training_attendance_signature_box {
+    border: 1px dashed var(--border-color, #adb5bd);
+    background: #fff;
+    padding: .5rem;
+    width: 100%;
+    max-width: 22rem;
+    img { width: 100%; height: 5rem; object-fit: contain; }
+}

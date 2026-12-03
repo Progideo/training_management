@@ -4,14 +4,14 @@ import { registry } from "@web/core/registry";
 export class TrainingAttendance extends Interaction {
     static selector = ".o_training_attendance_form";
     dynamicContent = {
-        "select[name=attendance]": { "t-on-change": this.updateWording },
+        "select[name=attendance], input[name=attendance]": { "t-on-change": this.updateWording },
     };
     start() { this.updateWording(); }
     updateWording() {
         const label = this.el.querySelector(".tm_attendance_wording");
         if (label) {
-            label.textContent = this.el.querySelector("[name=attendance]").value === "absent"
-                ? label.dataset.absent : label.dataset.present;
+            const choice = this.el.querySelector("input[name=attendance]:checked, select[name=attendance]");
+            label.textContent = choice?.value === "absent" ? label.dataset.absent : label.dataset.present;
         }
     }
 }

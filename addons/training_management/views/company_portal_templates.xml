@@ -118,6 +118,7 @@
                                         </tbody>
                                     </table>
                                 </div>
+                                <p t-if="view['employees']" class="mb-2"><a t-att-href="'/my/company-trainings/%s/attendance' % allocation_id" class="btn btn-outline-primary rounded-0">Attendance by half-day</a></p>
                                 <p class="small mb-0">Answers and scores remain private; you see attendance, progress and documents.</p>
                             </section>
                             <section id="company-schedule" class="o_training_courses_block">
