@@ -43,6 +43,7 @@ from . import training_security
 from . import training_public_catalogue
 
 from . import training_company_portal
+from . import training_company_view
 from . import training_intra_version
 
 from . import training_mail_identity

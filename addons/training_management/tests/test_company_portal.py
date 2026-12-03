@@ -154,6 +154,45 @@ class TestCompanyPortal(PreparationCase, HttpCase):
         with self.assertRaises(ValidationError):
             doc.write({"data": BinaryBytes(b"%PDF-changed")})
 
+    def test_company_page_lists_trainings_and_employees_without_results(self):
+        delivery, session = self.planned(capacity=20)
+        allocation = self.lot(delivery)
+        other = self.lot(delivery, customer_id=self.client_b.id, source_reference="CLIENT-B", quantity=1)
+        self.grant(allocation)
+        self.enrollment(
+            delivery,
+            allocation_id=allocation.id,
+            free_reason=False,
+            participant_id=self.portal_b.partner_id.id,
+            user_id=self.portal_b.id,
+        )
+        # Core TM cannot confirm a commercial allocation: the enrollment stays requested and is listed with its status.
+        service = self.env["training.company.service"].with_user(self.portal)
+        overview = service._overview()
+        self.assertEqual(len(overview["trainings"]), 1)
+        row = overview["trainings"][0]
+        self.assertEqual(row["kind"], "upcoming")
+        self.assertTrue(row["url"].startswith(f"/my/company-trainings/{allocation.id}"))
+        self.assertNotIn(f"/my/company-trainings/{other.id}", str(overview))
+        view = service._company_training(allocation)
+        self.assertEqual([e["name"] for e in view["employees"]], [self.portal_b.partner_id.name])
+        self.assertEqual(view["employees"][0]["state"], "Requested")
+        self.assertEqual((view["employees"][0]["present"], view["employees"][0]["due"]), (0, 0))
+        self.assertIsNone(view["employees"][0]["progress"], "no required activity, no progress figure")
+        self.assertNotIn("score", str(view["employees"][0]))
+        self.assertEqual([s["name"] for s in view["agenda"]], [session.name])
+        self.authenticate(self.portal.login, self.portal.login)
+        page = html.fromstring(self.url_open("/my/company-trainings").content)
+        self.assertTrue(
+            page.xpath(
+                f"//section[@id='company-trainings']//a[starts-with(@href, '/my/company-trainings/{allocation.id}')]"
+            )
+        )
+        detail = html.fromstring(self.url_open(f"/my/company-trainings/{allocation.id}").content)
+        employees = detail.xpath("string(//section[@id='company-employees'])")
+        self.assertIn(self.portal_b.partner_id.name, employees)
+        self.assertTrue(detail.xpath("//section[@id='company-nominate']//form"))
+
     def test_variant_approval_version_history_and_client_isolation(self):
         delivery = self.delivery()
         allocation = self.lot(delivery)

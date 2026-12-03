@@ -2526,7 +2526,6 @@ msgstr "Confirmer toutes les places"
 msgid "Named Participants"
 msgstr "Participants nominatifs"
 
-
 #. module: training_management_sale
 #: model:ir.model,name:training_management_sale.model_training_session_confirmation_notice
 msgid "Session Registration Confirmation Email"
@@ -2810,3 +2809,18 @@ msgstr "heure de %s"
 #: code:addons/training_management_sale/models/session_confirmation_notice.py:0
 msgid "MMMM d, y 'at' h:mm a"
 msgstr "d MMMM y 'à' HH:mm"
+
+#. module: training_management_sale
+#: model_terms:ir.ui.view,arch_db:training_management_sale.company_trainings_request
+msgid "Request a training"
+msgstr "Demander une formation"
+
+#. module: training_management_sale
+#: model_terms:ir.ui.view,arch_db:training_management_sale.company_trainings_request
+msgid "A new intra session or additional seats?"
+msgstr "Une nouvelle session intra ou des places supplémentaires ?"
+
+#. module: training_management_sale
+#: model_terms:ir.ui.view,arch_db:training_management_sale.company_trainings_request
+msgid "Request a quote"
+msgstr "Demander un devis"
