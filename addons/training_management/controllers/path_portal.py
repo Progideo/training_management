@@ -27,12 +27,9 @@ class TrainingPathPortal(http.Controller):
 
     @http.route("/my/training-paths/<int:path_id>", type="http", auth="user", website=True, methods=["GET"])
     def path(self, path_id, **kwargs):
-        rows = request.env["training.path.portal"]._rows(path_id)
-        if not rows:
+        page = request.env["training.path.portal"]._page(path_id)
+        if not page:
             raise request.not_found()
         return TrainingParticipantPortal._private(
-            request.render(
-                "training_management.portal_training_path",
-                {"path": rows[0]},
-            )
+            request.render("training_management.portal_training_path", {"path": page})
         )

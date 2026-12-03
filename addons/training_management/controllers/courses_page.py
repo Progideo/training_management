@@ -521,6 +521,8 @@ class TrainingCoursesMixin:
             summary["progress"] = "%s / %s" % (learning["complete"], learning["required"])
         return {
             "summary": summary,
+            # « Your path » appears only when this training is a module of a path.
+            "path": env["training.path.portal"]._context(enrollment),
             "next_session": self._training_next_session(sessions, tz, now),
             "page_todo": self._training_page_todo(enrollment, learning, now),
             "agenda": self._training_agenda(enrollment, sessions, tz),

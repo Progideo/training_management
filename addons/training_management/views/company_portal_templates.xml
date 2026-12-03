@@ -15,7 +15,7 @@
                                 <strong>Attendance <t t-out="overview['year']"/></strong>
                                 <span class="h3 mb-0"><t t-out="overview['year_rate']"/> %</span>
                             </div>
-                            <div class="progress rounded-0 my-2" role="progressbar" t-att-aria-valuenow="overview['year_rate']" aria-valuemin="0" aria-valuemax="100" style="height: .6rem;">
+                            <div class="progress rounded-0 my-2" role="progressbar" t-att-aria-valuenow="str(overview['year_rate'])" aria-valuemin="0" aria-valuemax="100" style="height: .6rem;">
                                 <div class="progress-bar" t-attf-style="width: #{overview['year_rate']}%"/>
                             </div>
                             <p class="small mb-0">All trainings combined</p>

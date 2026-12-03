@@ -1590,6 +1590,7 @@ msgstr "Créer le brouillon"
 #: model_terms:ir.ui.view,arch_db:training_management.view_quality_operation
 #: model_terms:ir.ui.view,arch_db:training_management.view_quality_export
 #: model_terms:ir.ui.view,arch_db:training_management.view_training_certificate_change
+#: model_terms:ir.ui.view,arch_db:training_management.view_attendance_delegate
 msgid "Cancel"
 msgstr "Annuler"
 
@@ -2278,6 +2279,7 @@ msgstr "Date de l’opération"
 #: model:ir.model.fields.selection,name:training_management.selection__training_delivery__state__ongoing
 #: code:addons/training_management/controllers/courses_page.py:0
 #: code:addons/training_management/models/training_company_view.py:0
+#: code:addons/training_management/models/training_path_portal.py:0
 msgid "Ongoing"
 msgstr "En cours"
 
@@ -4079,6 +4081,8 @@ msgstr "Indisponibilité"
 #: code:addons/training_management/controllers/courses_page.py:0
 #: model_terms:ir.ui.view,arch_db:training_management.company_training
 #: code:addons/training_management/models/training_company_view.py:0
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_path
+#: code:addons/training_management/models/training_path_portal.py:0
 msgid "Upcoming"
 msgstr "À venir"
 
@@ -5703,6 +5707,8 @@ msgstr "Arrivée (minutes après le début)"
 #: model_terms:ir.ui.view,arch_db:training_management.portal_training_finished
 #: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
 #: model_terms:ir.ui.view,arch_db:training_management.company_trainings
+#: model_terms:ir.ui.view,arch_db:training_management.company_training
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance
 msgid "Attendance"
 msgstr "Présences"
 
@@ -6667,6 +6673,8 @@ msgstr "Seul le responsable qualité affecté à ce dossier peut l’approuver."
 #. module: training_management
 #: model:ir.model.fields.selection,name:training_management.selection__training_closure__state__open
 #: model:ir.model.fields.selection,name:training_management.selection__training_feedback_campaign__state__open
+#. odoo-python
+#: code:addons/training_management/models/training_path_portal.py:0
 msgid "Open"
 msgstr "Ouvert"
 
@@ -9915,6 +9923,7 @@ msgstr "Dossiers sans justificatif requis manquant"
 #: model_terms:ir.ui.view,arch_db:training_management.company_training
 #. odoo-python
 #: code:addons/training_management/models/training_company_view.py:0
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_path
 msgid "Download"
 msgstr "Télécharger"
 
@@ -10896,6 +10905,8 @@ msgstr "B"
 #: model_terms:ir.ui.view,arch_db:training_management.public_programme
 #: model:ir.ui.menu,name:training_management.menu_training_catalogue
 #: model_terms:ir.ui.view,arch_db:training_management.session_date_subscriptions
+#: model_terms:ir.ui.view,arch_db:training_management.session_date_confirm
+#: model_terms:ir.ui.view,arch_db:training_management.session_date_unsubscribe
 msgid "Catalogue"
 msgstr "Catalogue"
 
@@ -12065,6 +12076,8 @@ msgstr "Prérequis :"
 #: model_terms:ir.ui.view,arch_db:training_management.portal_paths_from_trainings
 #: model_terms:ir.ui.view,arch_db:training_management.portal_training_paths
 #: model_terms:ir.ui.view,arch_db:training_management.portal_training_path
+#. odoo-python
+#: code:addons/training_management/models/training_path_portal.py:0
 msgid "Open training"
 msgstr "Ouvrir la formation"
 
@@ -14857,6 +14870,8 @@ msgstr "Catalogue des formations"
 #: model_terms:ir.ui.view,arch_db:training_management.portal_training_finished
 #: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
 #: model_terms:ir.ui.view,arch_db:training_management.company_trainings
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_path
+#: model_terms:ir.ui.view,arch_db:training_management.company_training
 msgid "Training navigation"
 msgstr "Navigation des formations"
 
@@ -15296,6 +15311,7 @@ msgid "Previous Controller"
 msgstr "Contrôleur précédent"
 
 #. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.view_attendance_delegate
 msgid "Reassign"
 msgstr "Réaffecter"
 
@@ -15316,6 +15332,7 @@ msgid "Only a training coordinator may reassign attendance control."
 msgstr "Seul un coordinateur de formation peut réaffecter le contrôle des présences."
 
 #. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.view_attendance_delegate
 msgid "The schedule, declarations and decisions stay unchanged. Only the replacement can validate from now on. Without any available replacement, use Validate for an Unavailable Trainer in the attendance assistant."
 msgstr "Le planning, les déclarations et les décisions restent inchangés. Seul le remplaçant peut désormais valider. Si aucun remplaçant n’est disponible, utilisez « Valider pour un formateur indisponible » dans l’assistant de présences."
 
@@ -15858,6 +15875,7 @@ msgstr "J'anime"
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.portal_trainings
 #: model_terms:ir.ui.view,arch_db:training_management.company_trainings
+#: model_terms:ir.ui.view,arch_db:training_management.company_training
 msgid "My company"
 msgstr "Mon entreprise"
 
@@ -16061,6 +16079,8 @@ msgstr "Tous mes cours en ligne"
 #: model_terms:ir.ui.view,arch_db:training_management.portal_training_finished
 #: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
 #: model_terms:ir.ui.view,arch_db:training_management.company_trainings
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_path
+#: model_terms:ir.ui.view,arch_db:training_management.company_training
 msgid "My courses"
 msgstr "Mes formations"
 
@@ -16256,6 +16276,7 @@ msgstr "Activités"
 #: model_terms:ir.ui.view,arch_db:training_management.portal_training_follow_up
 #: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
 #: code:addons/training_management/models/training_company_view.py:0
+#: code:addons/training_management/models/training_path_portal.py:0
 msgid "View"
 msgstr "Consulter"
 
@@ -16509,6 +16530,8 @@ msgstr "Accessible à tout moment pour le formateur."
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
 #: model_terms:ir.ui.view,arch_db:training_management.company_trainings
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_path
+#: model_terms:ir.ui.view,arch_db:training_management.company_training
 msgid "A question?"
 msgstr "Une question ?"
 
@@ -16619,6 +16642,7 @@ msgstr "Envoyer la relance"
 #: model_terms:ir.ui.view,arch_db:training_management.company_trainings
 #. odoo-python
 #: code:addons/training_management/models/training_company_view.py:0
+#: model_terms:ir.ui.view,arch_db:training_management.company_training
 msgid "Documents"
 msgstr "Documents"
 
@@ -16777,16 +16801,19 @@ msgstr "Demandes de votre entreprise"
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.company_trainings
+#: model_terms:ir.ui.view,arch_db:training_management.company_training
 msgid "No document shared yet."
 msgstr "Aucun document partagé pour le moment."
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.company_trainings
+#: model_terms:ir.ui.view,arch_db:training_management.company_training
 msgid "Your company"
 msgstr "Votre entreprise"
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.company_trainings
+#: model_terms:ir.ui.view,arch_db:training_management.company_training
 msgid "Representative:"
 msgstr "Représentant :"
 
@@ -16802,11 +16829,15 @@ msgstr "collaborateur(s) formé(s) en"
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.company_trainings
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_path
+#: model_terms:ir.ui.view,arch_db:training_management.company_training
 msgid "Your message is sent to"
 msgstr "Votre message est envoyé à"
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.company_trainings
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_path
+#: model_terms:ir.ui.view,arch_db:training_management.company_training
 msgid "Send a message"
 msgstr "Envoyer un message"
 
@@ -16897,6 +16928,7 @@ msgstr "Attestation —"
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.company_training
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_path
 msgid "Issued on"
 msgstr "Délivrée le"
 
@@ -16994,3 +17026,160 @@ msgstr "Suivre"
 #, python-format
 msgid "Certificates — %(training)s (%(count)s)"
 msgstr "Attestations — %(training)s (%(count)s)"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
+msgid "participant(s) ·"
+msgstr "participant(s) ·"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
+msgid "<span class=\"visually-hidden\">Actions</span>"
+msgstr "<span class=\"visually-hidden\">Actions</span>"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training
+msgid "/ Module"
+msgstr "/ Module"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_path
+msgid "Module"
+msgstr "Module"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training
+msgid "View the path"
+msgstr "Voir le parcours"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_path
+msgid "Your path"
+msgstr "Votre parcours"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training
+msgid "of"
+msgstr "sur"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training
+msgid "· module"
+msgstr "· module"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.company_trainings
+msgid "/ My company"
+msgstr "/ Mon entreprise"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_path
+msgid "/ Path"
+msgstr "/ Parcours"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_path
+msgid "<strong>Progress</strong>"
+msgstr "<strong>Progression</strong>"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_path
+msgid "About"
+msgstr "Environ"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_path
+msgid "Certificate available"
+msgstr "Attestation disponible"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_path
+msgid "Continue: module"
+msgstr "Continuer : module"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_path
+msgid "Issued at the end of the training"
+msgstr "Délivrée à la fin de la formation"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_path
+msgid "My certificates"
+msgstr "Mes attestations"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_path
+msgid "My learning path"
+msgstr "Mon parcours"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_path
+msgid "Path modules"
+msgstr "Modules du parcours"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_path
+msgid "Path ·"
+msgstr "Parcours ·"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_path
+msgid "The modules open in order. Each training issues its own certificate."
+msgstr "Les modules s’ouvrent dans l’ordre. Chaque formation délivre sa propre attestation."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_path
+msgid "The order is recommended; prerequisites still apply. Each training issues its own certificate."
+msgstr "L’ordre est recommandé ; les prérequis s’appliquent toujours. Chaque formation délivre sa propre attestation."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_path
+msgid "h"
+msgstr "h"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_path
+msgid "h of training"
+msgstr "h de formation"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_path
+msgid "module(s)"
+msgstr "module(s)"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_path
+msgid "module(s) completed"
+msgstr "module(s) terminé(s)"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_path
+msgid "module(s) · about"
+msgstr "module(s) · environ"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training_path
+msgid "ongoing"
+msgstr "en cours"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_path_portal.py:0
+#, python-format
+msgid "%(count)s day(s)"
+msgstr "%(count)s jour(s)"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_path_portal.py:0
+msgid "Instructor-led training"
+msgstr "Formation avec formateur"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_path_portal.py:0
+#, python-format
+msgid "Opens at the end of module %(number)s"
+msgstr "Ouvert à la fin du module %(number)s"
