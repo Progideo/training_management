@@ -439,9 +439,7 @@ class TestDashboardHttp(EvaluationCase, HttpCase):
         document = html.fromstring(response.content)
         language = document.get("lang", "en-US").replace("-", "_")
         message = (
-            self.env["training.dashboard.service"]
-            .with_context(lang=language)
-            .env._("Choose a valid dashboard filter.")
+            self.env["training.dashboard.service"].with_context(lang=language).env._("Choose a valid dashboard filter.")
         )
         self.assertIn(message, document.xpath("string(//p[@role='alert'])"))
         self.assertIn('role="alert"', response.text)
