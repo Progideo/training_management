@@ -16691,3 +16691,14 @@ msgstr "non signé, à valider"
 #: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
 msgid "To correct: “Review attendance” in the schedule."
 msgstr "Pour corriger : « Contrôler les présences » dans l’agenda."
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_trainer_view.py:0
+msgid "%(label)s:"
+msgstr "%(label)s :"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
+msgid "no participant expected"
+msgstr "aucun participant attendu"

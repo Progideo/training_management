@@ -77,6 +77,7 @@ class TrainingDashboardService(models.AbstractModel):
                 result.append(
                     {
                         "label": label,
+                        "heading": env._("%(label)s:", label=label),
                         "started": period["start"] <= now,
                         "validated": done,
                         "absent": absent,

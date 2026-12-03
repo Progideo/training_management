@@ -64,6 +64,8 @@ class TestCoursesPage(AttendanceCase, HttpCase):
         current = view()
         row = current["agenda"][0]
         self.assertTrue(row["periods"])
+        self.assertEqual(row["periods"][0]["heading"], "%s:" % row["periods"][0]["label"])
+        self.assertTrue(all(p["expected"] for p in row["periods"]), "expected participants drive the half-day status")
         self.assertEqual(row["expected"], len(row["periods"]), "one participant expected per half-day")
         self.assertEqual(row["to_review"], row["expected"])
         self.assertEqual(current["control"][0]["attendance_url"], f"/my/training-sessions/{session.id}/attendance")
