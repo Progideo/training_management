@@ -72,6 +72,9 @@ class AttendancePortal(http.Controller):
             half = row["period_key"][-2:]
             day = format_date(env, row["start_at"].date(), date_format="EEE d MMM")
             cell = attendance_cell(by_key.get(row["period_key"], []))
+            # The participant sees what they signed, never the trainer's confirmation.
+            present_signature = next((s for s in cell["signatures"] if not s["absent"]), None)
+            absent = cell["code"] in ("absent", "pending", "validated") and row["absent"]
             halfdays.append(
                 {
                     **row,
@@ -86,19 +89,20 @@ class AttendancePortal(http.Controller):
                         format_datetime(env, row["start_at"], tz=tz, dt_format="HH:mm"),
                         format_datetime(env, row["end_at"], tz=tz, dt_format="HH:mm"),
                     ),
-                    "code": cell["code"],
-                    "status": {
-                        "validated": env._("Present · confirmed"),
-                        "absent": env._("Absent · confirmed"),
-                        "partial": env._("Partially confirmed"),
-                        "pending": env._("Absence declared · to confirm")
-                        if row["absent"]
-                        else env._("Signed · the trainer confirms"),
-                        "invalidated": env._("Declaration invalidated: sign again"),
+                    "code": "absent" if absent else "declare" if cell["code"] == "invalidated" else cell["code"],
+                    "signature_id": present_signature["id"] if present_signature and not absent else False,
+                    "status": env._("Absent")
+                    if absent
+                    else {
+                        "validated": env._("Present · paper sheet"),
+                        "partial": env._("Partially present"),
+                        "pending": env._("Present · paper sheet"),
+                        "invalidated": env._("To sign"),
                         "anomaly": env._("Anomaly: contact the coordination"),
                         "future": env._("Upcoming"),
                         "paper": env._("Paper sheet"),
                         "declare": env._("To sign"),
+                        "absent": env._("Absent"),
                         "none": "—",
                     }[cell["code"]],
                     "signable": row["started"]

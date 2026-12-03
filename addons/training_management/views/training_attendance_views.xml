@@ -216,7 +216,10 @@
                                             <tr t-foreach="day['halves']" t-as="item">
                                                 <th t-if="item_first" scope="rowgroup" t-att-rowspan="len(day['halves'])" class="text-nowrap"><span class="fw-bold" t-out="day['day']"/><span class="d-block small fw-normal" t-out="item['name']"/></th>
                                                 <td class="small text-nowrap" t-out="item['half_title']"/>
-                                                <td><span t-attf-class="o_training_attendance_chip o_training_attendance_#{item['code']}" t-out="item['status']"/></td>
+                                                <td>
+                                                    <img t-if="item['signature_id']" t-att-src="'/my/training-attendance-signature/%s' % item['signature_id']" alt="My signature" width="120" height="40" class="o_training_attendance_own_signature" loading="lazy"/>
+                                                    <span t-else="" t-attf-class="o_training_attendance_chip o_training_attendance_#{item['code']}" t-out="item['status']"/>
+                                                </td>
                                             </tr>
                                         </t>
                                     </tbody>

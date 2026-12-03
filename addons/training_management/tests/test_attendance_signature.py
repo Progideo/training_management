@@ -122,7 +122,7 @@ class TestAttendanceSignatures(AttendanceCase, HttpCase):
         self.assertEqual(page.status_code, 200)
         tree = html.fromstring(page.content)
         # Signed, waiting for the trainer: the image stays on the session review page.
-        self.assertTrue(tree.xpath("//span[contains(@class,'o_training_attendance_pending')]"))
+        self.assertTrue(tree.xpath("//img[contains(@class,'o_training_attendance_own_signature')]"))
         response = self.url_open(path)
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.content, bytes(event.signature))
@@ -148,7 +148,7 @@ class TestAttendanceSignatures(AttendanceCase, HttpCase):
         self.assertEqual(presence.state, "pending")
         self.authenticate(self.portal.login, self.portal.login)
         sign_page = html.fromstring(self.url_open(f"/my/trainings/{enrollment.id}/attendance").content)
-        self.assertTrue(sign_page.xpath("//span[contains(@class,'o_training_attendance_pending')]"))
+        self.assertTrue(sign_page.xpath("//img[contains(@class,'o_training_attendance_own_signature')]"))
         self.authenticate(self.portal_b.login, self.portal_b.login)
         path = f"/my/training-dashboard/{delivery.id}/attendance"
         tree = html.fromstring(self.url_open(path).content)

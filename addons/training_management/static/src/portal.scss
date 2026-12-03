@@ -197,3 +197,4 @@ body[class*="o_training_management"] {
 // Drawing only: a fresh signature, never a loaded image.
 .o_training_attendance_pad .o_web_sign_draw_button,
 .o_training_attendance_pad .o_web_sign_load_button { display: none; }
+.o_training_attendance_own_signature { width: 7.5rem; height: 2.5rem; object-fit: contain; object-position: left; }

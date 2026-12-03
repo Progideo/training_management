@@ -5675,6 +5675,7 @@ msgstr "Un formateur ne peut pas valider sa propre présence."
 #. odoo-python
 #: code:addons/training_management/controllers/attendance_matrix.py:0
 #: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_sign
+#: code:addons/training_management/controllers/attendance_portal.py:0
 msgid "Absent"
 msgstr "Absent"
 
@@ -17762,3 +17763,16 @@ msgstr "Contrôlez la présence une fois la demi-journée commencée."
 #: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
 msgid "<span>I certify that the attendance shown above is accurate.</span>"
 msgstr "<span>Je certifie l'exactitude des présences ci-dessus.</span>"
+
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/controllers/attendance_portal.py:0
+msgid "Present · paper sheet"
+msgstr "Présent · feuille papier"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/controllers/attendance_portal.py:0
+msgid "Partially present"
+msgstr "Présent en partie"
