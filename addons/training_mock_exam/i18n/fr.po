@@ -368,7 +368,7 @@ msgstr "Thème"
 #. module: training_mock_exam
 #: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_result
 msgid "This mock exam result does not guarantee success in an official exam."
-msgstr ""
+msgstr "Ce résultat d’examen blanc ne garantit aucune réussite à un examen officiel."
 "Ce résultat d’examen blanc ne garantit aucune réussite à un examen officiel."
 
 #. module: training_mock_exam
@@ -446,11 +446,6 @@ msgstr "bonne(s) réponse(s) sur"
 #: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_overview
 msgid "error(s) out of"
 msgstr "erreur(s) sur"
-
-#. module: training_mock_exam
-#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_result
-msgid "points. This mock exam result does not guarantee success in an official exam."
-msgstr "points. Ce résultat d’examen blanc ne garantit aucune réussite à un examen officiel."
 
 #. module: training_mock_exam
 #: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_result
@@ -688,3 +683,8 @@ msgstr "À faire"
 #: code:addons/training_mock_exam/models/service.py:0
 msgid "To pass"
 msgstr "À réussir"
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_result
+msgid "pts"
+msgstr "pts"

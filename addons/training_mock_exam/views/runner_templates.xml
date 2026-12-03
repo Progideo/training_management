@@ -101,7 +101,8 @@
           <div class="o_training_exam_bar_fill" t-attf-style="width: #{min(100, round(result['percentage'] or 0))}%" />
           <div class="o_training_exam_bar_threshold" t-attf-style="left: #{round(survey.scoring_success_min)}%" />
         </div>
-        <p class="small mb-0"><t t-out="len([q for q in result['questions'] if q['right']])" /> correct answer(s) out of <t t-out="len(result['questions'])" /> · <t t-out="result['points']" /> / <t t-out="result['maximum']" /> points. This mock exam result does not guarantee success in an official exam.</p>
+        <p class="small mb-0"><t t-out="len([q for q in result['questions'] if q['right']])" /> correct answer(s) out of <t t-out="len(result['questions'])" /> · <t t-out="result['points']" /> / <t t-out="result['maximum']" /> pts</p>
+        <p class="small mb-0">This mock exam result does not guarantee success in an official exam.</p>
         <t t-if="result['revisions']">
           <p class="small mb-0 mt-2">Initial result preserved: <t t-out="round(result['original_percentage'], 2)" /> %.</p>
           <ul class="small mb-0">
