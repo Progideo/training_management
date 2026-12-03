@@ -170,6 +170,7 @@
             <p class="small mb-0"><t t-out="len([q for q in result['questions'] if q['right']])" /> correct answer(s) out of <t t-out="len(result['questions'])" /> · <t t-out="result['points_label']" /> / <t t-out="result['maximum_label']" /> pts</p>
             <p t-if="any(q['partial'] for q in result['questions'])" class="small mb-0"><t t-out="len([q for q in result['questions'] if q['partial']])" /> partially correct answer(s).</p>
           </section>
+          <t t-if="can_retake" t-call="training_mock_exam.exam_retake" retake_id.f="exam-retake-phone" retake_class.f="d-lg-none bg-white w-100" />
         </div>
       </section>
       <div class="container py-4">
@@ -204,14 +205,7 @@
             </section>
           </div>
           <aside class="col-lg-4 d-flex flex-column gap-4">
-            <section t-if="can_retake" id="exam-retake" class="o_training_exam_box o_training_exam_box_main p-3" aria-labelledby="exam-retake-title">
-              <h2 id="exam-retake-title" class="h6">Retake the mock exam</h2>
-              <form t-att-action="back" method="post">
-                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
-                <button type="submit" class="btn btn-primary rounded-0">Confirm and retake the mock exam</button>
-                <p class="small mt-2 mb-0">Retaking starts a new attempt with the full duration. Previous results are preserved.</p>
-              </form>
-            </section>
+            <t t-if="can_retake" t-call="training_mock_exam.exam_retake" retake_id.f="exam-retake" retake_class.f="d-none d-lg-block" />
             <section class="o_training_exam_box p-3" aria-labelledby="exam-themes-title">
               <h2 id="exam-themes-title" class="h6">Results by theme</h2>
               <div class="table-responsive" role="region" aria-labelledby="exam-themes-title" tabindex="0">
@@ -244,6 +238,16 @@
         </div>
       </div>
     </div>
+  </template>
+  <template id="exam_retake" name="Retake the mock exam (correction)">
+    <section t-att-id="retake_id" t-attf-class="o_training_exam_box o_training_exam_box_main p-3 #{retake_class}" t-att-aria-labelledby="retake_id + '-title'">
+      <h2 t-att-id="retake_id + '-title'" class="h6">Retake the mock exam</h2>
+      <form t-att-action="back" method="post">
+        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
+        <button type="submit" class="btn btn-primary rounded-0">Confirm and retake the mock exam</button>
+        <p class="small mt-2 mb-0">Retaking starts a new attempt with the full duration. Previous results are preserved.</p>
+      </form>
+    </section>
   </template>
   <template id="exam_overview" name="Mock exam page">
     <t t-call="website.layout" additional_title="exam['title']">

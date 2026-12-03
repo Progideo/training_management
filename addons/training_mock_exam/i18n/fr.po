@@ -248,6 +248,7 @@ msgstr "Effacer la réponse"
 #: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_attempt
 #: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_result
 #: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_overview
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_retake
 msgid "Confirm and retake the mock exam"
 msgstr "Confirmer et repasser l’examen blanc"
 
@@ -331,6 +332,7 @@ msgstr "Résultats par thème"
 #. module: training_mock_exam
 #: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_attempt
 #: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_result
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_retake
 msgid ""
 "Retaking starts a new attempt with the full duration. Previous results are "
 "preserved."
@@ -890,5 +892,6 @@ msgstr "/ Corrigé"
 
 #. module: training_mock_exam
 #: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_result
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_retake
 msgid "Retake the mock exam"
 msgstr "Repasser l'examen blanc"
