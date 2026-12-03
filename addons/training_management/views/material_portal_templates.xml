@@ -193,7 +193,6 @@
                                 </div>
                                 <p t-if="sessions" class="mb-0 d-flex flex-wrap gap-3">
                                     <a t-att-href="'/my/trainings/%s/attendance' % learning['id']" class="btn btn-outline-primary rounded-0">My attendance</a>
-                                    <a href="/my/training-signature" class="btn btn-outline-primary rounded-0">My signature</a>
                                 </p>
                             </section>
                             <section id="training-materials-block" class="o_training_courses_block">

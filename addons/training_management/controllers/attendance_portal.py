@@ -19,10 +19,11 @@ class AttendancePortal(http.Controller):
             if request.httprequest.method == "POST":
                 try:
                     self._check_choice(post)
+                    # A new signature for each half-day: the saved drawing is never reused here.
                     service._sign_halfday(
                         enrollment.id,
                         post.get("period_key"),
-                        signature_version=post.get("signature_version"),
+                        drawing=post.get("drawing") or "",
                         absent=post.get("attendance") == "absent",
                         accepted=post.get("accepted") == "yes",
                         definition=post.get("definition"),
@@ -398,6 +399,7 @@ class AttendancePortal(http.Controller):
                         "reason": "",
                         "error": False,
                         "has_source": bool(sources),
+                        "paper_source": bool(sources.filtered(lambda e: e.kind == "paper")),
                         "invalidated": last.kind == "invalidation",
                         "elapsed": fields.Datetime.now() >= period["end"],
                         "can_review": enrollment.user_id != request.env.user

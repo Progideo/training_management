@@ -143,7 +143,7 @@ class TestHalfdayAttendance(AttendanceCase, HttpCase):
         self.assertEqual(len(forms), 1)
         self.assertFalse(forms[0].xpath(".//input[@name='start' or @name='end']"))
         payload = {item.get("name"): item.get("value", "") for item in forms[0].xpath(".//input[@type='hidden']")}
-        payload.update(accepted="yes", attendance="present")
+        payload.update(accepted="yes", attendance="present", drawing=self.signature_png)
         self.assertEqual(self.url_open(path, data=payload).status_code, 200)
         self.env.invalidate_all()
         self.assertEqual(len(self.env["training.attendance"].search([("enrollment_id", "=", enrollment.id)])), 2)

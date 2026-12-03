@@ -664,7 +664,7 @@ class TestAttendanceHttp(AttendanceCase, HttpCase):
         )
         self.assertEqual(page.xpath("//span[@class='tm_attendance_wording']/@data-absent"), [expected_absence])
         payload = {item.get("name"): item.get("value", "") for item in page.xpath("//form//input[@name]")}
-        payload.update(attendance="present", accepted="yes")
+        payload.update(attendance="present", accepted="yes", drawing=self.signature_png)
         self.assertEqual(self.url_open(path, data=payload).status_code, 200)
         self.env.invalidate_all()
         self.assertEqual(len(presence.event_ids.filtered(lambda e: e.kind == "declaration")), 1)
@@ -682,7 +682,7 @@ class TestAttendanceHttp(AttendanceCase, HttpCase):
         path = f"/my/trainings/{enrollment.id}/attendance"
         form = html.fromstring(self.url_open(path).content).xpath("//form[@method='post']")[0]
         payload = {item.get("name"): item.get("value", "") for item in form.xpath(".//input[@type='hidden']")}
-        payload.update(accepted="yes", attendance="present")
+        payload.update(accepted="yes", attendance="present", drawing=self.signature_png)
         session._apply_schedule({"start_hour": 8.5}, reason="Fictional schedule change")
         response = self.url_open(path, data=payload)
         self.env.invalidate_all()
@@ -702,7 +702,7 @@ class TestAttendanceHttp(AttendanceCase, HttpCase):
         response = self.url_open(path)
         form = html.fromstring(response.content).xpath("//form[@method='post']")[0]
         payload = {item.get("name"): item.get("value", "") for item in form.xpath(".//input[@type='hidden']")}
-        payload.update(accepted="yes", attendance="present")
+        payload.update(accepted="yes", attendance="present", drawing=self.signature_png)
         session._apply_schedule(
             {"attendance_wording": "Fictional changed confirmation text"}, reason="Fictional text change"
         )
@@ -848,7 +848,7 @@ class TestAttendanceHttp(AttendanceCase, HttpCase):
             path,
             data={
                 "csrf_token": csrf,
-                "signature_version": "1",
+                "drawing": self.signature_png,
                 "definition": definition,
                 "session_id": session.id,
                 "accepted": "yes",

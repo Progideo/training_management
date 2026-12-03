@@ -115,28 +115,19 @@ def hours_label(minutes):
     return "%s h %02d" % (hours, rest) if rest else "%s h" % hours
 
 
-def attendance_grid(rows, people, *, start=None, view="week", confirm=False):
+def attendance_grid(rows, people, *, confirm=False):
     """One line per participant, one column per half-day; the same grid for every role.
 
     ``confirm`` lets the viewer confirm the signed half-days of the sessions they control;
     everyone else reads the same states.
     """
     env = request.env
-    if view not in ("week", "all"):
-        raise ValueError("Invalid attendance period")
     rows = [row for row in rows if row["period_key"] != "legacy"]
     grouped = {}
     for row in rows:
         grouped.setdefault((row["enrollment_id"], row["period_key"]), []).append(row)
-    days = sorted({row["period_key"][:10] for row in rows})
-    first_day = date.fromisoformat(days[0]) if days else date.today()
-    today = date.today().isoformat()
-    # By default, the latest week already started: that is where signatures wait.
-    selected = date.fromisoformat(start) if start else date.fromisoformat(
-        max((d for d in days if d <= today), default=days[0] if days else today)
-    )
-    selected -= timedelta(days=selected.weekday())
-    shown = days if view == "all" else [d for d in days if selected <= date.fromisoformat(d) < selected + timedelta(days=7)]
+    # A training lasts a few days: every worked day is shown, whatever the weeks.
+    shown = sorted({row["period_key"][:10] for row in rows})
     modes = dict(env["training.session"]._fields["mode"]._description_selection(env))
     columns = []
     for day in shown:
@@ -175,6 +166,7 @@ def attendance_grid(rows, people, *, start=None, view="week", confirm=False):
             "declare": env._("To sign"),
         }[data["code"]]
         data.update(
+            paper=bool(cell_rows) and all(r.get("paper_source") for r in cell_rows),
             key=key,
             enrollment_id=enrollment_id,
             short=short,
@@ -205,17 +197,10 @@ def attendance_grid(rows, people, *, start=None, view="week", confirm=False):
                 "planned": hours_label(sum(r["planned"] for r in person_rows)),
             }
         )
-    weeks = sorted({(date.fromisoformat(d) - timedelta(days=date.fromisoformat(d).weekday())) for d in days})
     return {
         "columns": columns,
         "lines": lines,
         "counters": counters,
-        "view": view,
-        "start": selected.isoformat(),
-        "week_label": env._("Week of %(day)s", day=format_date(env, selected, date_format="d MMMM")),
-        "previous": max((w for w in weeks if w < selected), default=False),
-        "next": min((w for w in weeks if w > selected), default=False),
-        "first_day": first_day.isoformat(),
         "confirmable": sum(c["confirmable"] for line in lines for c in line["cells"]),
     }
 
@@ -275,9 +260,8 @@ class AttendanceMatrixPortal(http.Controller):
                         key=kwargs.get("period_key") or None,
                         signature_version=kwargs.get("signature_version"),
                     )
-                    query = "confirmed=%s&view=%s&start=%s" % (count, kwargs.get("view", "week"), kwargs.get("start", ""))
                     return TrainingParticipantPortal._private(
-                        request.redirect(f"/my/training-dashboard/{delivery.id}/attendance?{query}#attendance-grid")
+                        request.redirect(f"/my/training-dashboard/{delivery.id}/attendance?confirmed={count}#attendance-grid")
                     )
                 except ValidationError as exc:
                     error = str(exc)
@@ -286,11 +270,11 @@ class AttendanceMatrixPortal(http.Controller):
             grid = attendance_grid(
                 rows,
                 [{"id": e.id, "name": e.participant_id.name} for e in enrollments],
-                start=kwargs.get("start") or None,
-                view=kwargs.get("view", "week"),
                 confirm=True,
             )
             controlled = sessions.filtered(lambda s: s._control_partner() == request.env.user.partner_id)
+            attendance = request.env["training.attendance.service"]
+            paper_sessions = attendance._paper_sessions(delivery)
             return TrainingParticipantPortal._private(
                 request.render(
                     "training_management.portal_attendance_grid",
@@ -305,10 +289,20 @@ class AttendanceMatrixPortal(http.Controller):
                         "paper_sessions": [
                             {"name": s.name, "url": f"/my/training-sessions/{s.id}/attendance"} for s in controlled
                         ],
+                        "paper_url": f"/my/training-dashboard/{delivery.id}/attendance/paper"
+                        if any(
+                            r["session_id"] in paper_sessions.ids
+                            and r["period_key"] != "legacy"
+                            and not r["history"]
+                            for r in AttendancePortal()._all_rows(paper_sessions, enrollments)
+                        )
+                        else False,
+                        "paper_open": attendance._paper_open(paper_sessions),
                         "signature_version": signature.version or 0,
                         "has_signature": bool(signature.drawing),
                         "error": error,
                         "confirmed": kwargs.get("confirmed"),
+                        "paper_done": kwargs.get("paper"),
                     },
                 )
             )
@@ -332,8 +326,6 @@ class AttendanceMatrixPortal(http.Controller):
             grid = attendance_grid(
                 rows,
                 [{"id": e.id, "name": e.participant_id.name} for e in employees],
-                start=kwargs.get("start") or None,
-                view=kwargs.get("view", "week"),
             )
             return TrainingParticipantPortal._private(
                 request.render(
@@ -347,8 +339,11 @@ class AttendanceMatrixPortal(http.Controller):
                         "grid_url": f"/my/company-trainings/{allocation.id}/attendance",
                         "role": "company",
                         "paper_sessions": [],
+                        "paper_url": False,
                         "error": False,
                         "confirmed": False,
+                        "paper_done": False,
+                        "paper_open": False,
                     },
                 )
             )
@@ -358,6 +353,66 @@ class AttendanceMatrixPortal(http.Controller):
             return TrainingParticipantPortal._private(
                 request.make_response(request.env._("Choose a valid date and attendance period."), status=400)
             )
+
+    @http.route(
+        "/my/training-dashboard/<int:delivery_id>/attendance/paper",
+        type="http",
+        auth="user",
+        website=True,
+        methods=["GET", "POST"],
+    )
+    def paper_sheet(self, delivery_id, **post):
+        """Enter the signed paper sheet once, after the training: scan attached once, absences unticked."""
+        error = False
+        try:
+            dashboard = request.env["training.dashboard.service"]
+            attendance = request.env["training.attendance.service"]
+            delivery = dashboard._delivery(delivery_id)
+            sessions = attendance._paper_sessions(delivery)
+            if not sessions:
+                raise AccessError(request.env._("This attendance record is unavailable."))
+            enrollments = delivery.enrollment_ids.filtered(lambda e: e.state == "confirmed").sorted(
+                lambda e: e.participant_id.name or ""
+            )
+            rows = AttendancePortal()._all_rows(sessions, enrollments)
+            open_rows = [r for r in rows if r["period_key"] != "legacy" and r["elapsed"] and not r["history"]]
+            if request.httprequest.method == "POST":
+                try:
+                    upload = request.httprequest.files.get("sheet")
+                    marks = {
+                        (r["session_id"], r["enrollment_id"], r["period_key"]): f"present-{r['anchor']}" not in post
+                        for r in open_rows
+                    }
+                    count = attendance._record_paper_sheet(
+                        delivery.id, marks, upload.read() if upload else b"", upload.filename if upload else ""
+                    )
+                    return TrainingParticipantPortal._private(
+                        request.redirect(f"/my/training-dashboard/{delivery.id}/attendance?paper={count}#attendance-grid")
+                    )
+                except ValidationError as exc:
+                    error = str(exc)
+            grid = attendance_grid(rows, [{"id": e.id, "name": e.participant_id.name} for e in enrollments])
+            anchors = {(r["enrollment_id"], r["period_key"]): r["anchor"] for r in open_rows}
+            for line in grid["lines"]:
+                for cell in line["cells"]:
+                    cell["anchor"] = anchors.get((line["id"], cell["key"]))
+            return TrainingParticipantPortal._private(
+                request.render(
+                    "training_management.portal_attendance_paper",
+                    {
+                        "grid": grid,
+                        "title": delivery.program_id.course_id.name or delivery.program_id.title or delivery.name,
+                        "name": delivery.name,
+                        "grid_url": f"/my/training-dashboard/{delivery.id}/attendance",
+                        "paper_url": f"/my/training-dashboard/{delivery.id}/attendance/paper",
+                        "open": attendance._paper_open(sessions),
+                        "count": len(open_rows),
+                        "error": error,
+                    },
+                )
+            )
+        except (AccessError, MissingError):
+            raise request.not_found() from None
 
     @http.route("/my/training-signature", type="http", auth="user", website=True, methods=["GET", "POST"])
     def personal_signature(self, **post):
@@ -410,10 +465,17 @@ class AttendanceMatrixPortal(http.Controller):
                 if presence.enrollment_id.user_id == request.env.user:
                     request.env["training.learning.service"]._enrollment(presence.enrollment_id.id)
                 else:
-                    service = request.env["training.dashboard.service"]
-                    delivery = service._delivery(presence.session_id.delivery_id.id)
-                    if presence.session_id not in service._sessions(delivery):
-                        raise AccessError(request.env._("This attendance signature is unavailable."))
+                    try:
+                        service = request.env["training.dashboard.service"]
+                        delivery = service._delivery(presence.session_id.delivery_id.id)
+                        if presence.session_id not in service._sessions(delivery):
+                            raise AccessError(request.env._("This attendance signature is unavailable."))
+                    except AccessError:
+                        # A client representative sees the signatures of the employees of an authorized allocation.
+                        company = request.env["training.company.service"]
+                        allocation = presence.enrollment_id.sudo().allocation_id
+                        if not allocation or presence.enrollment_id not in company._employees(company._allocation(allocation.id)):
+                            raise AccessError(request.env._("This attendance signature is unavailable.")) from None
                 data = event.signature
             if not data:
                 raise AccessError(request.env._("This attendance signature is unavailable."))

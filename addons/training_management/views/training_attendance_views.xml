@@ -174,7 +174,7 @@
                                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                                     <input type="hidden" name="period_key" t-att-value="current['period_key']"/>
                                     <input type="hidden" name="definition" t-att-value="current['definition']"/>
-                                    <input type="hidden" name="signature_version" t-att-value="signature_version"/>
+                                    <input type="hidden" name="drawing"/>
                                     <fieldset>
                                         <legend class="h6 fw-bold">I was</legend>
                                         <div class="o_training_attendance_choice">
@@ -183,14 +183,14 @@
                                         </div>
                                     </fieldset>
                                     <div>
-                                        <p class="h6 fw-bold mb-2">My signature</p>
-                                        <div t-if="has_signature" class="o_training_attendance_signature_box"><img src="/my/training-signature/image" alt="My saved signature"/></div>
-                                        <p t-else="" class="mb-1">You have no signature yet.</p>
-                                        <a href="/my/training-signature" class="small"><t t-if="has_signature">Change my signature</t><t t-else="">Create my signature</t></a>
+                                        <p class="h6 fw-bold mb-1">Sign below</p>
+                                        <p class="small mb-2">A new signature for each half-day.</p>
+                                        <div class="o_training_attendance_pad"><owl-component name="training_management.PersonalSignature"/></div>
+                                        <p class="tm_attendance_drawing_missing small text-danger mt-1 mb-0" role="alert" hidden="hidden">Sign in the box to confirm this half-day.</p>
                                     </div>
                                     <label class="d-flex gap-2 align-items-start"><input type="checkbox" class="form-check-input mt-1" name="accepted" value="yes" required="required"/><span class="tm_attendance_wording" t-att-data-present="current['wording']" t-att-data-absent="absence_wording"><t t-if="current['absent']" t-out="absence_wording"/><t t-else="" t-out="current['wording']"/></span></label>
                                     <div>
-                                        <button class="btn btn-primary rounded-0 px-4 py-2" type="submit" t-att-disabled="not has_signature or None" t-out="current['sign_label']"/>
+                                        <button class="btn btn-primary rounded-0 px-4 py-2" type="submit" t-out="current['sign_label']"/>
                                     </div>
                                     <p class="small mb-0">Your signature attests your attendance for this half-day. The trainer confirms it afterwards.</p>
                                 </form>

@@ -188,3 +188,12 @@ body[class*="o_training_management"] {
 }
 .o_training_attendance_signed_state { font-size: .75rem; color: #3d4653; }
 .o_training_attendance_signed_ok { color: #0f5132; font-weight: 700; }
+.o_training_attendance_pad {
+    max-width: 30rem;
+    border: 1px solid var(--border-color, #dee2e6);
+    background: #fff;
+    padding: .5rem;
+}
+// Drawing only: a fresh signature, never a loaded image.
+.o_training_attendance_pad .o_web_sign_draw_button,
+.o_training_attendance_pad .o_web_sign_load_button { display: none; }

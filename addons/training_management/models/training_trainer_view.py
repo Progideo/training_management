@@ -105,9 +105,8 @@ class TrainingDashboardService(models.AbstractModel):
                 "expected": sum(p["expected"] for p in periods),
                 "to_review": sum(p["to_review"] for p in periods),
                 "review_labels": ", ".join(p["label"] for p in periods if p["to_review"]),
-                # The attendance grid of the training, on the week of this session; only the session trainer confirms.
-                "attendance_url": "/my/training-dashboard/%s/attendance?start=%s"
-                % (session.delivery_id.id, format_datetime(env, session.start_at, tz=tz, dt_format="yyyy-MM-dd")),
+                # The attendance grid of the training; only the session trainer confirms.
+                "attendance_url": "/my/training-dashboard/%s/attendance" % session.delivery_id.id,
                 "led": session in led,
                 "today": session.start_at.date() <= now.date() <= session.end_at.date(),
                 "past": session.end_at < now,

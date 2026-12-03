@@ -1591,6 +1591,7 @@ msgstr "Créer le brouillon"
 #: model_terms:ir.ui.view,arch_db:training_management.view_quality_export
 #: model_terms:ir.ui.view,arch_db:training_management.view_training_certificate_change
 #: model_terms:ir.ui.view,arch_db:training_management.view_attendance_delegate
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_paper
 msgid "Cancel"
 msgstr "Annuler"
 
@@ -2361,6 +2362,7 @@ msgstr "L’historique des opérations est immuable."
 #: model:ir.model.fields,field_description:training_management.field_training_publication_inspection__participant_id
 #: model_terms:ir.ui.view,arch_db:training_management.attendance_matrix_table
 #: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_paper
 msgid "Participant"
 msgstr "Participant"
 
@@ -4619,6 +4621,7 @@ msgstr "Aucun PDF privé disponible actuellement."
 #: model_terms:ir.ui.view,arch_db:training_management.portal_attendance
 #: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
 #: model_terms:ir.ui.view,arch_db:training_management.company_training
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
 msgid "No scheduled session."
 msgstr "Aucune séance planifiée."
 
@@ -5718,6 +5721,7 @@ msgstr "Arrivée (minutes après le début)"
 #: model_terms:ir.ui.view,arch_db:training_management.company_training
 #: model_terms:ir.ui.view,arch_db:training_management.portal_attendance
 #: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_paper
 msgid "Attendance"
 msgstr "Présences"
 
@@ -5770,6 +5774,7 @@ msgstr "Les présences de cette séance sont recueillies sur papier signé."
 #. module: training_management
 #. odoo-python
 #: code:addons/training_management/models/training_attendance.py:0
+#: code:addons/training_management/models/training_attendance_paper.py:0
 msgid "Attendance requires an active, non-cancelled scheduled session."
 msgstr "La présence exige une séance planifiée active et non annulée."
 
@@ -6042,6 +6047,7 @@ msgstr ""
 #. module: training_management
 #. odoo-python
 #: code:addons/training_management/models/training_attendance.py:0
+#: code:addons/training_management/models/training_attendance_paper.py:0
 msgid "The evidence file must not exceed 10 MB."
 msgstr "Le justificatif ne doit pas dépasser 10 Mo."
 
@@ -6054,6 +6060,7 @@ msgstr "Le formateur doit d’abord valider la présence."
 #. module: training_management
 #. odoo-python
 #: code:addons/training_management/models/training_attendance.py:0
+#: code:addons/training_management/models/training_attendance_paper.py:0
 msgid "This attendance record is unavailable."
 msgstr "Cette présence n’est pas accessible."
 
@@ -14573,6 +14580,7 @@ msgstr "Clé de demi-journée"
 #. odoo-python
 #: code:addons/training_management/controllers/attendance_matrix.py:0
 #: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_sign
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_paper
 msgid "Present"
 msgstr "Présent"
 
@@ -14892,6 +14900,7 @@ msgstr "Catalogue des formations"
 #: model_terms:ir.ui.view,arch_db:training_management.company_training
 #: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_sign
 #: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_paper
 msgid "Training navigation"
 msgstr "Navigation des formations"
 
@@ -17279,6 +17288,8 @@ msgstr "Déclaration invalidée : signez à nouveau"
 #. module: training_management
 #. odoo-python
 #: code:addons/training_management/controllers/attendance_portal.py:0
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_paper
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
 msgid "Paper sheet"
 msgstr "Feuille papier"
 
@@ -17483,6 +17494,7 @@ msgstr "← Semaine précédente"
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.company_training
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
 msgid "Attendance by half-day"
 msgstr "Présences par demi-journée"
 
@@ -17523,3 +17535,148 @@ msgstr "Absence sans déclaration, invalidation ou historique, par séance :"
 #: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
 msgid "Total per participant: hours confirmed by the trainer / hours planned."
 msgstr "Total par participant : heures confirmées par le formateur / heures prévues."
+
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_paper
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+msgid "Enter the paper sheet"
+msgstr "Saisir la feuille papier"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_paper
+msgid "The paper sheet is entered once, after the training."
+msgstr "La feuille papier se saisit une seule fois, après la formation."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_paper
+msgid "1. Scanned signed sheet"
+msgstr "1. Feuille signée scannée"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_paper
+msgid "PDF or image, 10 MB at most. The signatures are on this sheet: you do not sign."
+msgstr "PDF ou image, 10 Mo au plus. Les signatures figurent sur la feuille : vous ne signez pas."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_paper
+msgid "2. Present on the sheet"
+msgstr "2. Présents sur la feuille"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_paper
+msgid "Everyone is ticked present: untick the absences. Half-days already signed online are kept."
+msgstr "Tout le monde est coché présent : décochez les absents. Les demi-journées déjà signées en ligne sont conservées."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_paper
+msgid "Signed online"
+msgstr "Signée en ligne"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_paper
+msgid "Record the paper sheet ("
+msgstr "Enregistrer la feuille papier ("
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_paper
+msgid "half-day(s))"
+msgstr "demi-journée(s))"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_paper
+msgid "The paper sheet has been entered."
+msgstr "La feuille papier a été saisie."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_paper
+msgid "Back to attendance"
+msgstr "Retour aux présences"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+msgid "Paper sheet entered:"
+msgstr "Feuille papier saisie :"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+msgid "half-day(s)."
+msgstr "demi-journée(s)."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+msgid "· paper"
+msgstr "· papier"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+msgid "Enter the signed sheet once: attach the scan and untick the absences."
+msgstr "Saisissez la feuille signée une seule fois : joignez le scan et décochez les absents."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+msgid "Entered once, after the training."
+msgstr "Saisie une seule fois, après la formation."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+msgid "Quiz and exam results are never shown here; the total counts the hours confirmed by the trainer."
+msgstr "Les résultats aux quiz et examens n'apparaissent jamais ici ; le total compte les heures confirmées par le formateur."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_sign
+msgid "Sign below"
+msgstr "Signez ci-dessous"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_sign
+msgid "A new signature for each half-day."
+msgstr "Une nouvelle signature à chaque demi-journée."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_sign
+#. odoo-python
+#: code:addons/training_management/models/training_attendance_signature.py:0
+msgid "Sign in the box to confirm this half-day."
+msgstr "Signez dans le cadre pour confirmer cette demi-journée."
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_attendance_paper.py:0
+msgid "Only the trainer or supervisor of this training enters its paper sheet."
+msgstr "Seuls le formateur ou le superviseur de la formation saisissent sa feuille papier."
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_attendance_paper.py:0
+msgid "Enter the paper sheet once the training has ended."
+msgstr "Saisissez la feuille papier une fois la formation terminée."
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_attendance_paper.py:0
+msgid "Attach the scanned signed sheet."
+msgstr "Joignez la feuille signée scannée."
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_attendance_paper.py:0
+msgid "There is no half-day left to enter."
+msgstr "Il n'y a plus de demi-journée à saisir."
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_attendance_paper.py:0
+msgid "Signed paper sheet"
+msgstr "Feuille papier signée"
+
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_paper
+msgid "<span class=\"o_training_attendance_signed_state\">Signed online</span>"
+msgstr "<span class=\"o_training_attendance_signed_state\">Signée en ligne</span>"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_paper
+msgid "<span class=\"small\">PDF or image, 10 MB at most. The signatures are on this sheet: you do not sign.</span>"
+msgstr "<span class=\"small\">PDF ou image, 10 Mo au plus. Les signatures figurent sur la feuille : vous ne signez pas.</span>"
