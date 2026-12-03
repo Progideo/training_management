@@ -101,6 +101,17 @@ class FeedbackSurvey(models.Model):
                 raise ValidationError(self.env._("Use a distinct feedback questionnaire in its programme."))
 
 
+class FeedbackQuestion(models.Model):
+    _inherit = "survey.question"  # pylint: disable=consider-merging-classes-inherited  # feedback rating-scale labels
+
+    is_feedback_question = fields.Boolean(compute="_compute_is_feedback_question")
+
+    @api.depends("survey_id.training_feedback_id")
+    def _compute_is_feedback_question(self):
+        for question in self:
+            question.is_feedback_question = bool(question.survey_id.training_feedback_id)
+
+
 class FeedbackSpent(models.Model):
     _name = "training.feedback.spent"
     _description = "Private Anonymous Anti-Replay Ledger"

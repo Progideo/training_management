@@ -558,7 +558,7 @@ class TestFeedbackHTTP(FeedbackCase, HttpCase):
         ):
             self.assertEqual(self.url_open(path).status_code, 404)
         # Reload never reveals whether this invitation has submitted a response.
-        self.assert_portal_message(self.url_open(url), "Submit feedback", "Remettre le retour")
+        self.assert_portal_message(self.url_open(url), "Send my evaluation", "Envoyer mon évaluation")
         self.authenticate(self.portal.login, self.portal.login)
         self.assertEqual(self.url_open(url).status_code, 404)
 

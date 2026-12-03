@@ -1917,6 +1917,7 @@ msgstr "Commencer"
 
 #. module: training_management_survey
 #: model_terms:ir.ui.view,arch_db:training_management_survey.training_page_feedback_block
+#: model_terms:ir.ui.view,arch_db:training_management_survey.portal_feedback
 msgid "Evaluate the training"
 msgstr "Évaluer la formation"
 
@@ -1932,6 +1933,7 @@ msgstr "Consulter mon évaluation"
 
 #. module: training_management_survey
 #: model_terms:ir.ui.view,arch_db:training_management_survey.training_page_feedback_block
+#: model_terms:ir.ui.view,arch_db:training_management_survey.portal_feedback
 msgid "Until"
 msgstr "Jusqu'au"
 
@@ -1973,3 +1975,99 @@ msgstr "Formation « %(name)s »."
 #: model_terms:ir.ui.view,arch_db:training_management_survey.question_form
 msgid "Unticked: all or nothing, full points only for the exact answer. Ticked: each right box earns points and each wrong box cancels one (matching and ordering: points per right row), never below zero."
 msgstr "Décochée : tout ou rien, tous les points seulement pour la réponse exacte. Cochée : chaque bonne case rapporte des points et chaque mauvaise case en annule une (appariement et mise en ordre : des points par ligne juste), jamais sous zéro."
+
+
+#. module: training_management_survey
+#: model_terms:ir.ui.view,arch_db:training_management_survey.portal_feedback
+msgid "* Required answer"
+msgstr "* Réponse obligatoire"
+
+#. module: training_management_survey
+#: model_terms:ir.ui.view,arch_db:training_management_survey.portal_feedback
+msgid "After sending"
+msgstr "Après l'envoi"
+
+#. module: training_management_survey
+#: model_terms:ir.ui.view,arch_db:training_management_survey.portal_feedback
+msgid "Availability"
+msgstr "Disponibilité"
+
+#. module: training_management_survey
+#: model_terms:ir.ui.view,arch_db:training_management_survey.portal_feedback
+msgid "Open from"
+msgstr "Ouverte depuis le"
+
+#. module: training_management_survey
+#: model_terms:ir.ui.view,arch_db:training_management_survey.portal_feedback
+msgid "Open from the last half-day of the training, on"
+msgstr "Ouverte depuis la dernière demi-journée de la formation, le"
+
+#. module: training_management_survey
+#: model_terms:ir.ui.view,arch_db:training_management_survey.portal_feedback
+msgid "Send my evaluation"
+msgstr "Envoyer mon évaluation"
+
+#. module: training_management_survey
+#: model_terms:ir.ui.view,arch_db:training_management_survey.portal_feedback
+msgid "The button on the training page becomes « View my evaluation »: you find your answers here, without being able to change them."
+msgstr "Le bouton de la page de formation devient « Consulter mon évaluation » : vous retrouvez ici vos réponses, sans pouvoir les modifier."
+
+#. module: training_management_survey
+#: model_terms:ir.ui.view,arch_db:training_management_survey.portal_feedback
+msgid "This evaluation opens on"
+msgstr "Cette évaluation ouvre le"
+
+#. module: training_management_survey
+#: model_terms:ir.ui.view,arch_db:training_management_survey.portal_feedback
+msgid "Training navigation"
+msgstr "Navigation de la formation"
+
+#. module: training_management_survey
+#: model_terms:ir.ui.view,arch_db:training_management_survey.portal_feedback
+msgid "Your answers are anonymous: they cannot be shown to you again."
+msgstr "Vos réponses sont anonymes : elles ne peuvent pas vous être réaffichées."
+
+#. module: training_management_survey
+#: model_terms:ir.ui.view,arch_db:training_management_survey.portal_feedback
+msgid "Your answers are named: the training team may contact you if something did not suit you."
+msgstr "Vos réponses sont nominatives : l'équipe de formation peut revenir vers vous si quelque chose ne vous a pas convenu."
+
+#. module: training_management_survey
+#: model_terms:ir.ui.view,arch_db:training_management_survey.portal_feedback
+msgid "Your opinion on the training"
+msgstr "Votre avis sur la formation"
+
+#. module: training_management_survey
+#: model_terms:ir.ui.view,arch_db:training_management_survey.question_feedback_scale
+msgid "Label of the highest score"
+msgstr "Libellé de la note la plus haute"
+
+#. module: training_management_survey
+#: model_terms:ir.ui.view,arch_db:training_management_survey.question_feedback_scale
+msgid "Label of the lowest score"
+msgstr "Libellé de la note la plus basse"
+
+#. module: training_management_survey
+#: model_terms:ir.ui.view,arch_db:training_management_survey.question_feedback_scale
+msgid "Not satisfied at all"
+msgstr "Pas du tout satisfait"
+
+#. module: training_management_survey
+#: model_terms:ir.ui.view,arch_db:training_management_survey.question_feedback_scale
+msgid "Rating scale"
+msgstr "Échelle de notation"
+
+#. module: training_management_survey
+#: model_terms:ir.ui.view,arch_db:training_management_survey.question_feedback_scale
+msgid "Very satisfied"
+msgstr "Très satisfait"
+
+#. module: training_management_survey
+#: model_terms:ir.ui.view,arch_db:training_management_survey.question_feedback_scale
+msgid "With choices numbered 1 to 5 (or 0 to 10), the participant sees a rating scale. These labels appear under its two ends."
+msgstr "Avec des choix numérotés de 1 à 5 (ou de 0 à 10), le participant voit une échelle de notation. Ces libellés s'affichent sous ses deux extrémités."
+
+#. module: training_management_survey
+#: model:ir.model.fields,field_description:training_management_survey.field_survey_question__is_feedback_question
+msgid "Is Feedback Question"
+msgstr "Question d'évaluation"

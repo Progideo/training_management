@@ -1,4 +1,19 @@
 <odoo>
+    <record id="question_feedback_scale" model="ir.ui.view">
+        <field name="name">survey.question.training.feedback.scale</field>
+        <field name="model">survey.question</field>
+        <field name="inherit_id" ref="survey.survey_question_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <field name="is_feedback_question" invisible="1"/>
+                <group string="Rating scale" invisible="not is_feedback_question or question_type != 'simple_choice'">
+                    <p colspan="2" class="text-muted">With choices numbered 1 to 5 (or 0 to 10), the participant sees a rating scale. These labels appear under its two ends.</p>
+                    <field name="scale_min_label" string="Label of the lowest score" placeholder="Not satisfied at all"/>
+                    <field name="scale_max_label" string="Label of the highest score" placeholder="Very satisfied"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
     <record id="view_feedback_survey" model="ir.ui.view">
         <field name="name">training.feedback.survey</field>
         <field name="model">training.feedback</field>
@@ -29,30 +44,83 @@
         </t>
     </template>
     <template id="portal_feedback" name="Feedback Questionnaire">
-        <t t-call="portal.portal_layout" additional_title.translate="Feedback Questionnaire">
-        <t t-call="training_management.portal_training_navigation"/><a href="/my/trainings">My courses</a><h1 t-out="name"/>
-        <p><t t-out="purpose"/> — Deadline: <t t-out="due"/></p><p t-out="criteria"/>
-        <p t-if="anonymous">Anonymous collection. Individual response tracking is unavailable. Do not enter names, email addresses or identifying details in free text. Reminders are collective, even if you have already replied.</p>
-        <div t-if="message or error" id="feedback-message" tabindex="-1" autofocus="autofocus" t-att-role="'alert' if error else 'status'" t-att-class="'alert alert-danger' if error else 'alert alert-success'" t-out="error or message"/>
-        <form t-if="available and not completed" method="post" t-att-action="'/my/training-feedback/%s#feedback-message' % campaign_id">
-            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-            <fieldset t-foreach="questions" t-as="q" class="border p-3 mb-3"><legend t-out="q['title']"/><p t-if="q['required']">Required answer</p>
-            <t t-if="q['type'] in ('simple_choice', 'multiple_choice')"><label t-foreach="q['choices']" t-as="choice" class="d-block py-2"><input t-att-type="'radio' if q['type'] == 'simple_choice' else 'checkbox'" t-att-name="'q_%s' % q['id']" t-att-value="choice['id']" t-att-checked="str(choice['id']) in form_values.get('q_%s' % q['id'], [])"/> <span t-out="choice['label']"/></label></t>
-            <label t-else="" class="d-block">Your answer<textarea class="form-control" t-att-name="'q_%s' % q['id']" t-out="form_values.get('q_%s' % q['id'], [''])[0]"/></label></fieldset>
-            <button class="btn btn-primary mb-3" name="operation" value="submit" type="submit">Submit feedback</button> <button t-if="not anonymous" class="btn btn-secondary mb-3" name="operation" value="save" type="submit">Save and resume later</button>
-        </form><p t-if="not available and not completed">This feedback campaign is not open.</p>
-        <section t-if="completed and not anonymous" id="feedback-answers" class="border p-3 mb-3">
-            <h2 class="h4">My answers</h2>
-            <div t-foreach="questions" t-as="q" class="mb-3">
-                <p class="fw-bold mb-1" t-out="q['title']"/>
-                <t t-set="given" t-value="form_values.get('q_%s' % q['id'], [])"/>
-                <ul t-if="q['type'] in ('simple_choice', 'multiple_choice')" class="mb-0">
-                    <li t-foreach="q['choices']" t-as="choice" t-if="str(choice['id']) in given" t-out="choice['label']"/>
-                </ul>
-                <p t-else="" class="mb-0 text-break" style="white-space:pre-wrap" t-out="given[0] if given else ''"/>
+        <t t-call="website.layout" additional_title.translate="Evaluate the training">
+            <div id="wrap" class="o_training_exam_page o_training_feedback_page">
+                <section class="o_training_exam_banner">
+                    <div class="container py-4 d-flex flex-column gap-2">
+                        <nav aria-label="Training navigation" class="small o_not_editable">
+                            <a href="/my/trainings">My courses</a> /
+                            <t t-if="training"><a t-att-href="training['url']" t-out="training['name']"/> /</t>
+                            Evaluate the training
+                        </nav>
+                        <div class="d-flex flex-wrap gap-2"><span class="badge rounded-0 text-bg-light border" t-out="purpose"/></div>
+                        <h1 class="mb-0">Evaluate the training</h1>
+                        <p class="mb-0"><t t-if="training"><t t-out="training['title']"/><t t-if="training['dates']"> · <t t-out="training['dates']"/></t></t><t t-else="" t-out="name"/></p>
+                    </div>
+                </section>
+                <div class="container py-4">
+                    <div class="row g-4">
+                        <div class="col-lg-8 d-flex flex-column gap-4">
+                            <div t-if="message or error" id="feedback-message" tabindex="-1" autofocus="autofocus" t-att-role="'alert' if error else 'status'" t-att-class="'alert alert-danger rounded-0 mb-0' if error else 'alert alert-success rounded-0 mb-0'" t-out="error or message"/>
+                            <section t-if="available and not completed" id="feedback-form" class="o_training_exam_box o_training_exam_box_main p-3 p-lg-4" aria-labelledby="feedback-form-title">
+                                <h2 id="feedback-form-title" class="h5">Your opinion on the training</h2>
+                                <p t-if="anonymous" class="small">Anonymous collection. Individual response tracking is unavailable. Do not enter names, email addresses or identifying details in free text. Reminders are collective, even if you have already replied.</p>
+                                <p t-else="" class="small">Your answers are named: the training team may contact you if something did not suit you.</p>
+                                <form method="post" t-att-action="'/my/training-feedback/%s#feedback-message' % campaign_id" class="d-flex flex-column gap-4">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <fieldset t-foreach="questions" t-as="q" class="o_training_feedback_question">
+                                        <legend class="h6 fw-bold mb-2"><t t-out="q['title']"/><span t-if="q['required']" class="o_training_feedback_required" title="Required answer"> *</span></legend>
+                                        <t t-if="q['scale']">
+                                            <div class="o_training_feedback_scale">
+                                                <label t-foreach="q['choices']" t-as="choice" class="o_training_feedback_option"><input type="radio" class="visually-hidden" t-att-name="'q_%s' % q['id']" t-att-value="choice['id']" t-att-required="q['required'] or None" t-att-checked="str(choice['id']) in form_values.get('q_%s' % q['id'], [])"/><span t-out="choice['label']"/></label>
+                                            </div>
+                                            <div t-if="q['min_label'] or q['max_label']" class="o_training_feedback_ends small" aria-hidden="true"><span t-out="q['min_label']"/><span t-out="q['max_label']"/></div>
+                                        </t>
+                                        <div t-elif="q['type'] in ('simple_choice', 'multiple_choice')" class="d-flex flex-column gap-2">
+                                            <label t-foreach="q['choices']" t-as="choice" class="o_training_feedback_option o_training_feedback_option_wide"><input t-att-type="'radio' if q['type'] == 'simple_choice' else 'checkbox'" class="form-check-input mt-0" t-att-name="'q_%s' % q['id']" t-att-value="choice['id']" t-att-checked="str(choice['id']) in form_values.get('q_%s' % q['id'], [])"/><span t-out="choice['label']"/></label>
+                                        </div>
+                                        <textarea t-else="" class="form-control rounded-0" rows="4" t-att-name="'q_%s' % q['id']" t-att-aria-label="q['title']" t-out="form_values.get('q_%s' % q['id'], [''])[0]"/>
+                                    </fieldset>
+                                    <p t-if="any(q['required'] for q in questions)" class="small mb-0">* Required answer</p>
+                                    <div class="d-flex flex-wrap gap-2">
+                                        <button class="btn btn-primary rounded-0" name="operation" value="submit" type="submit">Send my evaluation</button>
+                                        <button t-if="not anonymous" class="btn btn-outline-primary rounded-0" name="operation" value="save" type="submit" formnovalidate="formnovalidate">Save and resume later</button>
+                                    </div>
+                                </form>
+                            </section>
+                            <section t-if="not available and not completed" class="o_training_exam_box p-3">
+                                <p t-if="upcoming" class="mb-0">This evaluation opens on <t t-out="opens"/>.</p>
+                                <p t-else="" class="mb-0">This feedback campaign is not open.</p>
+                            </section>
+                            <section t-if="completed and not anonymous" id="feedback-answers" class="o_training_exam_box p-3 p-lg-4" aria-labelledby="feedback-answers-title">
+                                <h2 id="feedback-answers-title" class="h5">My answers</h2>
+                                <div t-foreach="questions" t-as="q" class="py-2 border-top">
+                                    <p class="fw-bold mb-1" t-out="q['title']"/>
+                                    <t t-set="given" t-value="form_values.get('q_%s' % q['id'], [])"/>
+                                    <ul t-if="q['type'] in ('simple_choice', 'multiple_choice')" class="list-unstyled mb-0">
+                                        <li t-foreach="q['choices']" t-as="choice" t-if="str(choice['id']) in given"><t t-out="choice['label']"/><t t-if="q['scale']"> / <t t-out="q['choices'][-1]['label']"/></t></li>
+                                    </ul>
+                                    <p t-else="" class="mb-0 text-break" style="white-space:pre-wrap" t-out="given[0] if given else '—'"/>
+                                </div>
+                            </section>
+                        </div>
+                        <aside t-if="not completed" class="col-lg-4 d-flex flex-column gap-4">
+                            <section class="o_training_exam_box p-3" aria-labelledby="feedback-dates-title">
+                                <h2 id="feedback-dates-title" class="h6">Availability</h2>
+                                <p t-if="immediate" class="small">Open from the last half-day of the training, on <t t-out="opens"/>.</p>
+                                <p t-else="" class="small">Open from <t t-out="opens"/>.</p>
+                                <p class="mb-0"><strong>Until <t t-out="due_date"/></strong></p>
+                            </section>
+                            <section class="o_training_exam_banner p-3" aria-labelledby="feedback-after-title">
+                                <h2 id="feedback-after-title" class="h6">After sending</h2>
+                                <p t-if="anonymous" class="small mb-0">Your answers are anonymous: they cannot be shown to you again.</p>
+                                <p t-else="" class="small mb-0">The button on the training page becomes « View my evaluation »: you find your answers here, without being able to change them.</p>
+                            </section>
+                        </aside>
+                    </div>
+                </div>
             </div>
-        </section>
-    </t>
+        </t>
     </template>
     <template id="portal_feedback_summary" name="Feedback Summary">
         <t t-call="portal.portal_layout" additional_title.translate="Feedback Summary">

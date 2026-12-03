@@ -39,6 +39,18 @@ class TrainingPortalNavigation(models.AbstractModel):
         return links
 
     @api.private
+    def _feedback_opens(self, campaign, enrollment):
+        """A hot-satisfaction questionnaire opens at the last half-day of the training, never before the campaign."""
+        if campaign.purpose != "immediate" or not enrollment:
+            return campaign.opens_at
+        sessions = enrollment.sudo().delivery_id.session_ids.filtered(
+            lambda s: not s.cancelled and s.start_at and s.end_at
+        )
+        periods = [p for s in sessions for p in self.env["training.attendance.service"]._periods(s)]
+        last_half_day = max((p["start"] for p in periods), default=False)
+        return max(filter(None, (campaign.opens_at, last_half_day)))
+
+    @api.private
     def _training_page_extra(self, enrollment):
         """Satisfaction questionnaires of one training, opened from its last half-day."""
         values = super()._training_page_extra(enrollment)
@@ -59,17 +71,12 @@ class TrainingPortalNavigation(models.AbstractModel):
             )
             .filtered(lambda r: r._eligible())
         )
-        sessions = enrollment.sudo().delivery_id.session_ids.filtered(
-            lambda s: not s.cancelled and s.start_at and s.end_at
-        )
-        periods = [p for s in sessions for p in self.env["training.attendance.service"]._periods(s)]
-        last_half_day = max((p["start"] for p in periods), default=False)
         service = self.env["training.feedback.service"]
         now = fields.Datetime.now()
         tz = user.tz or enrollment.sudo().delivery_id.timezone or "UTC"
         rows = []
         for campaign in recipients.campaign_id.sorted(lambda c: (c.opens_at, c.id)):
-            opens = max(filter(None, (campaign.opens_at, last_half_day if campaign.purpose == "immediate" else False)))
+            opens = self._feedback_opens(campaign, enrollment)
             _answers, completed = service._own_answers(campaign)
             is_open = campaign.state == "open" and opens <= now <= campaign.due_at
             rows.append(
