@@ -48,8 +48,11 @@ class TestCoursesPage(AttendanceCase, HttpCase):
         tree = self.page(self.portal)
         self.assertFalse(tree.xpath(f"//a[@href='/my/trainings/{enrollment.id}/attendance']"))
         trainer = self.page(self.portal_b)
+        # The trainer's action opens the grid, where he signs the attendance sheet.
         self.assertTrue(
-            trainer.xpath(f"//section[@id='courses_todo']//a[@href='/my/training-sessions/{session.id}/attendance']")
+            trainer.xpath(
+                f"//section[@id='courses_todo']//a[@href='/my/training-dashboard/{session.delivery_id.id}/attendance']"
+            )
         )
         self.assertFalse(trainer.xpath("//section[@id='courses_trainings']"))
 

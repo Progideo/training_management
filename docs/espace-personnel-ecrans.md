@@ -64,6 +64,8 @@ et prévalent sur ces pages en cas d'écart.
   dernière demi-journée qu'il anime, sans date limite.
 - Cette signature confirme toutes les déclarations de ses séances.
   Absence constatée, invalidation et correction restent sur la page de la séance.
+- Dans « Mes cours », l'action « À signer » du formateur apparaît à partir de
+  ce moment, une par formation, et ouvre la grille.
 
 ### Papier et mixte
 

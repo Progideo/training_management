@@ -19,7 +19,7 @@ séparée de « Mon compte ».
   à valider, accompagnements) depuis chaque séance (`portal_session_more_links`),
   avec le tableau de suivi de la formation. Un tuteur a le bloc « J'accompagne ». Un superviseur ou un responsable qualité a le bloc « Je supervise » : une ligne par formation qui lui est explicitement attribuée, vers son tableau de suivi, et rien d'autre.
 - **« À faire maintenant »** : présences à signer (demi-journées commencées,
-  sans déclaration), présences signées à contrôler (formateur, 30 derniers jours),
+  sans déclaration), feuille d'émargement à signer (formateur, dès sa dernière demi-journée, séances des 30 derniers jours, vers la grille),
   évaluations ouvertes à remettre, évaluations remises à valider, plans de mise
   en pratique prévus. Chaque action renvoie à la page qui l'autorise. Un module
   ajoute ses actions en surchargeant `_courses_todo` du contrôleur participant.

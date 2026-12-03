@@ -15219,6 +15219,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/training_management/controllers/attendance_matrix.py:0
 #: code:addons/training_management/controllers/attendance_portal.py:0
+#: code:addons/training_management/controllers/courses_page.py:0
 msgid "To sign"
 msgstr "À signer"
 
@@ -16034,26 +16035,14 @@ msgstr "Signer"
 #. module: training_management
 #. odoo-python
 #: code:addons/training_management/controllers/courses_page.py:0
-msgid "To check"
-msgstr "À contrôler"
+msgid "Sign the attendance sheet: %(count)s signed half-days"
+msgstr "Signer la feuille d'émargement : %(count)s demi-journées signées"
 
 #. module: training_management
 #. odoo-python
 #: code:addons/training_management/controllers/courses_page.py:0
-msgid "Check %(count)s signed attendances"
-msgstr "Contrôler %(count)s présences signées"
-
-#. module: training_management
-#. odoo-python
-#: code:addons/training_management/controllers/courses_page.py:0
-msgid "Check 1 signed attendance"
-msgstr "Contrôler 1 présence signée"
-
-#. module: training_management
-#. odoo-python
-#: code:addons/training_management/controllers/courses_page.py:0
-msgid "Check"
-msgstr "Contrôler"
+msgid "Sign the attendance sheet: 1 signed half-day"
+msgstr "Signer la feuille d'émargement : 1 demi-journée signée"
 
 #. module: training_management
 #. odoo-python
