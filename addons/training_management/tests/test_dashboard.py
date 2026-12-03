@@ -421,7 +421,7 @@ class TestDashboardHttp(EvaluationCase, HttpCase):
         missing = self.url_open(base + "?name=zz-no-such-participant").text
         self.assertNotIn("<summary", missing)
         self.assertIn("No participant matches this search.", missing)
-        service = self.dashboard(self.portal_b)
+        service = self.env["training.dashboard.service"].with_user(self.portal_b)
         self.assertEqual(service._dashboard(assignment.delivery_id.id, name="zz-no-such-participant")["population"], 0)
         self.assertEqual(
             service._dashboard(assignment.delivery_id.id, name=name.upper())["population"],
