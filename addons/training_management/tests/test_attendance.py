@@ -217,6 +217,30 @@ class TestAttendanceControl(AttendanceCase):
 
 @tagged("post_install", "-at_install")
 class TestAttendance(AttendanceCase):
+    def test_session_created_with_a_mode_sets_the_training_mode(self):
+        """Former callers give the mode with the session: the training takes it."""
+        delivery = self.delivery(kind="session", start_at="2027-01-01", end_at="2027-02-01", timezone="UTC")
+        session = (
+            self.env["training.session"]
+            .with_user(self.coordinator)
+            .create(
+                {
+                    "name": "Fictional former mode session",
+                    "delivery_id": delivery.id,
+                    "instructor_id": self.portal_b.partner_id.id,
+                    "mode": "remote",
+                    "meeting_url": "https://example.invalid/room",
+                    "start_date": "2027-01-04",
+                    "end_date": "2027-01-04",
+                    "start_hour": 9,
+                    "end_hour": 12,
+                    "attendance_mode": "paper",
+                }
+            )
+        )
+        self.assertEqual(delivery.attendance_mode, "paper")
+        self.assertEqual(session.attendance_mode, "paper")
+
     def test_partial_declaration_review_and_duplicate_do_not_double_minutes(self):
         _, session, enrollment = self.scheduled()
         with patch("odoo.fields.Datetime.now", return_value=session.end_at):

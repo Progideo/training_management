@@ -80,8 +80,6 @@ if phase == "publication_prepare":
             }
         )
     )
-    if "attendance_mode" in env["training.delivery"]._fields:
-        delivery.with_user(coord).write({"attendance_mode": "mixed"})
     session = (
         env["training.session"]
         .with_user(coord)
@@ -92,8 +90,7 @@ if phase == "publication_prepare":
                 "instructor_id": tutor.partner_id.id,
                 "mode": "onsite",
                 "location": "Fictional private classroom",
-                # Before 20.0.3.14.0 the collection mode was set on each session.
-                **({} if "attendance_mode" in env["training.delivery"]._fields else {"attendance_mode": "mixed"}),
+                "attendance_mode": "mixed",
                 "start_date": day,
                 "end_date": day,
                 "start_hour": 9,

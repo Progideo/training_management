@@ -46,6 +46,18 @@ class AttendanceSession(models.Model):
                 raise ValidationError(self.env._("Enter a confirmation text."))
 
     @api.private
+    def _create_scheduled(self, vals_list, reason=None, conflict_reason=None):
+        # Former callers still give a mode with the session: it is the training's.
+        for values in vals_list:
+            if "attendance_mode" in values:
+                mode = values.pop("attendance_mode")
+                delivery = self.env["training.delivery"].browse(values.get("delivery_id"))
+                if delivery and delivery.attendance_mode != mode:
+                    delivery._require_coordinator()
+                    delivery.write({"attendance_mode": mode})
+        return super()._create_scheduled(vals_list, reason=reason, conflict_reason=conflict_reason)
+
+    @api.private
     def _apply_schedule(self, vals, reason=None, cancel=False, conflict_reason=None):
         if self.attendance_ids:
             raise ValidationError(self.env._("Keep the schedule and declaration settings once attendance is recorded."))

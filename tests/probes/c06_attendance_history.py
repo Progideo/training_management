@@ -96,8 +96,6 @@ if os.environ["C06_ATTENDANCE_PHASE"] == "prepare":
             }
         )
     )
-    if "attendance_mode" in env["training.delivery"]._fields:
-        delivery.with_user(coordinator).write({"attendance_mode": "mixed"})
     session = (
         env["training.session"]
         .with_user(coordinator)
@@ -112,8 +110,7 @@ if os.environ["C06_ATTENDANCE_PHASE"] == "prepare":
                 "end_date": day,
                 "start_hour": 0,
                 "end_hour": 2,
-                # Before 20.0.3.14.0 the collection mode was set on each session.
-                **({} if "attendance_mode" in env["training.delivery"]._fields else {"attendance_mode": "mixed"}),
+                "attendance_mode": "mixed",
             }
         )
     )
