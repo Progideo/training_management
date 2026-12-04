@@ -5847,6 +5847,7 @@ msgstr "Départ (minutes après le début)"
 #. module: training_management
 #: model:ir.model.fields.selection,name:training_management.selection__training_session__attendance_mode__electronic
 #: model:ir.model.fields.selection,name:training_management.selection__training_session_edit__attendance_mode__electronic
+#: model:ir.model.fields.selection,name:training_management.selection__training_delivery__attendance_mode__electronic
 msgid "Electronic"
 msgstr "Électronique"
 
@@ -5912,6 +5913,7 @@ msgstr "Retard (minutes)"
 #. module: training_management
 #: model:ir.model.fields.selection,name:training_management.selection__training_session__attendance_mode__mixed
 #: model:ir.model.fields.selection,name:training_management.selection__training_session_edit__attendance_mode__mixed
+#: model:ir.model.fields.selection,name:training_management.selection__training_delivery__attendance_mode__mixed
 msgid "Mixed"
 msgstr "Mixte"
 
@@ -5950,6 +5952,7 @@ msgstr "Seul le formateur affecté à la séance peut valider les présences."
 #: model:ir.model.fields.selection,name:training_management.selection__training_complaint__channel__paper
 #: model:ir.model.fields.selection,name:training_management.selection__training_session__attendance_mode__paper
 #: model:ir.model.fields.selection,name:training_management.selection__training_session_edit__attendance_mode__paper
+#: model:ir.model.fields.selection,name:training_management.selection__training_delivery__attendance_mode__paper
 msgid "Paper"
 msgstr "Papier"
 
@@ -6062,6 +6065,7 @@ msgstr "Le formateur doit d’abord valider la présence."
 #. odoo-python
 #: code:addons/training_management/models/training_attendance.py:0
 #: code:addons/training_management/models/training_attendance_paper.py:0
+#: code:addons/training_management/controllers/attendance_matrix.py:0
 msgid "This attendance record is unavailable."
 msgstr "Cette présence n’est pas accessible."
 
@@ -11688,6 +11692,7 @@ msgstr "Papier / Corriger / Invalider"
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.portal_attendance
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
 msgid "Reason for invalidation"
 msgstr "Motif de l’invalidation"
 
@@ -11711,6 +11716,7 @@ msgstr "Indiquez un motif pour invalider la présence."
 #. module: training_management
 #. odoo-python
 #: code:addons/training_management/models/training_attendance.py:0
+#: code:addons/training_management/controllers/attendance_matrix.py:0
 msgid "There is no declaration to invalidate."
 msgstr "Aucune déclaration à invalider."
 
@@ -16029,6 +16035,7 @@ msgstr "Maintenant"
 #. module: training_management
 #. odoo-python
 #: code:addons/training_management/controllers/courses_page.py:0
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
 msgid "Sign"
 msgstr "Signer"
 
@@ -17216,6 +17223,7 @@ msgstr "Ouvert à la fin du module %(number)s"
 #. odoo-python
 #: code:addons/training_management/controllers/attendance_matrix.py:0
 #: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+#: model_terms:ir.ui.view,arch_db:training_management.attendance_grid_cell
 msgid "Absence declared"
 msgstr "Absence déclarée"
 
@@ -17260,6 +17268,7 @@ msgstr "Absence déclarée · à confirmer"
 #. odoo-python
 #: code:addons/training_management/controllers/attendance_portal.py:0
 #: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+#: model_terms:ir.ui.view,arch_db:training_management.attendance_grid_cell
 msgid "Absent · confirmed"
 msgstr "Absent · confirmé"
 
@@ -17508,11 +17517,13 @@ msgstr "Feuille papier reçue"
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+#: model_terms:ir.ui.view,arch_db:training_management.attendance_grid_cell
 msgid "✓ Confirmed"
 msgstr "✓ Confirmée"
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+#: model_terms:ir.ui.view,arch_db:training_management.attendance_grid_cell
 msgid "To confirm"
 msgstr "À confirmer"
 
@@ -17595,6 +17606,7 @@ msgstr "demi-journée(s)."
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+#: model_terms:ir.ui.view,arch_db:training_management.attendance_grid_cell
 msgid "· paper"
 msgstr "· papier"
 
@@ -17765,3 +17777,114 @@ msgstr "Présent · feuille papier"
 #: code:addons/training_management/controllers/attendance_portal.py:0
 msgid "Partially present"
 msgstr "Présent en partie"
+
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/controllers/attendance_matrix.py:0
+msgid "On paper sheet"
+msgstr "Sur feuille papier"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/controllers/attendance_matrix.py:0
+msgid "Not signed"
+msgstr "Non signée"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/controllers/attendance_matrix.py:0
+msgid "This half-day cannot be noted absent."
+msgstr "Cette demi-journée ne peut pas être notée absente."
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_attendance.py:0
+msgid "Keep the attendance collection mode once attendance is recorded."
+msgstr "Le mode d'émargement ne peut plus changer une fois des présences enregistrées."
+
+#. module: training_management
+#: model:ir.model.fields,field_description:training_management.field_training_delivery__attendance_mode
+#: model:ir.model.fields,field_description:training_management.field_training_session__attendance_mode
+msgid "Attendance collection"
+msgstr "Mode d'émargement"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.view_session_attendance
+msgid "Set on the training: every session follows it."
+msgstr "Réglé sur la formation : toutes ses séances le suivent."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.attendance_grid_cell
+msgid "Absent · noted"
+msgstr "Absent · constaté"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+msgid "Open a cell to see its history"
+msgstr "Ouvrez une case pour voir son historique"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+msgid ", note an absence or invalidate"
+msgstr ", noter une absence ou invalider"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+msgid "Nothing recorded yet."
+msgstr "Rien d'enregistré pour le moment."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+msgid "Invalidate"
+msgstr "Invalider"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+msgid "Note absent"
+msgstr "Noter absent"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+msgid "Your decision has been recorded."
+msgstr "Votre décision est enregistrée."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+msgid "Collection:"
+msgstr "Émargement :"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+msgid "Not signed: noted absent"
+msgstr "Non signées : notées absentes"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
+msgid "Untick someone who was present but forgot to sign: the half-day stays « Not signed » and can still be signed."
+msgstr "Décochez une personne présente qui a oublié de signer : la demi-journée reste « Non signée » et pourra encore être signée."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
+msgid "<strong>Sign the attendance sheet</strong>"
+msgstr "<strong>Signer la feuille d'émargement</strong>"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
+msgid "half-day attendance(s) to settle"
+msgstr "demi-journée(s) de présence à régler"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
+msgid "Attendance confirmed per half-day. Signatures, absences, corrections and the signature of the sheet: in the grid."
+msgstr "Présences confirmées par demi-journée. Signatures, absences, corrections et signature de la feuille : dans la grille."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
+msgid "confirmed"
+msgstr "confirmées"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
+msgid "to settle"
+msgstr "à régler"

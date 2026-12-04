@@ -28,6 +28,18 @@ class TrainingDashboardService(models.AbstractModel):
     _inherit = "training.dashboard.service"
 
     @api.private
+    def _sheet_todo(self, sessions, agenda, now):
+        controlled = sessions.filtered(lambda s: s._control_partner() == self.env.user.partner_id)
+        service = self.env["training.attendance.service"]
+        starts = [
+            p["start"] for s in controlled.filtered(lambda s: s.start_at and s.end_at) for p in service._periods(s)
+        ]
+        count = sum(row["to_review"] for row in agenda if row["led"])
+        if not starts or now < max(starts) or not count:
+            return []
+        return [{"to_review": count, "attendance_url": agenda[0]["attendance_url"]}]
+
+    @api.private
     def _trainer_view(self, delivery, rows):
         """Banner, today's sessions, agenda, materials, to-do counts and participant notes.
 
@@ -159,7 +171,8 @@ class TrainingDashboardService(models.AbstractModel):
                 }
                 for enrollment_id, lines in half_days.items()
             },
-            "control": [row for row in agenda if row["to_review"] and row["led"]],
+            # The trainer signs the attendance sheet once, from the start of the last half-day he controls.
+            "control": self._sheet_todo(sessions, agenda, now),
             "todo": {
                 "evaluation": len([r for r in rows if r["evaluation_pending"]]),
                 "feedback": len([r for r in rows if r["feedback_pending"]]),

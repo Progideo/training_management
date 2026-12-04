@@ -167,12 +167,32 @@ def attendance_grid(rows, people, *, confirm=False):
             "paper": env._("Paper expected"),
             "declare": env._("To sign"),
         }[data["code"]]
+        # A half-day nobody signed: the trainer settles it in online collection; in
+        # paper or mixed collection, the paper sheet entered after the training does.
+        on_paper = data["code"] in ("declare", "paper") and any(r["mode"] in ("paper", "mixed") for r in cell_rows)
+        unsigned = data["code"] == "declare" and not on_paper
+        if on_paper:
+            short = env._("On paper sheet")
+        elif unsigned and all(r["elapsed"] for r in cell_rows):
+            short = env._("Not signed")
+        controls = bool(cell_rows) and all(r["controlled"] and r["can_review"] for r in cell_rows)
         data.update(
             paper=bool(cell_rows) and all(r.get("paper_source") for r in cell_rows),
             key=key,
             enrollment_id=enrollment_id,
             short=short,
             absent=absent,
+            on_paper=on_paper,
+            # Offered as an absence when the sheet is signed: half-day over, nobody signed.
+            unsigned=confirm and controls and unsigned and all(r["elapsed"] for r in cell_rows),
+            can_absent=confirm and controls and unsigned,
+            can_invalidate=confirm and controls and any(r["can_invalidate"] for r in cell_rows),
+            noted=data["code"] == "absent" and not data["signatures"] and not any(r["has_source"] for r in cell_rows),
+            history=[
+                dict(event, session=row["name"] if len(cell_rows) > 1 else "")
+                for row in cell_rows
+                for event in row["history"]
+            ],
             confirmable=confirm
             and data["code"] == "pending"
             and all(r["controlled"] and r["can_review"] and r["has_source"] and not r["validated"] for r in cell_rows),
@@ -199,12 +219,78 @@ def attendance_grid(rows, people, *, confirm=False):
                 "planned": hours_label(sum(r["planned"] for r in person_rows)),
             }
         )
+    halves = {half["key"]: (column["label"], half["label"]) for column in columns for half in column["halves"]}
+    unsigned = [
+        {
+            "name": "absent-%s-%s" % (cell["enrollment_id"], cell["key"]),
+            "label": "%s · %s, %s" % (line["label"], *halves[cell["key"]]),
+        }
+        for line in lines
+        for cell in line["cells"]
+        if cell["unsigned"]
+    ]
     return {
         "columns": columns,
         "lines": lines,
         "counters": counters,
         "confirmable": sum(c["confirmable"] for line in lines for c in line["cells"]),
+        "unsigned": unsigned,
     }
+
+
+def cell_rows(rows, enrollment_id, key):
+    return [r for r in rows if r["enrollment_id"] == enrollment_id and r["period_key"] == key and key != "legacy"]
+
+
+def note_absences(rows, marks, drawing=None):
+    """Record as absent the half-days nobody signed, for the sessions this trainer controls.
+
+    With ``drawing`` (signature of the sheet) the absence carries it; from a cell's
+    panel it is recorded alone, like an absence noted on a paper register.
+    """
+    service = request.env["training.attendance.service"]
+    done = 0
+    for enrollment_id, key in marks:
+        for row in cell_rows(rows, enrollment_id, key):
+            if not (row["controlled"] and row["can_review"]) or row["has_source"] or row["validated"]:
+                continue
+            if row["mode"] != "electronic":
+                continue  # paper or mixed collection: the paper sheet settles it
+            session = request.env["training.session"].sudo().browse(row["session_id"])
+            options = {
+                "absent": True,
+                "revision": row["revision"],
+                "period_key": key,
+                "definition": service._definition(session),
+                "reason": "",
+            }
+            if drawing is None:
+                service._review(session.id, enrollment_id, 0, 0, **options)
+            else:
+                service._sign_review(session.id, enrollment_id, 0, 0, drawing=drawing, **options)
+            done += 1
+    return done
+
+
+def invalidate_cell(rows, enrollment_id, key, reason):
+    service = request.env["training.attendance.service"]
+    done = 0
+    for row in cell_rows(rows, enrollment_id, key):
+        if not (row["controlled"] and row["can_review"] and row["can_invalidate"]):
+            continue
+        session = request.env["training.session"].sudo().browse(row["session_id"])
+        service._invalidate(
+            session.id,
+            enrollment_id,
+            reason=reason,
+            revision=row["revision"],
+            definition=service._definition(session),
+            period_key=key,
+        )
+        done += 1
+    if not done:
+        raise ValidationError(request.env._("There is no declaration to invalidate."))
+    return done
 
 
 def confirm_cells(rows, enrollment_id=None, key=None, signature_version=None, drawing=None):
@@ -259,17 +345,35 @@ class AttendanceMatrixPortal(http.Controller):
             sheet_opens = self._sheet_opens(controlled)
             if request.httprequest.method == "POST":
                 try:
+                    url = f"/my/training-dashboard/{delivery.id}/attendance"
+                    operation = kwargs.get("operation") or "sheet"
+                    if operation in ("absent", "invalidate"):
+                        # From a cell's panel: the trainer settles one half-day of a session he controls.
+                        enrollment_id, key = int(kwargs.get("enrollment_id") or 0), kwargs.get("period_key") or ""
+                        if operation == "absent":
+                            if not note_absences(rows, [(enrollment_id, key)]):
+                                raise ValidationError(request.env._("This half-day cannot be noted absent."))
+                        else:
+                            invalidate_cell(rows, enrollment_id, key, kwargs.get("reason") or "")
+                        return TrainingParticipantPortal._private(request.redirect(f"{url}?saved=1#attendance-grid"))
                     # The trainer signs the attendance sheet once, from the last half-day on:
-                    # a fresh signature confirming every half-day signed so far.
+                    # a fresh signature confirming every half-day signed so far, and noting
+                    # absent the half-days nobody signed that he left ticked.
                     if kwargs.get("accepted") != "yes":
                         raise ValidationError(request.env._("Certify the attendance shown to sign the sheet."))
                     if not sheet_opens or fields.Datetime.now() < sheet_opens:
                         raise ValidationError(request.env._("Sign the attendance sheet from the last half-day on."))
-                    count = confirm_cells(rows, drawing=kwargs.get("drawing") or "")
+                    drawing = kwargs.get("drawing") or ""
+                    request.env["training.attendance.service"]._fresh_snapshot(drawing)
+                    marks = []
+                    for name in kwargs:
+                        if name.startswith("absent-"):
+                            enrollment_id, key = name[len("absent-") :].split("-", 1)
+                            marks.append((int(enrollment_id), key))
+                    count = confirm_cells(rows, drawing=drawing)
+                    count += note_absences(rows, marks, drawing=drawing)
                     return TrainingParticipantPortal._private(
-                        request.redirect(
-                            f"/my/training-dashboard/{delivery.id}/attendance?confirmed={count}#attendance-grid"
-                        )
+                        request.redirect(f"{url}?confirmed={count}#attendance-grid")
                     )
                 except ValidationError as exc:
                     error = str(exc)
@@ -293,9 +397,6 @@ class AttendanceMatrixPortal(http.Controller):
                         "back_label": request.env._("My sessions"),
                         "grid_url": f"/my/training-dashboard/{delivery.id}/attendance",
                         "role": "trainer" if controlled else "reader",
-                        "paper_sessions": [
-                            {"name": s.name, "url": f"/my/training-sessions/{s.id}/attendance"} for s in controlled
-                        ],
                         "paper_url": f"/my/training-dashboard/{delivery.id}/attendance/paper"
                         if any(
                             r["session_id"] in paper_sessions.ids and r["period_key"] != "legacy" and not r["history"]
@@ -314,6 +415,10 @@ class AttendanceMatrixPortal(http.Controller):
                         "error": error,
                         "confirmed": kwargs.get("confirmed"),
                         "paper_done": kwargs.get("paper"),
+                        "saved": kwargs.get("saved"),
+                        "collection": dict(delivery._fields["attendance_mode"]._description_selection(request.env)).get(
+                            delivery.attendance_mode, ""
+                        ),
                     },
                 )
             )
@@ -434,71 +539,40 @@ class AttendanceMatrixPortal(http.Controller):
         except (AccessError, MissingError):
             raise request.not_found() from None
 
-    @http.route("/my/training-signature", type="http", auth="user", website=True, methods=["GET", "POST"])
-    def personal_signature(self, **post):
-        service = request.env["training.attendance.signature"]
-        error = False
-        try:
-            if request.httprequest.method == "POST":
-                try:
-                    if post.get("accepted") != "yes":
-                        raise ValidationError(request.env._("Confirm the personal use of this signature."))
-                    if post.get("operation") not in ("save", "delete"):
-                        raise ValidationError(request.env._("Choose a signature operation."))
-                    drawing = post.get("drawing") if post.get("operation") == "save" else False
-                    if post.get("operation") == "save" and not drawing:
-                        raise ValidationError(request.env._("Draw or upload your personal signature."))
-                    service._save_drawing(drawing, post.get("version"))
-                    return TrainingParticipantPortal._private(request.redirect("/my/training-signature?saved=1"))
-                except ValidationError as exc:
-                    error = str(exc)
-            signature = service._current()
-            return TrainingParticipantPortal._private(
-                request.render(
-                    "training_management.portal_personal_signature",
-                    {
-                        "version": signature.version or 0,
-                        "has_signature": bool(signature.drawing),
-                        "error": error,
-                        "saved": post.get("saved") == "1",
-                    },
-                )
-            )
-        except AccessError:
-            raise request.not_found() from None
+    @http.route("/my/training-signature", type="http", auth="user", website=True, methods=["GET"])
+    def personal_signature(self, **kwargs):
+        # A new signature is drawn at each signing: no saved signature page any more.
+        return TrainingParticipantPortal._private(request.redirect("/my"))
 
     @http.route(
-        ["/my/training-signature/image", "/my/training-attendance-signature/<int:event_id>"],
+        "/my/training-attendance-signature/<int:event_id>",
         type="http",
         auth="user",
         methods=["GET"],
     )
-    def signature_image(self, event_id=None, **kwargs):
+    def signature_image(self, event_id, **kwargs):
         try:
-            if event_id is None:
-                data = request.env["training.attendance.signature"]._current().drawing
+            event = request.env["training.attendance.event"].sudo().browse(event_id).exists()
+            if not event:
+                raise AccessError(request.env._("This attendance signature is unavailable."))
+            presence = event.attendance_id
+            if presence.enrollment_id.user_id == request.env.user:
+                request.env["training.learning.service"]._enrollment(presence.enrollment_id.id)
             else:
-                event = request.env["training.attendance.event"].sudo().browse(event_id).exists()
-                if not event:
-                    raise AccessError(request.env._("This attendance signature is unavailable."))
-                presence = event.attendance_id
-                if presence.enrollment_id.user_id == request.env.user:
-                    request.env["training.learning.service"]._enrollment(presence.enrollment_id.id)
-                else:
-                    try:
-                        service = request.env["training.dashboard.service"]
-                        delivery = service._delivery(presence.session_id.delivery_id.id)
-                        if presence.session_id not in service._sessions(delivery):
-                            raise AccessError(request.env._("This attendance signature is unavailable."))
-                    except AccessError:
-                        # A client representative sees the signatures of the employees of an authorized allocation.
-                        company = request.env["training.company.service"]
-                        allocation = presence.enrollment_id.sudo().allocation_id
-                        if not allocation or presence.enrollment_id not in company._employees(
-                            company._allocation(allocation.id)
-                        ):
-                            raise AccessError(request.env._("This attendance signature is unavailable.")) from None
-                data = event.signature
+                try:
+                    service = request.env["training.dashboard.service"]
+                    delivery = service._delivery(presence.session_id.delivery_id.id)
+                    if presence.session_id not in service._sessions(delivery):
+                        raise AccessError(request.env._("This attendance signature is unavailable."))
+                except AccessError:
+                    # A client representative sees the signatures of the employees of an authorized allocation.
+                    company = request.env["training.company.service"]
+                    allocation = presence.enrollment_id.sudo().allocation_id
+                    if not allocation or presence.enrollment_id not in company._employees(
+                        company._allocation(allocation.id)
+                    ):
+                        raise AccessError(request.env._("This attendance signature is unavailable.")) from None
+            data = event.signature
             if not data:
                 raise AccessError(request.env._("This attendance signature is unavailable."))
             response = request.make_response(

@@ -56,16 +56,32 @@ et prévalent sur ces pages en cas d'écart.
   de colonne Total.
 - Chaque cellule signée montre la signature et « ✓ Confirmée » ou « À confirmer ».
   Une présence saisie depuis le papier porte « Présent · papier ».
+- **Une seule grille** (décision du 4 décembre 2026) : l'ancienne page de
+  présences par séance est supprimée et son adresse redirige vers la grille.
+  Une case s'ouvre sur son historique ; le formateur y invalide une case signée
+  (motif obligatoire) ou note absente une case non signée. Superviseur et
+  entreprise lisent l'historique, sans action.
+- Le **mode d'émargement** (électronique, papier, mixte) se règle **sur la
+  formation** ; toutes ses séances le suivent. Il ne change plus une fois des
+  présences enregistrées.
+- Case sans signature : « Non signée » en émargement électronique, réglée par le
+  formateur ; « Sur feuille papier » en mixte, réglée par la saisie papier.
 
 ### Signature du formateur
 
 - Le formateur ne confirme plus cellule par cellule : il **signe la feuille
   d'émargement une fois**, avec une signature nouvelle, à partir du début de la
   dernière demi-journée qu'il anime, sans date limite.
-- Cette signature confirme toutes les déclarations de ses séances.
-  Absence constatée, invalidation et correction restent sur la page de la séance.
-- Dans « Mes cours », l'action « À signer » du formateur apparaît à partir de
-  ce moment, une par formation, et ouvre la grille.
+- Cette signature confirme toutes les déclarations de ses séances. En émargement
+  électronique, les demi-journées terminées et « Non signées » sont listées,
+  cochées « absent » par défaut ; une case décochée reste « Non signée » et peut
+  encore être signée. En mixte, cette liste n'apparaît pas.
+- Dans « Mes cours » et dans « À faire » de la formation, l'action « Signer la
+  feuille d'émargement » apparaît à partir de ce moment et ouvre la grille.
+- Vues formateur et superviseur : l'agenda n'a plus de lien par séance ; un
+  bouton « Grille de présence » ouvre la grille.
+- La page « Ma signature » et sa tuile sont retirées : on signe à nouveau à
+  chaque fois.
 
 ### Papier et mixte
 
@@ -78,6 +94,29 @@ et prévalent sur ces pages en cas d'écart.
   ligne ne sont pas modifiées.
 - L'import d'une pièce par le coordinateur dans le back-office reste disponible.
 
+## Activités du cours en ligne (décisions du 4 décembre 2026)
+
+Pages fournies par le module eLearning (`training_elearning`), sauf le lecteur
+interactif, commun aux deux dépôts (`training_interactive`).
+
+- **Lecture, PDF, vidéo** : bandeau du cours (fil d'Ariane jusqu'au chapitre, type,
+  Obligatoire / Facultatif, état, « Chapitre X sur Y · activité k sur n · durée »),
+  activités du chapitre à gauche, encadré de fin, activité précédente et suivante.
+  En fin de chapitre, la suivante est la première activité du chapitre d'après,
+  grisée tant qu'il est fermé. Sur téléphone, barre fixe ← / J'ai terminé / →.
+- Déclarer une activité terminée laisse la personne sur l'activité, avec un
+  message et le bouton « Activité suivante ».
+- **PDF** : affiché dans la page avec le lecteur PDF.js d'Odoo, servi par la même
+  route privée ; liens « Ouvrir dans un nouvel onglet » et « Télécharger le PDF ».
+- **Vidéo** : obligatoire, « J'ai terminé cette vidéo » ; facultative, « Marquer
+  comme vue ». « Pourquoi la regarder » reprend la description de l'activité.
+- **Activité interactive** : objectif et seuil, meilleur score comparé au seuil,
+  « Reprendre le module » tant que la dernière tentative n'est pas finie (sinon
+  « Refaire le module »), « Recommencer à zéro », tentatives en pourcentage.
+- **Lecteur interactif** : une barre avec « ← Quitter le module » (retour à la
+  page de l'activité en ligne, à la formation pour TM), le titre, « Tentative N » et
+  « ✓ Enregistré à HH:MM » après chaque sauvegarde confirmée.
+
 ## Recette courte
 
 1. Examen : une question QCM avec et une sans points partiels ; cocher une bonne
@@ -87,6 +126,11 @@ et prévalent sur ces pages en cas d'écart.
 3. Participant : signer pendant la demi-journée, puis une demi-journée passée ;
    refus sans tracé ; liste avec sa signature, « Absent », « À signer ».
 4. Formateur : grille, signature de la feuille avant puis après le début de la
-   dernière demi-journée ; cellules « ✓ Confirmée ».
+   dernière demi-journée ; cellules « ✓ Confirmée » ; une case non signée
+   décochée reste « Non signée », cochée devient absente ; invalider avec motif
+   depuis le panneau d'une case.
 5. Séance mixte terminée : saisie papier par le superviseur ; les signés en ligne
    restent inchangés. Entreprise : grille en lecture avec signatures, autre lot refusé.
+6. Cours en ligne : déclarer une lecture, rester sur la page, passer à la
+   suivante ; lire un PDF dans la page ; marquer une vidéo facultative comme vue ;
+   reprendre puis recommencer une activité interactive, quitter le lecteur.

@@ -167,12 +167,12 @@
       "file": "source/images/tableau-presences-signe.png",
       "role": "Formateur affecté",
       "screen": "grille-presences",
-      "code_commit": "c1a2533",
-      "sha256": "dec41a71926e4d4557f7f9bed27343027e811c6063f216bcd22f8235ced64d64",
+      "code_commit": "feat/grille-unique",
+      "sha256": "6cdef836fe305c3017c634ce73fc57e63dafb71903cddf1758b7aa25dd65073b",
       "data": "synthetic",
       "retouched": false,
       "language": "fr",
-      "captured_at_utc": "2026-12-03T22:16:32+00:00"
+      "captured_at_utc": "2026-12-04T08:34:37+00:00"
     }
   ],
   "chapter_code_commits": {

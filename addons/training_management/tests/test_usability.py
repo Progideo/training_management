@@ -80,16 +80,11 @@ class TestUsability(AttendanceCase, HttpCase):
     def test_mobile_portal_markup_and_impossible_presence_are_explained(self):
         _delivery, session, enrollment = self.scheduled()
         self.authenticate(self.portal_b.login, self.portal_b.login)
-        response = self.url_open(f"/my/training-sessions/{session.id}/attendance?filterby=past&page=2")
+        # The former per-session page leads to the attendance grid of the training.
+        response = self.url_open(f"/my/training-sessions/{session.id}/attendance")
+        self.assertIn(f"/my/training-dashboard/{_delivery.id}/attendance", response.url)
         tree = html.fromstring(response.content)
-        self.assertTrue(tree.xpath("//option[@value='present'][@disabled]"))
-        self.assertTrue(tree.xpath("//a[contains(@href, 'filterby=past') and contains(@href, 'page=2')]"))
-        self.assertTrue(
-            any(
-                message in response.text
-                for message in ("A participant declaration is needed", "La déclaration du participant est attendue")
-            )
-        )
+        self.assertTrue(tree.xpath("//table[contains(@class, 'o_training_attendance_grid')]"))
         self.assertEqual(len(tree.xpath("//main")), 1)
         self.authenticate(self.portal.login, self.portal.login)
         page = html.fromstring(self.url_open(f"/my/trainings/{enrollment.id}").content)

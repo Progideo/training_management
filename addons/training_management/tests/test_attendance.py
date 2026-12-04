@@ -36,10 +36,9 @@ class AttendanceCase(MaterialCase):
 
     def scheduled(self, mode="mixed", instructor=None):
         delivery = self.delivery(kind="session", start_at="2027-01-01", end_at="2027-02-01", timezone="UTC")
+        delivery.attendance_mode = mode
         session = self.scheduled_session(delivery)
-        session.write(
-            {"attendance_mode": mode, "end_hour": 11, "instructor_id": (instructor or self.portal_b.partner_id).id}
-        )
+        session.write({"end_hour": 11, "instructor_id": (instructor or self.portal_b.partner_id).id})
         delivery.action_confirm(conflict_reason="Fictional overlapping fixture")
         with patch("odoo.fields.Datetime.now", return_value=session.start_at):
             enrollment = self.opened(delivery)
@@ -218,6 +217,30 @@ class TestAttendanceControl(AttendanceCase):
 
 @tagged("post_install", "-at_install")
 class TestAttendance(AttendanceCase):
+    def test_session_created_with_a_mode_sets_the_training_mode(self):
+        """Former callers give the mode with the session: the training takes it."""
+        delivery = self.delivery(kind="session", start_at="2027-01-01", end_at="2027-02-01", timezone="UTC")
+        session = (
+            self.env["training.session"]
+            .with_user(self.coordinator)
+            .create(
+                {
+                    "name": "Fictional former mode session",
+                    "delivery_id": delivery.id,
+                    "instructor_id": self.portal_b.partner_id.id,
+                    "mode": "remote",
+                    "meeting_url": "https://example.invalid/room",
+                    "start_date": "2027-01-04",
+                    "end_date": "2027-01-04",
+                    "start_hour": 9,
+                    "end_hour": 12,
+                    "attendance_mode": "paper",
+                }
+            )
+        )
+        self.assertEqual(delivery.attendance_mode, "paper")
+        self.assertEqual(session.attendance_mode, "paper")
+
     def test_partial_declaration_review_and_duplicate_do_not_double_minutes(self):
         _, session, enrollment = self.scheduled()
         with patch("odoo.fields.Datetime.now", return_value=session.end_at):
@@ -504,7 +527,7 @@ class TestAttendance(AttendanceCase):
             with self.assertRaises(AccessError):
                 self.env["training.attendance.event"].create({})
             with self.assertRaises(ValidationError):
-                session.write({"attendance_mode": "paper"})
+                session.delivery_id.attendance_mode = "paper"
             with self.assertRaises(ValidationError):
                 self.env["ir.attachment"].create(
                     {"name": "leak", "res_model": event._name, "res_id": event.id, "raw": PDF, "public": True}
@@ -520,8 +543,9 @@ class TestAttendance(AttendanceCase):
             form.meeting_url = "https://example.invalid/room"
             form.start_date = "2027-01-04"
             form.end_date = "2027-01-04"
-            form.attendance_mode = "mixed"
         form.record.action_apply()
+        # The collection mode belongs to the training; its sessions follow it.
+        delivery.attendance_mode = "mixed"
         self.assertEqual(delivery.session_ids.attendance_mode, "mixed")
 
     def test_paper_import_rejects_a_rescheduled_session(self):
@@ -645,12 +669,14 @@ class TestAttendanceHttp(AttendanceCase, HttpCase):
         delivery, session, enrollment = self.scheduled()
         presence = self.declare(session, enrollment)
         self.review(presence)
-        self.authenticate(self.portal_b.login, self.portal_b.login)
-        path = f"/my/training-sessions/{session.id}/attendance"
-        page = html.fromstring(self.url_open(path).content)
-        form = page.xpath("//form[input[@name='operation'][@value='invalidate']]")[0]
-        payload = {item.get("name"): item.get("value", "") for item in form.xpath(".//input[@name]")}
-        self.assertEqual(self.url_open(path, data={**payload, "reason": "Fictional wrong attendance"}).status_code, 200)
+        reviewer = self.service(self.portal_b)
+        reviewer._invalidate(
+            session.id,
+            enrollment.id,
+            reason="Fictional wrong attendance",
+            revision=presence.revision,
+            definition=reviewer._definition(session),
+        )
         self.env.invalidate_all()
         self.assertEqual(presence.state, "invalidated")
         self.assertEqual(presence.minutes, 0)
@@ -720,18 +746,15 @@ class TestAttendanceHttp(AttendanceCase, HttpCase):
         self.assertEqual(presence.event_ids.wording, "Fictional changed confirmation text")
 
     def test_signed_paper_absence_remains_selected_for_trainer_review(self):
-        _, session, enrollment = self.scheduled("paper")
-        self.paper(session, enrollment, absent=True)
+        """A paper absence stays an absence when the trainer signs the sheet of the single grid."""
+        delivery, session, enrollment = self.scheduled("paper")
+        with patch("odoo.fields.Datetime.now", return_value=session.end_at):
+            self.paper(session, enrollment, absent=True, period_key=self.service()._periods(session)[0]["key"])
         self.authenticate(self.portal_b.login, self.portal_b.login)
-        path = f"/my/training-sessions/{session.id}/attendance"
-        response = self.url_open(path)
-        page = html.fromstring(response.content)
-        self.assertTrue(page.xpath("//option[@value='absent' and @selected]"))
-        payload = {
-            item.get("name"): item.get("value", "")
-            for item in page.xpath("//form[not(input[@name='operation'])]//input[@type='hidden']")
-        }
-        payload.update(attendance="absent")
+        path = f"/my/training-dashboard/{delivery.id}/attendance"
+        page = html.fromstring(self.url_open(path).content)
+        csrf = page.xpath("//section[@id='attendance-sheet']//input[@name='csrf_token']/@value")[0]
+        payload = {"csrf_token": csrf, "drawing": self.signature_png, "accepted": "yes"}
         self.assertEqual(self.url_open(path, data=payload).status_code, 200)
         self.env.invalidate_all()
         presence = self.env["training.attendance"].search([("session_id", "=", session.id)])
@@ -777,55 +800,36 @@ class TestAttendanceHttp(AttendanceCase, HttpCase):
         self.assertEqual(self.url_open(url).status_code, 404)
 
     def test_review_errors_preserve_the_trainers_interval_and_comment(self):
-        """The new half-day choice replaces the former interval input."""
-        _, session, enrollment = self.scheduled()
+        """The former review form is gone: it leads to the grid and changes nothing."""
+        delivery, session, enrollment = self.scheduled()
         presence = self.declare(session, enrollment)
         self.authenticate(self.portal_b.login, self.portal_b.login)
         path = f"/my/training-sessions/{session.id}/attendance"
-        page = html.fromstring(self.url_open(path).content)
-        payload = {
-            item.get("name"): item.get("value", "")
-            for item in page.xpath("//form[not(input[@name='operation'])]//input[@type='hidden']")
-        }
-        revision = payload["revision"]
-        payload.update(revision="0", attendance="absent", reason="Fictional review <private>")
-        response = self.url_open(path, data=payload)
-        self.assertIn("alert-danger", response.text)
-        page = html.fromstring(response.content)
-        self.assertTrue(page.xpath("//option[@value='absent' and @selected]"))
-        self.assertEqual(page.xpath("//textarea[@name='reason']/text()")[0], payload["reason"])
-        payload["revision"] = revision
-        self.assertEqual(self.url_open(path, data=payload).status_code, 200)
+        response = self.url_open(path, allow_redirects=False)
+        self.assertIn(response.status_code, (301, 302, 303))
+        self.assertIn(f"/my/training-dashboard/{delivery.id}/attendance", response.headers["Location"])
+        grid = html.fromstring(self.url_open(f"/my/training-dashboard/{delivery.id}/attendance").content)
+        csrf = grid.xpath("//input[@name='csrf_token']/@value")[0]
+        response = self.url_open(path, data={"csrf_token": csrf, "attendance": "absent", "reason": "Fictional"})
+        self.assertNotEqual(response.status_code, 200)
         self.env.invalidate_all()
-        self.assertEqual(presence.minutes, 0)
-        self.assertTrue(presence.absent)
+        self.assertFalse(presence.absent)
 
     def test_trainer_can_record_an_absence_from_an_empty_native_form(self):
-        _, session, enrollment = self.scheduled()
+        """« Noter absent » in the panel of a cell without signature."""
+        delivery, session, enrollment = self.scheduled("electronic")
         self.authenticate(self.portal_b.login, self.portal_b.login)
-        path = f"/my/training-sessions/{session.id}/attendance"
-        response = self.url_open(path)
-        page = html.fromstring(response.content)
-        self.assertEqual(page.xpath("//input[@name='revision']/@value"), ["0"])
-        self.assertFalse(page.xpath("//input[@name='start' or @name='end']"))
-        csrf = page.xpath("//input[@name='csrf_token']/@value")[0]
-        response = self.url_open(
-            path,
-            data={
-                "csrf_token": csrf,
-                "signature_version": "1",
-                "enrollment_id": enrollment.id,
-                "revision": "0",
-                "definition": page.xpath("//input[@name='definition']/@value")[0],
-                "attendance": "absent",
-                "period_key": page.xpath("//input[@name='period_key']/@value")[0],
-            },
-        )
-        self.assertEqual(response.status_code, 200)
+        path = f"/my/training-dashboard/{delivery.id}/attendance"
+        page = html.fromstring(self.url_open(path).content)
+        form = page.xpath("//form[input[@name='operation'][@value='absent']]")[0]
+        payload = {item.get("name"): item.get("value", "") for item in form.xpath(".//input[@name]")}
+        self.assertEqual(payload["enrollment_id"], str(enrollment.id))
+        self.assertEqual(self.url_open(path, data=payload).status_code, 200)
         self.env.invalidate_all()
         presence = self.env["training.attendance"].search([("session_id", "=", session.id)])
         self.assertTrue(presence.absent)
         self.assertEqual(presence.minutes, 0)
+        self.assertEqual(presence.state, "validated")
 
     def test_native_http_scope_csrf_and_evidence_tokens(self):
         _, session, enrollment = self.scheduled()
@@ -870,21 +874,14 @@ class TestAttendanceHttp(AttendanceCase, HttpCase):
         self.assertEqual(self.url_open(url).status_code, 404)
         self.authenticate(self.portal_b.login, self.portal_b.login)
         self.assertEqual(self.url_open(path).status_code, 404)
-        trainer_path = f"/my/training-sessions/{session.id}/attendance"
+        trainer_path = f"/my/training-dashboard/{session.delivery_id.id}/attendance"
         response = self.url_open(trainer_path)
         self.assertEqual(response.status_code, 200)
-        csrf = html.fromstring(response.content).xpath("//input[@name='csrf_token']/@value")[0]
+        csrf = html.fromstring(response.content).xpath(
+            "//section[@id='attendance-sheet']//input[@name='csrf_token']/@value"
+        )[0]
         response = self.url_open(
-            trainer_path,
-            data={
-                "csrf_token": csrf,
-                "signature_version": "1",
-                "enrollment_id": enrollment.id,
-                "revision": presence.revision,
-                "definition": html.fromstring(response.content).xpath("//input[@name='definition']/@value")[0],
-                "period_key": presence.period_key,
-                "attendance": "present",
-            },
+            trainer_path, data={"csrf_token": csrf, "drawing": self.signature_png, "accepted": "yes"}
         )
         self.assertEqual(response.status_code, 200)
         self.env.invalidate_all()

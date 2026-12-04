@@ -9,8 +9,9 @@ mode de collecte configuré.
 Préparer la collecte
 --------------------
 
-Le coordinateur règle sur la séance le mode papier, électronique ou mixte
-et le texte de confirmation. Vérifier participants, horaires et durée du planning
+Le coordinateur règle **sur la formation** le mode d'émargement (électronique,
+papier ou mixte) : toutes ses séances le suivent, et il ne change plus une fois
+des présences enregistrées. Le texte de confirmation se règle sur la séance. Vérifier participants, horaires et durée du planning
 avant la collecte : une présence validée retient cette durée prévue, une absence zéro.
 L'asynchrone reste suivi par ses activités, sans création de séances fictives.
 
@@ -50,26 +51,36 @@ Le représentant ne voit que les participants de ses lots, signatures comprises.
 
 Chaque cellule signée affiche la signature avec **✓ Confirmée** ou **À confirmer**.
 Une présence saisie depuis le papier porte **Présent · papier**. Une absence
-déclarée ou constatée est indiquée en clair. Sur petit écran, faire défiler la
+déclarée ou constatée est indiquée en clair. Une demi-journée sans signature
+porte **Non signée** en émargement électronique, **Sur feuille papier** en mixte.
+
+Ouvrir une case pour voir son historique (déclaration, confirmation,
+invalidation, avec date et auteur). Le formateur y trouve aussi ses actions :
+**Invalider** une case signée, avec un motif, ou **Noter absent** une case
+« Non signée ». Le superviseur et l'entreprise lisent l'historique, sans action. Sur petit écran, faire défiler la
 grille horizontalement ; la colonne des noms reste visible.
 
 Signer la feuille comme formateur
 ---------------------------------
 
-#. Depuis **Mes cours**, ouvrir la formation animée puis **Présences par demi-journée**.
-#. Vérifier les déclarations, puis, dans **Signer la feuille d'émargement**,
-   tracer une nouvelle signature et cocher la certification.
+#. Depuis **Mes cours**, ouvrir la formation animée puis **Grille de présence**.
+#. Vérifier les déclarations. En émargement électronique, la liste
+   **Non signées : notées absentes** reprend les demi-journées terminées sans
+   signature, cochées par défaut : décocher une personne présente qui a oublié
+   de signer ; sa demi-journée reste « Non signée » et peut encore être signée.
+#. Dans **Signer la feuille d'émargement**, tracer une nouvelle signature et
+   cocher la certification.
 #. Cliquer sur le bouton de signature : les déclarations de ses séances passent
-   en **✓ Confirmée**.
+   en **✓ Confirmée** et les cases cochées deviennent absentes.
 
 La signature est possible à partir du début de la dernière demi-journée animée,
 sans date limite. Le formateur ne confirme pas sa propre présence ni une
-déclaration dont il est l'auteur. Depuis la page de la séance, il constate une
-absence sans déclaration, invalide ou corrige avec motif. Le superviseur lit
-la grille sans signer les déclarations en ligne.
+déclaration dont il est l'auteur. Il peut signer à nouveau pour des signatures
+tardives. En mixte, la liste des non signées n'apparaît pas : ces cases se
+règlent par la saisie papier. Le superviseur lit la grille sans signer.
 
 .. figure:: images/tableau-presences-signe.png
-   :alt: Grille des présences avec signatures des participants, mentions Confirmée ou À confirmer et cadre de signature du formateur.
+   :alt: Grille des présences avec signatures, cases Non signée, une case ouverte sur l'action Noter absent, liste des non signées cochées absentes et cadre de signature du formateur.
    :width: 100%
 
    Grille commune et signature de la feuille ; données fictives.

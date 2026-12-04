@@ -202,6 +202,9 @@ class ExamPortal(http.Controller):
                 "result": service._result(answer) if answer.state == "done" else False,
                 "can_retake": answer.training_enrollment_id._effective_state() == "active" and exam.active,
                 "back": f"/my/trainings/{answer.training_enrollment_id.id}/exams/{answer.training_activity_id.id}",
+                # The correction leads back to the training, not only to the mock exam page.
+                "training_url": f"/my/trainings/{answer.training_enrollment_id.id}",
+                "training_label": TrainingCoursesMixin._course_title(answer.training_enrollment_id),
             }
             return TrainingParticipantPortal._private(request.render("training_management_survey.exam_attempt", values))
         except (AccessError, MissingError):

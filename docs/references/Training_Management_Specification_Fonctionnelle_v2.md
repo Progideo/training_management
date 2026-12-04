@@ -243,7 +243,7 @@ Limite de vérification : les pages 20.0 et le code cible n'ont pas pu être con
 
 ## PRE01 Collecter les présences
 
-Priorité MVP. Par séance, choisir papier, électronique ou mixte. L’émargement se fait par demi-journée (matin ou après-midi), sans saisie d’heure d’arrivée ni de départ. Enregistrer présence ou absence, source et validation distincte du formateur. Une demi-journée présente et validée compte pour sa durée prévue au planning ; aucune durée forfaitaire ni aucun double compte. Les anciennes preuves d’intervalles restent conservées.
+Priorité MVP. Pour toute la formation, choisir papier, électronique ou mixte (décision du 4 décembre 2026 ; auparavant par séance). L’émargement se fait par demi-journée (matin ou après-midi), sans saisie d’heure d’arrivée ni de départ. Enregistrer présence ou absence, source et validation distincte du formateur. Une demi-journée présente et validée compte pour sa durée prévue au planning ; aucune durée forfaitaire ni aucun double compte. Les anciennes preuves d’intervalles restent conservées.
 
 Acceptation — Nominal : une matinée prévue de trois heures compte pour trois heures après validation ; une après-midi déclarée absente compte pour zéro. Erreur ou limite : papier et électronique pour la même présence ne produisent pas 240 minutes.
 

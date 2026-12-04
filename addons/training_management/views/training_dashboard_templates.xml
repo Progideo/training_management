@@ -92,7 +92,7 @@
                                             <div class="small"><t t-out="session['location']"/><t t-if="session['location']"> · </t><t t-out="session['validated']"/> / <t t-out="session['expected']"/> half-day attendances validated</div>
                                             <div t-if="session['equipment']" class="small text-break" t-out="session['equipment']"/>
                                         </div>
-                                        <a t-if="session['led']" t-att-href="session['attendance_url']" class="btn btn-outline-primary rounded-0">Review attendance</a>
+                                        <a t-att-href="session['attendance_url']" class="btn btn-outline-primary rounded-0">Attendance grid</a>
                                     </li>
                                 </ul>
                             </section>
@@ -129,9 +129,9 @@
                                 <t t-set="labels" t-value="dict(issues)"/>
                                 <p t-if="not any(todo.values()) and not view['control']" class="mb-0 small">Nothing to do for the moment.</p>
                                 <ul t-else="" class="list-unstyled o_training_course_rows mb-0">
-                                    <li t-foreach="view['control']" t-as="session" class="o_training_course_row d-flex flex-wrap align-items-center gap-3 p-3">
-                                        <div class="flex-grow-1"><strong>Review the attendance — <t t-out="session['name']"/>, <t t-out="session['review_labels']"/></strong><div class="small"><t t-out="session['to_review']"/> to review out of <t t-out="session['expected']"/></div></div>
-                                        <a t-att-href="session['attendance_url']" class="btn btn-outline-primary rounded-0">Review attendance</a>
+                                    <li t-foreach="view['control']" t-as="sheet" class="o_training_course_row d-flex flex-wrap align-items-center gap-3 p-3">
+                                        <div class="flex-grow-1"><strong>Sign the attendance sheet</strong><div class="small"><t t-out="sheet['to_review']"/> half-day attendance(s) to settle</div></div>
+                                        <a t-att-href="sheet['attendance_url']" class="btn btn-outline-primary rounded-0">Sign</a>
                                     </li>
                                     <li t-if="todo['evaluation']" class="o_training_course_row d-flex flex-wrap align-items-center gap-3 p-3">
                                         <div class="flex-grow-1"><strong t-out="labels['evaluation']"/><div class="small"><t t-out="todo['evaluation']"/> participant(s)</div></div>
@@ -149,11 +149,14 @@
                             </section>
                             <section id="training-schedule" class="o_training_courses_block">
                                 <h2 class="h4">Schedule and attendance</h2>
-                                <p class="small">Attendance validated per half-day. <a t-att-href="'/my/training-dashboard/%s/attendance' % delivery_id">Attendance grid</a></p>
+                                <div class="d-flex flex-wrap gap-3 align-items-center mb-3">
+                                    <p class="small mb-0 flex-grow-1">Attendance confirmed per half-day. Signatures, absences, corrections and the signature of the sheet: in the grid.</p>
+                                    <a t-att-href="'/my/training-dashboard/%s/attendance' % delivery_id" class="btn btn-primary rounded-0">Attendance grid</a>
+                                </div>
                                 <p t-if="not view['agenda']" class="o_training_empty_schedule">No scheduled session.</p>
                                 <div t-else="" class="table-responsive">
                                     <table class="table align-middle o_training_agenda">
-                                        <thead><tr><th scope="col">Session</th><th scope="col">Place</th><th scope="col">Half-days</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+                                        <thead><tr><th scope="col">Session</th><th scope="col">Place</th><th scope="col">Half-days</th></tr></thead>
                                         <tbody>
                                             <tr t-foreach="view['agenda']" t-as="session">
                                                 <td><strong t-out="session['name']"/><div class="small"><t t-out="session['day']"/> · <t t-out="session['hours']"/></div></td>
@@ -163,12 +166,8 @@
                                                         <strong t-out="period['heading']"/>
                                                         <t t-if="not period['expected']">no participant expected</t>
                                                         <t t-elif="not period['started']">upcoming</t>
-                                                        <t t-else=""><t t-out="period['validated']"/> / <t t-out="period['expected']"/> validated<span t-if="period['to_review']" class="o_training_status_review"> · <t t-out="period['to_review']"/> to review</span></t>
+                                                        <t t-else=""><t t-out="period['validated']"/> / <t t-out="period['expected']"/> confirmed<span t-if="period['to_review']" class="o_training_status_review"> · <t t-out="period['to_review']"/> to settle</span></t>
                                                     </div>
-                                                </td>
-                                                <td>
-                                                    <a t-if="session['led'] and session['to_review']" t-att-href="session['attendance_url']" class="btn btn-outline-primary rounded-0">Review attendance</a>
-                                                    <a t-else="" t-att-href="session['attendance_url']">View</a>
                                                 </td>
                                             </tr>
                                         </tbody>

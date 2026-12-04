@@ -896,3 +896,9 @@ msgstr "/ Corrigé"
 #: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_retake
 msgid "Retake the mock exam"
 msgstr "Repasser l'examen blanc"
+
+
+#. module: training_mock_exam
+#: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_result
+msgid "Back to the training"
+msgstr "Retour à la formation"

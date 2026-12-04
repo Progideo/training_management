@@ -6,7 +6,6 @@ from odoo.http import request
 # « My account » cards added by Training Management, shown with the native mechanism.
 COUNTERS = {
     "training_course_count": "_has_courses",
-    "training_signature_count": "_attends",
 }
 
 

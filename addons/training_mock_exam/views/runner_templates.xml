@@ -148,7 +148,7 @@
       <section class="o_training_exam_banner">
         <div class="container py-4 d-flex flex-wrap gap-4 align-items-center">
           <div class="flex-grow-1 d-flex flex-column gap-2" style="flex-basis: 30rem">
-            <nav aria-label="Training navigation" class="small"><a t-att-href="back">Mock exam</a> / Correction</nav>
+            <nav aria-label="Training navigation" class="small"><t t-if="training_url"><a t-att-href="training_url" t-out="training_label" /> / </t><a t-att-href="back">Mock exam</a> / Correction</nav>
             <div class="d-flex flex-wrap gap-2">
               <span t-if="result['success']" class="badge rounded-0 text-bg-success">Passed</span>
               <span t-else="" class="badge rounded-0 text-bg-warning">Not passed</span>
@@ -206,6 +206,7 @@
           </div>
           <aside class="col-lg-4 d-flex flex-column gap-4">
             <t t-if="can_retake" t-call="training_mock_exam.exam_retake" retake_id.f="exam-retake" retake_class.f="d-none d-lg-block" />
+            <a t-if="training_url" t-att-href="training_url" class="btn btn-outline-primary rounded-0 align-self-start">Back to the training</a>
             <section class="o_training_exam_box p-3" aria-labelledby="exam-themes-title">
               <h2 id="exam-themes-title" class="h6">Results by theme</h2>
               <div class="table-responsive" role="region" aria-labelledby="exam-themes-title" tabindex="0">

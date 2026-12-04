@@ -10,14 +10,6 @@
         <field name="placeholder_count">training_course_count</field>
         <field name="sequence" eval="5"/>
     </record>
-    <record id="portal_entry_signature" model="portal.entry">
-        <field name="name">My signature</field>
-        <field name="description">Used to sign your attendance</field>
-        <field name="url">/my/training-signature</field>
-        <field name="image" type="bytes" file="training_management/static/src/img/portal-signature.svg"/>
-        <field name="placeholder_count">training_signature_count</field>
-        <field name="sequence" eval="160"/>
-    </record>
     <record id="portal_entry_date_alerts" model="portal.entry">
         <field name="name">New date alerts</field>
         <field name="description">Be told when a session opens for a training</field>

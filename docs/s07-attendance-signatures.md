@@ -14,8 +14,8 @@ de la feuille par le formateur et saisie papier après la formation.
 ## Tableaux
 
 La grille présente une ligne par participant et tous les jours travaillés,
-matin et après-midi, sans filtre ni total. La page de contrôle par séance
-conserve absence constatée, invalidation et correction.
+matin et après-midi, sans filtre ni total. Elle remplace la page de contrôle par
+séance, dont l'ancienne adresse redirige vers elle.
 
 Chaque cellule contient une pastille, un libellé, les minutes validées et les
 signatures des déclarations actives du participant. La signature apparaît dès
@@ -49,8 +49,8 @@ signe uniquement la feuille des séances qui lui sont affectées. Les droits cum
 
 ## Signature et preuve
 
-« Ma signature » conserve un dessin personnel facultatif ; il n'est plus
-réutilisé pour émarger, chaque émargement exigeant un tracé nouveau. Le composant natif
+Chaque émargement exige un tracé nouveau : la page « Ma signature » et sa tuile
+sont retirées (le dessin enregistré n'est plus proposé). Le composant natif
 `web.NameAndSignature`, présent dans l'image Community `20.0-20261015` épinglée
 dans la CI, est réutilisé en mode dessin. Aucune dépendance Enterprise.
 
