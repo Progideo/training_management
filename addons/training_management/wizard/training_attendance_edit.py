@@ -1,6 +1,8 @@
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, ValidationError
 
+from ..models.training_attendance import MODES
+
 
 class AttendanceEdit(models.TransientModel):
     _name = "training.attendance.edit"
@@ -120,6 +122,8 @@ class AttendanceEdit(models.TransientModel):
 class AttendanceSessionEdit(models.TransientModel):
     _inherit = "training.session.edit"
 
+    # Unused since the mode belongs to the training; kept so historical wizard rows keep their column.
+    attendance_mode = fields.Selection(MODES)
     attendance_wording = fields.Text(
         required=True,
         default=lambda self: self.env._("I confirm that I attended the interval indicated for this session."),

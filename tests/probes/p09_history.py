@@ -59,6 +59,7 @@ def snapshot(tables, *, business=False, database_env=None):
                 "session_first_published_at",
                 "session_guaranteed",
                 "public_location",
+                "attendance_mode",
             ],
             "training_program_version": ["also_onsite", "also_remote", "also_blended"],
             "training_learning_activity": [
@@ -80,6 +81,10 @@ def snapshot(tables, *, business=False, database_env=None):
                             row["id"],
                             column,
                         )
+                        continue
+                    if table == "training_delivery" and column == "attendance_mode":
+                        # The collection mode moved to the training: every historical row gets one.
+                        assert row.get(column) in ("electronic", "paper", "mixed"), (table, row["id"], column)
                         continue
                     if table == "survey_user_input" and column == "mock_revision_serial":
                         assert row.get(column) is None or (type(row[column]) is int and row[column] == 0), (
