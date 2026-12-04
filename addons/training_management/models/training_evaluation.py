@@ -12,6 +12,7 @@ COORDINATOR = "training_management.group_training_coordinator"
 QUALITY = "training_management.group_training_quality"
 SUPERVISOR = "training_management.group_training_supervisor"
 PURPOSES = [("positioning", "Positioning"), ("acquired", "Learning Outcomes")]
+VERDICTS = [("acquired", "Acquired"), ("partial", "Partially acquired"), ("not_acquired", "Not acquired")]
 
 
 def clean_context(record):
@@ -261,9 +262,11 @@ class EvaluationAssignment(models.Model):
             ref = row.sudo().reference_id
             if ref.attempt_number != row.attempt_number:
                 ref = self.env["training.evaluation.result"]
+            # Positioning needs no validation: once submitted it is closed, including older submissions.
+            closed = row.purpose == "positioning" and row.submitted_at
             row.state = (
                 "validated"
-                if ref
+                if ref or closed
                 else "submitted"
                 if row.submitted_at
                 else "in_progress"
@@ -372,12 +375,16 @@ class EvaluationResult(models.Model):
     previous_id = fields.Many2one("training.evaluation.result", ondelete="restrict")
     attempt_number = fields.Integer(required=True)
     kind = fields.Selection(
-        [("validation", "Validation"), ("reopening", "Reopening")], required=True, default="validation"
+        [("validation", "Validation"), ("reopening", "Reopening"), ("review", "Answers read")],
+        required=True,
+        default="validation",
     )
     score = fields.Float()
-    conclusion = fields.Text(required=True)
+    verdict = fields.Selection(VERDICTS)
+    marks = fields.Json(help="Points given by the trainer to each open question, by question.")
+    conclusion = fields.Text()
     source = fields.Text(required=True)
-    reason = fields.Text(required=True)
+    reason = fields.Text()
     author_id = fields.Many2one("res.users", required=True, ondelete="restrict")
 
     @api.model_create_multi
@@ -486,28 +493,57 @@ class EvaluationService(models.AbstractModel):
         return row
 
     @api.private
-    def _validate(self, assignment_id, *, revision, score, conclusion, source, reason):
+    def _validate(
+        self,
+        assignment_id,
+        *,
+        revision,
+        score=None,
+        conclusion=None,
+        source=None,
+        reason=None,
+        verdict=None,
+        marks=None,
+    ):
         row = self._assignment(assignment_id, evaluate=True, lock=True)
-        if row.revision != revision or not all((x or "").strip() for x in (conclusion, source, reason)):
-            raise ValidationError(
-                self.env._("Reload the current evaluation and provide conclusion, source and reason.")
-            )
-        if not row.evaluation_id.scored:
+        if row.revision != revision:
+            raise ValidationError(self.env._("Reload the current evaluation before validating it."))
+        current = row.reference_id if row.reference_id.attempt_number == row.attempt_number else False
+        if current and not (reason or "").strip():
+            raise ValidationError(self.env._("Give the reason for revising the result."))
+        definition = row.evaluation_id
+        if definition.scored:
+            if score is None or not math.isfinite(score) or not 0 <= score <= 100:
+                raise ValidationError(self.env._("Use a finite score between zero and 100."))
+            verdict = False if row.purpose == "positioning" else self._verdict(row, score)
+        else:
             score = 0
-        if score is None or not math.isfinite(score) or not 0 <= score <= 100:
-            raise ValidationError(self.env._("Use a finite score between zero and 100."))
+            if row.purpose == "positioning":
+                verdict = False
+            elif verdict not in dict(VERDICTS):
+                raise ValidationError(self.env._("Choose whether the learning outcome is acquired."))
         result = self.env["training.evaluation.result"]._record(
             {
                 "assignment_id": row.id,
                 "previous_id": row.reference_id.id,
                 "attempt_number": row.attempt_number,
-                "score": score if row.evaluation_id.scored else 0,
-                "conclusion": conclusion,
-                "source": source,
-                "reason": reason,
+                "score": score,
+                "verdict": verdict,
+                "marks": marks or False,
+                "conclusion": (conclusion or "").strip() or False,
+                "source": (source or "").strip() or self.env._("Observed by the trainer"),
+                "reason": (reason or "").strip() or False,
                 "author_id": self.env.uid,
             }
         )
+        return self._store_result(row, result)
+
+    @api.private
+    def _verdict(self, row, score):
+        return "acquired" if score >= row.evaluation_id.threshold else "not_acquired"
+
+    @api.private
+    def _store_result(self, row, result):
         now = fields.Datetime.now()
         row._store(
             {
@@ -518,6 +554,52 @@ class EvaluationService(models.AbstractModel):
             }
         )
         return result
+
+    @api.private
+    def _auto_record(self, row, *, score, source):
+        """Result recorded at submission when no trainer decision is needed."""
+        row = row.sudo()
+        scored = row.evaluation_id.scored
+        result = self.env["training.evaluation.result"]._record(
+            {
+                "assignment_id": row.id,
+                "previous_id": row.reference_id.id,
+                "attempt_number": row.attempt_number,
+                "score": score if scored else 0,
+                "verdict": self._verdict(row, score) if scored and row.purpose == "acquired" else False,
+                "source": source,
+                "author_id": self.env.ref("base.user_root").id,
+            }
+        )
+        return self._store_result(row, result)
+
+    @api.private
+    def _mark_read(self, row):
+        """The trainer has read the submitted positioning answers; the participant is not told."""
+        row = row.sudo()
+        if (
+            row.purpose != "positioning"
+            or not row.submitted_at
+            or self.env["training.learning.service"]._is_participant(row.enrollment_id)
+            or not self._teaching_mission(row.delivery_id)
+            or self._read(row)
+        ):
+            return
+        self.env["training.evaluation.result"]._record(
+            {
+                "assignment_id": row.id,
+                "kind": "review",
+                "attempt_number": row.attempt_number,
+                "source": "%s" % self.env.user.name,
+                "author_id": self.env.uid,
+            }
+        )
+
+    @api.private
+    def _read(self, row):
+        return bool(
+            row.sudo().result_ids.filtered(lambda r: r.kind == "review" and r.attempt_number == row.attempt_number)
+        )
 
 
 class EvaluationReport(models.AbstractModel):
@@ -571,7 +653,40 @@ class EvaluationPortalService(models.AbstractModel):
 
     @api.private
     def _state_label(self, row):
+        if row.purpose == "positioning" and row.state == "validated":
+            return self.env._("Submitted")
         return dict(row._fields["state"]._description_selection(self.env))[row.state]
+
+    @api.private
+    def _verdict_of(self, row, result):
+        """Verdict of a decision; older scored decisions derive it from the threshold."""
+        if not result or row.purpose != "acquired":
+            return False
+        if result.verdict:
+            return result.verdict
+        return self._verdict(row, result.score) if row.evaluation_id.scored else False
+
+    @api.private
+    def _classmates(self, row):
+        """Same positioning for the other participants of the training, for the trainer."""
+        rows = (
+            self.env["training.evaluation.assignment"]
+            .sudo()
+            .search([("evaluation_id", "=", row.evaluation_id.id), ("delivery_id", "=", row.delivery_id.id)])
+            .sorted(lambda r: r.participant_name or "")
+        )
+        now = fields.Datetime.now()
+        result = []
+        for other in rows:
+            if other.submitted_at:
+                code = "read" if self._read(other) else "new"
+                label = self.env._("Read") if code == "read" else self.env._("New answers")
+            elif other.due_at < now:
+                code, label = "late", self.env._("Not submitted · overdue")
+            else:
+                code, label = "todo", self.env._("Not submitted")
+            result.append({"id": other.id, "name": other.participant_name, "code": code, "label": label})
+        return result
 
     @api.private
     def _portal_values(self, row):
@@ -580,11 +695,13 @@ class EvaluationPortalService(models.AbstractModel):
             can_evaluate = True
         except AccessError:
             can_evaluate = False
-        ref = (
-            row.reference_id
-            if row.result_available or row.state == "validated"
-            else self.env["training.evaluation.result"]
-        )
+        ref = row.sudo().reference_id
+        if ref.attempt_number != row.attempt_number:
+            ref = self.env["training.evaluation.result"]
+        own = self.env["training.learning.service"]._is_participant(row.enrollment_id)
+        verdicts = dict(ref._fields["verdict"]._description_selection(self.env))
+        verdict = self._verdict_of(row, ref)
+        positioning = row.purpose == "positioning"
         return {
             "row_id": row.id,
             "name": row.name,
@@ -602,11 +719,24 @@ class EvaluationPortalService(models.AbstractModel):
             "score": row.score,
             "threshold": row.threshold,
             "conclusion": ref.conclusion if ref else False,
+            "conclusion_author": ref.author_id.name if ref.conclusion else False,
+            "conclusion_date": ref.create_date if ref.conclusion else False,
+            "verdict": verdict,
+            "verdict_label": verdicts.get(verdict, False),
+            "marks": (ref.marks or {}) if ref else {},
+            "positioning": positioning,
+            "read": positioning and not own and self._read(row),
+            "classmates": self._classmates(row) if positioning and not own else [],
             "can_evaluate": can_evaluate,
             "can_reopen": self.env.user.has_group(COORDINATOR),
-            "own": self.env["training.learning.service"]._is_participant(row.enrollment_id),
+            "own": own,
             "online": False,
             "review_answers": [],
+            "grading": [],
+            "grading_open": False,
+            "auto_points": 0,
+            "auto_max": 0,
+            "open_max": 0,
             "proposed_score": None,
             "questions": [],
             "history": [
@@ -616,10 +746,11 @@ class EvaluationPortalService(models.AbstractModel):
                     "scored": row.evaluation_id.scored,
                     "conclusion": result.conclusion,
                     "date": result.create_date,
+                    "verdict_label": verdicts.get(self._verdict_of(row, result), False),
                 }
-                for result in row.result_ids.filtered(lambda r: r.kind == "validation")
+                for result in row.sudo().result_ids.filtered(lambda r: r.kind == "validation")
             ]
-            if (can_evaluate or self.env["training.learning.service"]._is_participant(row.enrollment_id))
+            if (can_evaluate or own) and not positioning
             else [],
             "submitted": bool(row.submitted_at),
             "started": bool(row.started_at),

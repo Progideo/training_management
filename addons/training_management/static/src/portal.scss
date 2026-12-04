@@ -338,6 +338,23 @@ body[class*="o_training_management"] {
     .o_tm_eval_bar_failed { background: #b45309; }
     .o_tm_eval_bar_threshold { position: absolute; top: -.35rem; bottom: -.35rem; width: 3px; background: var(--dark, #0b2545); }
     dt { color: var(--dark, #0b2545); }
+    --tm-ink: var(--dark, #0b2545);
+    --tm-line: #d5deea;
+    --tm-soft: #eaf0f7;
+    .o_tm_eval_choice { padding: .6rem .85rem; min-height: 0; font-weight: 500; }
+    .o_tm_eval_verdict { font-size: 2.25rem; font-weight: 800; line-height: 1.15; }
+    .o_tm_eval_verdict_acquired { color: #1e6b34; }
+    .o_tm_eval_verdict_partial, .o_tm_eval_verdict_not_acquired { color: #8a4b00; }
+    .o_tm_eval_scale li { flex: 1; padding: .35rem; text-align: center; font-weight: 700; background: var(--light, #e3e8ef); }
+    .o_tm_eval_scale .o_tm_eval_scale_on { background: #fff3cd; color: #664d03; outline: 2px solid #8a4b00; }
+    .o_tm_eval_open { color: #8a4b00; }
+    .o_tm_eval_answer { padding: .65rem .9rem; border-left: 4px solid var(--tm-line); background: #f7f9fc; }
+    .o_tm_grading_total { font-size: 2.25rem; font-weight: 800; color: var(--tm-ink); line-height: 1.1; }
+    .o_tm_eval_classmates > li + li { border-top: 1px solid var(--tm-line); }
+    .o_tm_eval_classmate_new { color: var(--primary, #00509d); }
+    .o_tm_eval_classmate_todo { color: #664d03; }
+    .o_tm_eval_classmate_late { color: #a33a1f; }
+    @media (min-width: 992px) { .o_tm_grading { position: sticky; top: 1rem; } }
 }
 
 // My training documents: one framed section per training, a row per document.

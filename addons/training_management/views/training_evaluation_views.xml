@@ -288,15 +288,23 @@
                     </nav>
                     <div class="d-flex flex-wrap gap-2">
                         <span class="o_tm_eval_tag o_tm_eval_tag_kind" t-out="purpose"/>
-                        <span t-if="has_score and score &gt;= threshold" class="o_tm_eval_tag o_tm_eval_tag_done">Passed</span>
+                        <t t-if="positioning">
+                            <span t-if="submitted" class="o_tm_eval_tag o_tm_eval_tag_done">Submitted</span>
+                            <span t-else="" class="o_tm_eval_tag o_tm_eval_tag_todo" t-out="state"/>
+                            <span t-if="not own" class="o_tm_eval_tag o_tm_eval_tag_wait">Without validation</span>
+                        </t>
+                        <t t-elif="validated and verdict">
+                            <span t-if="verdict == 'acquired'" class="o_tm_eval_tag o_tm_eval_tag_done"><t t-if="scored">Passed</t><t t-else="" t-out="verdict_label"/></span>
+                            <span t-else="" class="o_tm_eval_tag o_tm_eval_tag_todo"><t t-if="scored">Threshold not reached</t><t t-else="" t-out="verdict_label"/></span>
+                        </t>
                         <span t-elif="validated" class="o_tm_eval_tag o_tm_eval_tag_done">Validated</span>
-                        <span t-elif="submitted" class="o_tm_eval_tag o_tm_eval_tag_wait">Awaiting validation</span>
+                        <span t-elif="submitted" class="o_tm_eval_tag o_tm_eval_tag_wait"><t t-if="own">Awaiting validation</t><t t-else="">To correct</t></span>
                         <span t-else="" class="o_tm_eval_tag o_tm_eval_tag_todo" t-out="state"/>
                     </div>
                     <h1 class="mb-0" t-out="name"/>
                     <p class="mb-0 small">
                         <t t-if="not online and started">Observed by the trainer · </t>
-                        Attempt <t t-out="attempt_number"/> · <t t-if="validated">validated</t><t t-else="">to submit before <t t-out="deadline"/></t>
+                        Attempt <t t-out="attempt_number"/> · <t t-if="submitted and positioning">submitted</t><t t-elif="validated">result validated</t><t t-elif="submitted">submitted, awaiting the trainer</t><t t-else="">to submit before <t t-out="deadline"/></t>
                     </p>
                 </div>
             </section>
@@ -305,7 +313,7 @@
                     <div class="col-lg-8 d-flex flex-column gap-4">
                         <div t-if="error or message" id="evaluation-feedback" tabindex="-1" autofocus="autofocus" t-att-class="'alert alert-danger rounded-0 mb-0' if error else 'alert alert-success rounded-0 mb-0'" t-att-role="'alert' if error else 'status'" t-out="error or message"/>
 
-                        <section t-if="has_score" class="o_tm_eval_score p-4 d-flex flex-wrap gap-4 align-items-center" aria-labelledby="evaluation-score-title">
+                        <section t-if="has_score and not positioning" class="o_tm_eval_score p-4 d-flex flex-wrap gap-4 align-items-center" aria-labelledby="evaluation-score-title">
                             <div class="d-flex flex-column">
                                 <h2 id="evaluation-score-title" class="h6 mb-0"><t t-if="own">Your score</t><t t-else="">Validated score</t></h2>
                                 <span t-attf-class="o_tm_eval_score_value #{'o_tm_eval_passed' if score &gt;= threshold else 'o_tm_eval_failed'}"><t t-out="round(score)"/> %</span>
@@ -318,20 +326,30 @@
                                 <p class="mb-0 small">Pass threshold: <t t-out="round(threshold)"/> %. <t t-if="score &gt;= threshold">The learning outcome is validated.</t><t t-else="">The threshold is not reached.</t></p>
                             </div>
                         </section>
-                        <section t-elif="validated" class="o_tm_eval_score p-4" aria-labelledby="evaluation-score-title">
+                        <section t-elif="validated and verdict" class="o_tm_eval_score p-4 d-flex flex-column gap-2" aria-labelledby="evaluation-score-title">
+                            <h2 id="evaluation-score-title" class="h6 mb-0">Trainer's verdict</h2>
+                            <span t-attf-class="o_tm_eval_verdict o_tm_eval_verdict_#{verdict}" t-out="verdict_label"/>
+                            <ol class="o_tm_eval_scale list-unstyled d-flex gap-2 mb-0 small" aria-label="Scale">
+                                <li t-attf-class="#{'o_tm_eval_scale_on' if verdict == 'not_acquired' else ''}">Not acquired</li>
+                                <li t-attf-class="#{'o_tm_eval_scale_on' if verdict == 'partial' else ''}">Partially acquired</li>
+                                <li t-attf-class="#{'o_tm_eval_scale_on' if verdict == 'acquired' else ''}">Acquired</li>
+                            </ol>
+                        </section>
+                        <section t-elif="validated and not positioning" class="o_tm_eval_score p-4" aria-labelledby="evaluation-score-title">
                             <h2 id="evaluation-score-title" class="h5 mb-1">Result validated by your trainer</h2>
                             <p class="mb-0 small">Qualitative result: no score for this evaluation.</p>
                         </section>
 
-                        <section t-if="conclusion" class="o_training_courses_block d-flex flex-column gap-3" aria-labelledby="evaluation-opinion-title">
-                            <h2 id="evaluation-opinion-title" class="h4"><t t-if="own">Your trainer's opinion</t><t t-else="">Conclusion</t></h2>
+                        <section t-if="conclusion and not positioning" class="o_training_courses_block d-flex flex-column gap-3" aria-labelledby="evaluation-opinion-title">
+                            <h2 id="evaluation-opinion-title" class="h4"><t t-if="own">Your trainer's opinion</t><t t-else="">Trainer's opinion</t></h2>
                             <p class="mb-0 text-break" style="white-space: pre-wrap" t-out="conclusion"/>
+                            <p class="mb-0 small"><t t-out="conclusion_author"/> · <t t-out="conclusion_date"/></p>
                         </section>
 
                         <section t-if="own and not started" class="o_training_courses_block o_training_courses_block_main d-flex flex-column gap-3" aria-labelledby="evaluation-start-title">
                             <h2 id="evaluation-start-title" class="h4">Before you start</h2>
                             <p class="mb-0 text-break" style="white-space: pre-wrap" t-out="criteria"/>
-                            <p class="small mb-0">Each answer is saved as soon as you choose it: you can stop and come back until <t t-out="deadline"/>. Your trainer validates the result after you submit.</p>
+                            <p class="small mb-0">Each answer is saved as soon as you choose it: you can stop and come back until <t t-out="deadline"/>.<t t-if="not positioning"> Your result appears here after you submit.</t></p>
                             <form method="post" t-att-action="'/my/training-evaluations/%s#evaluation-feedback' % row_id">
                                 <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                                 <input type="hidden" name="attempt_number" t-att-value="attempt_number"/>
@@ -347,9 +365,10 @@
                                 <button name="operation" value="submit" class="btn btn-primary rounded-0">Confirm for validation</button>
                             </form>
                         </section>
-                        <section t-elif="own and submitted and not validated" class="o_training_courses_block o_training_courses_block_main d-flex flex-column gap-3" aria-labelledby="evaluation-sent-title">
+                        <section t-elif="own and submitted and (positioning or not validated)" class="o_training_courses_block o_training_courses_block_main d-flex flex-column gap-3" aria-labelledby="evaluation-sent-title">
                             <h2 id="evaluation-sent-title" class="h4">Answers sent to your trainer</h2>
-                            <p class="mb-0">Your answers can no longer be changed. Your result appears here once your trainer has validated it.</p>
+                            <p t-if="positioning" class="mb-0">Your answers can no longer be changed. Your trainer uses them to prepare the training.</p>
+                            <p t-else="" class="mb-0">Your answers can no longer be changed. Your result appears here once your trainer has corrected them.</p>
                         </section>
 
                         <section t-if="criteria and (started or not own)" class="o_training_courses_block d-flex flex-column gap-3" aria-labelledby="evaluation-criteria-title">
@@ -357,25 +376,36 @@
                             <p class="mb-0 text-break" style="white-space: pre-wrap" t-out="criteria"/>
                         </section>
 
-                        <section t-if="can_evaluate" class="o_training_courses_block d-flex flex-column gap-3" aria-labelledby="evaluation-validate-title">
-                            <h2 id="evaluation-validate-title" class="h4"><t t-if="validated">Revise the result</t><t t-else="">Pedagogical validation</t></h2>
-                            <dl t-if="review_answers" class="mb-0">
+                        <t t-if="grading and not positioning and (can_evaluate or not own)">
+                            <section t-foreach="grading" t-as="item" t-if="item['max'] or not item['auto']" t-attf-class="o_training_courses_block d-flex flex-column gap-3 #{'o_training_courses_block_main' if can_evaluate and not item['auto'] and item['points'] is None else ''}" t-attf-aria-labelledby="grading-#{item['id']}">
+                                <h2 t-attf-id="grading-#{item['id']}" class="h5"><t t-out="item_index + 1"/>. <t t-out="item['title']"/></h2>
+                                <t t-if="item['auto']">
+                                    <p class="mb-0"><strong>Answer:</strong> <t t-out="item['answer'] or '—'"/></p>
+                                    <p t-attf-class="mb-0 small fw-bold #{'text-success' if item['points'] and item['points'] &gt;= item['max'] else 'text-danger'}">Automatic correction · <t t-out="'%g' % item['points']"/> / <t t-out="'%g' % item['max']"/> point(s)</p>
+                                </t>
+                                <t t-else="">
+                                    <p class="mb-0 small fw-bold o_tm_eval_open">Open question · to mark</p>
+                                    <blockquote class="o_tm_eval_answer mb-0 text-break" style="white-space: pre-wrap" t-out="item['answer'] or '—'"/>
+                                    <label t-if="can_evaluate" class="d-flex align-items-center gap-2 fw-bold">Points obtained
+                                        <input class="form-control rounded-0 o_tm_grading_mark" style="width: 6rem" type="number" min="0" t-att-max="item['max']" step="any" form="evaluation-decision" t-att-name="'mark_%s' % item['id']" t-att-value="item['points']" t-att-data-max="item['max']"/>
+                                        <span class="fw-normal">/ <t t-out="'%g' % item['max']"/></span>
+                                    </label>
+                                    <p t-elif="item['points'] is not None" class="mb-0 small fw-bold">Points given: <t t-out="'%g' % item['points']"/> / <t t-out="'%g' % item['max']"/></p>
+                                </t>
+                            </section>
+                        </t>
+                        <section t-elif="review_answers and not own" t-attf-class="o_training_courses_block d-flex flex-column gap-3 #{'o_training_courses_block_main' if positioning else ''}" aria-labelledby="evaluation-answers-title">
+                            <h2 id="evaluation-answers-title" class="h4">Answers</h2>
+                            <dl class="mb-0 d-flex flex-column gap-2">
                                 <t t-foreach="review_answers" t-as="answer">
                                     <dt t-out="answer['question']"/>
-                                    <dd class="text-break" style="white-space: pre-wrap" t-out="answer['answer'] or '—'"/>
+                                    <dd class="text-break mb-0" style="white-space: pre-wrap" t-out="answer['answer'] or '—'"/>
                                 </t>
                             </dl>
-                            <form method="post" t-att-action="'/my/training-evaluations/%s#evaluation-feedback' % row_id">
-                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                                <input type="hidden" name="revision" t-att-value="revision"/>
-                                <label t-if="scored" class="d-block mb-3">Score (%)<input class="form-control rounded-0" type="number" name="score" min="0" max="100" step="any" required="required" t-att-value="form_values.get('score', proposed_score)"/></label>
-                                <label class="d-block mb-3">Conclusion<textarea class="form-control rounded-0" name="conclusion" required="required" t-out="form_values.get('conclusion', '')"/></label>
-                                <label class="d-block mb-3">Source / observed evidence<textarea class="form-control rounded-0" name="source" required="required" t-out="form_values.get('source', '')"/></label>
-                                <label class="d-block mb-3">Reason / revision<textarea class="form-control rounded-0" name="reason" required="required" t-out="form_values.get('reason', '')"/></label>
-                                <button name="operation" value="validate" class="btn btn-primary rounded-0">Validate / revise result</button>
-                            </form>
                         </section>
-                        <section t-if="can_reopen and submitted" class="o_training_courses_block d-flex flex-column gap-3" aria-labelledby="evaluation-reopen-title">
+                        <p t-if="positioning and not own and submitted" class="small mb-0">Opening the answers marks them as read. There is nothing to validate, and the participant is not told.</p>
+
+                        <section t-if="can_reopen and submitted and not positioning" class="o_training_courses_block d-flex flex-column gap-3" aria-labelledby="evaluation-reopen-title">
                             <h2 id="evaluation-reopen-title" class="h4">New attempt</h2>
                             <form method="post" t-att-action="'/my/training-evaluations/%s#evaluation-feedback' % row_id">
                                 <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
@@ -387,12 +417,54 @@
                         </section>
                     </div>
                     <aside class="col-lg-4 d-flex flex-column gap-4">
+                        <section t-if="can_evaluate and (submitted or not online)" class="o_training_courses_block o_training_courses_block_main o_tm_grading d-flex flex-column gap-3" aria-labelledby="evaluation-validate-title" t-att-data-threshold="threshold" t-att-data-auto-points="auto_points" t-att-data-max="auto_max + open_max">
+                            <h2 id="evaluation-validate-title" class="h5"><t t-if="validated">Revise the result</t><t t-else="">Result</t></h2>
+                            <form id="evaluation-decision" method="post" t-att-action="'/my/training-evaluations/%s#evaluation-feedback' % row_id" class="d-flex flex-column gap-3">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <input type="hidden" name="revision" t-att-value="revision"/>
+                                <t t-if="scored and grading_open">
+                                    <p class="mb-0 small">Automatic: <t t-out="'%g' % auto_points"/> / <t t-out="'%g' % auto_max"/> · Marked: <span class="tm_grading_marked">—</span> / <t t-out="'%g' % open_max"/></p>
+                                    <p class="mb-0 o_tm_grading_total"><span class="tm_grading_total">—</span> / <t t-out="'%g' % (auto_max + open_max)"/> <span class="small">· <span class="tm_grading_percent">—</span> %</span></p>
+                                </t>
+                                <label t-elif="scored and not grading" class="d-flex align-items-center gap-2 fw-bold">Score
+                                    <input class="form-control rounded-0 tm_grading_score" style="width: 6rem" type="number" name="score" min="0" max="100" step="any" required="required" t-att-value="form_values.get('score', score if validated else proposed_score)"/> %
+                                </label>
+                                <p t-elif="scored" class="mb-0 small">Score calculated from the automatic correction: <t t-out="round(proposed_score or 0)"/> %.</p>
+                                <p t-if="scored" class="mb-0 small">Threshold: <t t-out="round(threshold)"/> % · verdict: <strong class="tm_grading_verdict"><t t-if="verdict" t-out="verdict_label"/><t t-else="">—</t></strong></p>
+                                <p t-if="scored and grading_open" class="mb-0 small fw-bold tm_grading_left" role="status"/>
+                                <fieldset t-if="not scored and purpose_code == 'acquired'" class="d-flex flex-column gap-2">
+                                    <legend class="h6">Verdict</legend>
+                                    <t t-set="current_verdict" t-value="form_values.get('verdict', verdict)"/>
+                                    <label class="o_tm_eval_choice"><input type="radio" name="verdict" value="acquired" required="required" t-att-checked="current_verdict == 'acquired'"/> Acquired</label>
+                                    <label class="o_tm_eval_choice"><input type="radio" name="verdict" value="partial" t-att-checked="current_verdict == 'partial'"/> Partially acquired</label>
+                                    <label class="o_tm_eval_choice"><input type="radio" name="verdict" value="not_acquired" t-att-checked="current_verdict == 'not_acquired'"/> Not acquired</label>
+                                </fieldset>
+                                <label class="d-flex flex-column gap-1 fw-bold">Your opinion <span class="small fw-normal">Optional · visible to the participant</span>
+                                    <textarea class="form-control rounded-0" name="conclusion" t-out="form_values.get('conclusion', conclusion or '')"/>
+                                </label>
+                                <label t-if="validated" class="d-flex flex-column gap-1 fw-bold">Reason for the revision
+                                    <textarea class="form-control rounded-0" name="reason" required="required" t-out="form_values.get('reason', '')"/>
+                                </label>
+                                <button name="operation" value="validate" class="btn btn-primary rounded-0 tm_grading_submit"><t t-if="validated">Revise the result</t><t t-else="">Validate the result</t></button>
+                            </form>
+                            <p class="mb-0 small"><t t-if="online">The source is recorded automatically: online answers, attempt <t t-out="attempt_number"/>.</t><t t-else="">The source is recorded automatically: observation by the trainer.</t></p>
+                        </section>
+                        <section t-if="classmates" class="o_training_courses_block" aria-labelledby="evaluation-classmates-title">
+                            <h2 id="evaluation-classmates-title" class="h5">Participants</h2>
+                            <ul class="list-unstyled mb-0 o_tm_eval_classmates">
+                                <li t-foreach="classmates" t-as="other" class="d-flex justify-content-between gap-2 py-2">
+                                    <a t-att-href="'/my/training-evaluations/%s' % other['id']" t-att-aria-current="'page' if other['id'] == row_id else None" t-attf-class="#{'fw-bold' if other['code'] == 'new' else ''}" t-out="other['name']"/>
+                                    <span t-attf-class="small fw-bold o_tm_eval_classmate_#{other['code']}" t-out="other['label']"/>
+                                </li>
+                            </ul>
+                        </section>
                         <section t-if="history" class="o_training_courses_block" aria-labelledby="evaluation-history-title">
                             <h2 id="evaluation-history-title" class="h5">History</h2>
                             <ol class="list-unstyled mb-0 d-flex flex-column gap-2 small">
                                 <li t-foreach="history" t-as="item" class="d-flex justify-content-between gap-2">
                                     <span>Attempt <t t-out="item['attempt']"/> · <t t-out="item['date']"/></span>
-                                    <strong t-if="item['scored']"><t t-out="round(item['score'])"/> %</strong>
+                                    <strong t-if="item['scored']"><t t-out="round(item['score'])"/> %<t t-if="item['verdict_label']"> · <t t-out="item['verdict_label']"/></t></strong>
+                                    <strong t-elif="item['verdict_label']" t-out="item['verdict_label']"/>
                                     <strong t-else="">Validated</strong>
                                 </li>
                             </ol>

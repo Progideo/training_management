@@ -91,7 +91,7 @@ class EvaluationCase(ClosureCase):
         )
         return row, grant
 
-    def decision(self, row, score=75, user=None):
+    def decision(self, row, score=75, user=None, verdict="acquired"):
         return (
             self.env["training.evaluation.service"]
             .with_user(user or self.portal_b)
@@ -102,6 +102,7 @@ class EvaluationCase(ClosureCase):
                 conclusion="Observed result",
                 source="Fictional assessment sheet",
                 reason="Checked response",
+                verdict=verdict,
             )
         )
 

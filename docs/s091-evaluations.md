@@ -17,12 +17,23 @@ les retours anonymes restent S09.2, selon la règle validée dans #19/#20.
    nécessaire et responsable qualité des évaluations. Celui-ci habilite chaque
    évaluateur, par finalité, réalisation et période. Aucun droit d’évaluation ne
    découle du seul rôle coordinateur, formateur ou superviseur.
-4. Dans « Mes évaluations de formation », le participant commence, enregistre et
-   remet ses réponses. La remise est distincte de la validation. En évaluation
-   observée, le formateur suit son protocole et renseigne sa source.
-5. L’évaluateur habilité consulte les réponses remises et valide avec conclusion,
-   source et motif. La révision ajoute une décision liée à la précédente. Pour
-   une nouvelle tentative, le coordinateur indique un motif et une nouvelle échéance.
+4. Depuis la page de sa formation, le participant commence, enregistre et remet
+   ses réponses. En évaluation observée, le formateur suit son protocole.
+5. Décision (règles du 4 décembre 2026, voir [écrans](espace-personnel-ecrans.md)) :
+   - positionnement : aucune validation ; la remise clôt l’évaluation et un résultat
+     est enregistré automatiquement. Le formateur lit les réponses ; l’ouverture les
+     marque comme vues (décision « Réponses lues »), sans effet pour le participant ;
+   - acquis noté corrigé entièrement par Surveys (choix) : résultat enregistré à la
+     remise, verdict calculé au seuil ;
+   - acquis noté avec questions ouvertes : le formateur note chaque question ouverte
+     sur son barème (points de la question) ; total, pourcentage et verdict sont
+     recalculés par le serveur ;
+   - acquis observé noté : score saisi, verdict au seuil ; acquis non noté : verdict
+     « Acquis », « Partiellement acquis » ou « Non acquis ».
+   L’avis du formateur est facultatif et visible du participant ; la source est
+   enregistrée automatiquement ; une révision exige un motif et ajoute une décision
+   liée à la précédente. Pour une nouvelle tentative, le coordinateur indique un
+   motif et une nouvelle échéance.
 6. Depuis l’affectation, créer la preuve PDF S08. Le responsable qualité du dossier
    valide cette preuve puis applique les critères S08 de délivrance habituels.
 
@@ -38,8 +49,9 @@ Les vues natives masquent les chiffres sans résultat chiffré ; la fiche préci
 « non évalué » ou « qualitatif, score non applicable ».
 
 Les questions/réponses en ligne utilisent exclusivement les modèles Survey.
-QCU/QCM à barème exact pour les évaluations notées ; choix et texte pour le
-qualitatif. Échéance serveur et éventuelle durée d’épreuve restent distinctes.
+QCU/QCM à barème exact pour les évaluations notées, avec des questions ouvertes
+notées par le formateur (barème = points de la question, 0 = non notée) ; choix
+et texte pour le qualitatif. Échéance serveur et éventuelle durée d’épreuve restent distinctes.
 Le formulaire est lié à sa tentative : une page ancienne ne peut pas remettre
 une tentative rouverte. Pour une épreuve chronométrée commencée, le portail affiche
 l’échéance effective de la tentative.

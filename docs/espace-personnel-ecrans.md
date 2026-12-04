@@ -129,8 +129,15 @@ interactif, commun aux deux dépôts (`training_interactive`).
   dès qu'elle est choisie ; un récapitulatif signale les questions sans réponse
   avant la remise. Pas de « Marquer à revoir ». Sans JavaScript, le formulaire
   complet reste utilisable.
-- **Résultat** : score et seuil (ou bilan qualitatif), avis du formateur,
-  historique des tentatives, lien vers les documents.
+- **Résultat** : score et seuil, ou verdict sur l'échelle Non acquis /
+  Partiellement acquis / Acquis ; avis du formateur, historique. « Et ensuite ? »
+  seulement pour un acquis noté validé (attestation des acquis).
+- **Correction par le formateur** : formulaire visible après la remise (à tout
+  moment en évaluation observée). Questions ouvertes notées une à une, total et
+  verdict en direct, « Valider le résultat » actif quand tout est noté ; avis
+  facultatif ; motif obligatoire pour réviser. QCM seuls : validés à la remise.
+- **Positionnement** : pas de validation. Le formateur lit les réponses ; à
+  droite, la liste des participants (Nouvelles réponses, Vu, Non remis, en retard).
 - **Tutorat** : quota de réservations incluses, prochaine séance (Rejoindre,
   Annuler), créneaux par jour ; un bloc « Tutorat » sur la page de la formation.
 - **Mise en pratique** : actions à faire d'abord, puis réalisées, puis closes ;
@@ -154,6 +161,8 @@ interactif, commun aux deux dépôts (`training_interactive`).
    suivante ; lire un PDF dans la page ; marquer une vidéo facultative comme vue ;
    reprendre puis recommencer une activité interactive, quitter le lecteur.
 7. Apprenant : répondre à une évaluation, recharger (réponses conservées),
-   ouvrir le récapitulatif, remettre ; voir le résultat validé. Réserver puis
+   ouvrir le récapitulatif, remettre ; voir le résultat validé. Formateur : noter
+   les questions ouvertes (bouton actif une fois tout noté), saisir un verdict
+   non noté, réviser avec motif ; ouvrir un positionnement remis (« Vu »). Réserver puis
    annuler un tutorat ; déclarer une action de mise en pratique ; télécharger
    une attestation.

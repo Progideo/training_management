@@ -120,9 +120,20 @@ class Survey(models.Model):
                     for q in questions
                 ):
                     raise ValidationError(self.env._("Use fixed, non-identifying choice or text questions."))
-            if not exam.training_feedback_id and (
-                not exam.training_evaluation_id or exam.training_evaluation_id.scored
-            ):
+            if exam.training_evaluation_id and exam.training_evaluation_id.scored:
+                # A scored evaluation may add open questions, marked by the trainer out of their scale.
+                open_questions = questions.filtered(lambda q: q.question_type in ("char_box", "text_box"))
+                if any(
+                    not math.isfinite(q.answer_score)
+                    or q.answer_score < 0
+                    or q.triggering_answer_ids
+                    or q.save_as_email
+                    or q.save_as_nickname
+                    for q in open_questions
+                ):
+                    raise ValidationError(self.env._("Give open questions a scale of zero or more points."))
+                exam._mock_validate_fixed_questions(questions - open_questions)
+            elif not exam.training_feedback_id and not exam.training_evaluation_id:
                 exam._mock_validate_fixed_questions(questions)
             # Use the native quiz configuration, without Certification or its effects.
             super(Survey, exam).write(  # pylint: disable=super-method-mismatch  # validated publication only

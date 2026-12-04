@@ -11,8 +11,8 @@ from odoo.addons.training_management.tests.test_evaluation import EvaluationCase
 
 
 class NativeEvaluationCase(EvaluationCase):
-    def native_evaluation(self, scored=True, extra_required=False, **survey_values):
-        row, grant = self.assigned_evaluation(scored=scored)
+    def native_evaluation(self, scored=True, extra_required=False, open_points=0, purpose="acquired", **survey_values):
+        row, grant = self.assigned_evaluation(scored=scored, purpose=purpose)
         action = row.evaluation_id.action_new_version()
         evaluation = self.env["training.evaluation"].with_user(self.coordinator).browse(action["res_id"])
         questionnaire = evaluation.action_questionnaire()
@@ -45,6 +45,16 @@ class NativeEvaluationCase(EvaluationCase):
                     "constr_mandatory": True,
                 }
             )
+        if open_points:
+            # Open question marked by the trainer, out of this scale.
+            self.env["survey.question"].with_user(self.coordinator).create(
+                {
+                    "survey_id": survey.id,
+                    "title": "Fictional open question",
+                    "question_type": "text_box",
+                    "answer_score": open_points,
+                }
+            )
         if survey_values:
             survey.write(survey_values)
         evaluation.action_publish()
@@ -72,8 +82,11 @@ class TestNativeEvaluation(NativeEvaluationCase):
         with self.assertRaises(ValidationError):
             self.decision(row)
         service._save_answers(row.id, {question.id: question.suggested_answer_ids[:1].ids}, submit=True)
-        self.assertEqual(row.state, "submitted")
-        self.assertFalse(row.result_available)
+        # Answers corrected entirely by Survey are validated at submission, without the trainer.
+        self.assertEqual(row.state, "validated")
+        self.assertEqual(row.score, 100)
+        self.assertEqual(row.sudo().reference_id.verdict, "acquired")
+        self.assertEqual(row.sudo().reference_id.author_id, self.env.ref("base.user_root"))
         attempt = self.env["survey.user_input"].search([("training_evaluation_assignment_id", "=", row.id)])
         self.assertEqual(attempt.scoring_percentage, 100)
         self.assertEqual(
@@ -135,6 +148,70 @@ class TestNativeEvaluation(NativeEvaluationCase):
         self.assertNotEqual(newer.survey_id, first.survey_id)
         self.assertEqual(newer.survey_id.training_evaluation_id, newer)
 
+    def test_positioning_closes_at_submission_and_trainer_reads_answers(self):
+        positioning, _grant, _survey, question = self.native_evaluation(scored=False, purpose="positioning")
+        service = self.env["training.evaluation.service"].with_user(self.portal)
+        service._start(positioning.id)
+        service._save_answers(positioning.id, {question.id: "Fictional expectations"}, submit=True)
+        # A positioning is read by the trainer, never validated.
+        self.assertEqual(positioning.state, "validated")
+        self.assertEqual(positioning.sudo().reference_id.author_id, self.env.ref("base.user_root"))
+        values = service._portal_values(positioning)
+        self.assertFalse(values["history"])
+        self.assertFalse(values["can_evaluate"])
+        trainer = self.env["training.evaluation.service"].with_user(self.portal_b)
+        values = trainer._portal_values(positioning)
+        self.assertFalse(values["read"])
+        self.assertEqual(values["classmates"][0]["code"], "new")
+        trainer._mark_read(positioning)
+        trainer._mark_read(positioning)
+        self.assertEqual(len(positioning.sudo().result_ids.filtered(lambda r: r.kind == "review")), 1)
+        self.assertTrue(trainer._portal_values(positioning)["read"])
+        # The participant opening the page marks nothing.
+        service._mark_read(positioning)
+        self.assertEqual(len(positioning.sudo().result_ids.filtered(lambda r: r.kind == "review")), 1)
+
+    def test_trainer_verdict_and_revision_reason(self):
+        row, _grant, _survey, question = self.native_evaluation(scored=False)
+        service = self.env["training.evaluation.service"].with_user(self.portal)
+        service._start(row.id)
+        service._save_answers(row.id, {question.id: "Fictional qualitative response"}, submit=True)
+        self.assertEqual(row.state, "submitted")
+        trainer = self.env["training.evaluation.service"].with_user(self.portal_b)
+        with self.assertRaises(ValidationError):
+            trainer._validate(row.id, revision=row.revision, verdict="unknown")
+        trainer._validate(row.id, revision=row.revision, verdict="partial")
+        self.assertEqual(row.sudo().reference_id.verdict, "partial")
+        self.assertFalse(row.sudo().reference_id.conclusion)
+        self.assertEqual(trainer._portal_values(row)["verdict"], "partial")
+        with self.assertRaises(ValidationError):
+            trainer._validate(row.id, revision=row.revision, verdict="acquired")
+        trainer._validate(row.id, revision=row.revision, verdict="acquired", reason="Fictional second reading")
+        self.assertEqual(row.sudo().reference_id.verdict, "acquired")
+
+    def test_open_questions_are_marked_within_their_scale(self):
+        row, _grant, _survey, question = self.native_evaluation(open_points=4)
+        open_question = row.evaluation_id.survey_id.question_ids - question
+        service = self.env["training.evaluation.service"].with_user(self.portal)
+        service._start(row.id)
+        service._save_answers(
+            row.id,
+            {question.id: question.suggested_answer_ids[1:2].ids, open_question.id: "Fictional answer"},
+            submit=True,
+        )
+        self.assertEqual(row.state, "submitted")
+        trainer = self.env["training.evaluation.service"].with_user(self.portal_b)
+        values = trainer._portal_values(row)
+        self.assertTrue(values["grading_open"])
+        self.assertEqual((values["auto_points"], values["auto_max"], values["open_max"]), (0, 1, 4))
+        for marks in ({}, {str(open_question.id): 5}, {str(open_question.id): -1}):
+            with self.assertRaises(ValidationError):
+                trainer._validate(row.id, revision=row.revision, marks=marks)
+        trainer._validate(row.id, revision=row.revision, marks={str(open_question.id): 4})
+        # Zero out of one, four out of four: 80 %, threshold 75 % reached.
+        self.assertEqual(row.score, 80)
+        self.assertEqual(row.sudo().reference_id.verdict, "acquired")
+
     def test_deadline_revocation_and_forged_question(self):
         row, _grant, _survey, question = self.native_evaluation()
         service = self.env["training.evaluation.service"].with_user(self.portal)
@@ -156,8 +233,10 @@ class TestNativeEvaluation(NativeEvaluationCase):
             service._save_answers(row.id, {question.id: question.suggested_answer_ids[:1].ids}, submit=True)
         self.assertEqual(attempt.state, "done")
         self.assertFalse(attempt.user_input_line_ids)
-        self.assertEqual(row.state, "submitted")
-        self.assertFalse(row.result_available)
+        # The empty answers are corrected automatically: zero, threshold not reached.
+        self.assertEqual(row.state, "validated")
+        self.assertEqual(row.score, 0)
+        self.assertEqual(row.sudo().reference_id.verdict, "not_acquired")
 
     def test_portal_displays_effective_timed_deadline(self):
         row, _grant, _survey, _question = self.native_evaluation(is_time_limited=True, time_limit=5)
@@ -180,7 +259,7 @@ class TestNativeEvaluation(NativeEvaluationCase):
 @tagged("post_install", "-at_install")
 class TestEvaluationHTTP(NativeEvaluationCase, HttpCase):
     def test_http_answers_and_foreign_assignment_refused(self):
-        row, _grant, _survey, question = self.native_evaluation()
+        row, _grant, _survey, question = self.native_evaluation(open_points=4)
         self.authenticate(self.portal.login, self.portal.login)
         url = "/my/training-evaluations/%s" % row.id
         response = self.url_open(url)
@@ -209,8 +288,28 @@ class TestEvaluationHTTP(NativeEvaluationCase, HttpCase):
         response = self.url_open(url)
         self.assertEqual(response.status_code, 200)
         tree = html.fromstring(response.content)
-        self.assertEqual(len(tree.xpath('//textarea[@name="conclusion" or @name="source" or @name="reason"]')), 3)
+        # The trainer marks the open question; the source is recorded automatically.
+        self.assertEqual(len(tree.xpath('//textarea[@name="conclusion"]')), 1)
+        self.assertFalse(tree.xpath('//textarea[@name="source"]'))
+        open_question = row.evaluation_id.survey_id.question_ids.filtered(lambda q: q.question_type == "text_box")
+        self.assertTrue(tree.xpath('//input[@name="mark_%s"][@form="evaluation-decision"]' % open_question.id))
         self.assertTrue(tree.xpath('//form[contains(@action, "#evaluation-feedback")]'))
+        token = tree.xpath('//input[@name="csrf_token"]/@value')[0]
+        response = self.url_open(
+            url,
+            data={
+                "csrf_token": token,
+                "operation": "validate",
+                "revision": str(row.revision),
+                "mark_%s" % open_question.id: "3",
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        row.invalidate_recordset()
+        # One point out of one, three out of four: 80 %.
+        self.assertEqual(row.state, "validated")
+        self.assertEqual(row.score, 80)
+        self.assertEqual(row.sudo().reference_id.marks, {str(open_question.id): 3.0})
         row.delivery_id.write({"evaluation_instructor_ids": [Command.clear()]})
         self.assertEqual(self.url_open(url).status_code, 404)
         # The former list leads to « My courses »: each training lists its own evaluations.
@@ -260,7 +359,8 @@ class TestEvaluationHTTP(NativeEvaluationCase, HttpCase):
         )
         self.assertEqual(response.status_code, 200)
         row.invalidate_recordset()
-        self.assertEqual(row.state, "submitted")
+        # Corrected entirely by Survey: the second attempt is validated at submission.
+        self.assertEqual(row.state, "validated")
         attempt.invalidate_recordset()
         self.assertEqual(attempt.user_input_line_ids.suggested_answer_id, question.suggested_answer_ids[:1])
 

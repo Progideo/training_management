@@ -47,8 +47,13 @@ class EvaluationPortal(http.Controller):
                                 revision=int(post["revision"]),
                                 score=float(post["score"]) if post.get("score") else None,
                                 conclusion=post.get("conclusion"),
-                                source=post.get("source"),
                                 reason=post.get("reason"),
+                                verdict=post.get("verdict"),
+                                marks={
+                                    key[5:]: float(value) if value != "" else None
+                                    for key, value in post.items()
+                                    if key.startswith("mark_") and key[5:].isdigit()
+                                },
                             )
                         elif operation == "reopen":
                             service._reopen(
@@ -82,6 +87,8 @@ class EvaluationPortal(http.Controller):
                         request.make_json_response({"ok": not error, "error": error or False})
                     )
                 row = service._assignment(assignment_id)
+            else:
+                service._mark_read(row)
             values = service._portal_values(row)
             values["error"] = error
             values["form_values"] = {}
@@ -105,13 +112,19 @@ class EvaluationPortal(http.Controller):
                 ) and post.get("revision") == str(values["revision"]):
                     values["form_values"] = {
                         key: post.get(key, "")
-                        for key in ("score", "conclusion", "source", "reason", "due_at", "due_at_local")
+                        for key in ("score", "conclusion", "verdict", "reason", "due_at", "due_at_local")
                     }
+                    for item in values["grading"]:
+                        if not item["auto"]:
+                            given = post.get("mark_%s" % item["id"], "")
+                            item["points"] = given if given != "" else None
             else:
                 values["message"] = {
                     "start": request.env._("Evaluation started."),
                     "save": request.env._("Answers saved."),
-                    "submit": request.env._("Answers submitted for pedagogical validation."),
+                    "submit": request.env._("Answers submitted.")
+                    if values["validated"]
+                    else request.env._("Answers submitted for pedagogical validation."),
                     "validate": request.env._("Evaluation result validated."),
                     "reopen": request.env._("A new attempt has been authorized."),
                 }.get(operation)
@@ -128,6 +141,10 @@ class EvaluationPortal(http.Controller):
                 # The participant reads the evaluation's name, not the assignment's (which repeats theirs).
                 values["name"] = row.sudo().evaluation_id.name or values["name"]
             values["due"] = portal_datetime(values["due"])
+            if values["conclusion_date"]:
+                values["conclusion_date"] = format_datetime(
+                    request.env, values["conclusion_date"], tz=values["timezone"], dt_format="d MMM y"
+                )
             for item in values["history"]:
                 item["date"] = format_datetime(request.env, item["date"], tz=values["timezone"], dt_format="d MMM y")
             return TrainingParticipantPortal._private(request.render("training_management.portal_evaluation", values))

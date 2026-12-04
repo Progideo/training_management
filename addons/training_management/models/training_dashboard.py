@@ -426,7 +426,7 @@ class DashboardService(models.AbstractModel):
         )
         for assignment in assignments:
             definition = assignment.evaluation_id
-            state = self._label(assignment, "state")
+            state = self.env["training.evaluation.service"]._state_label(assignment)
             result.append(
                 {
                     "id": assignment.id,

@@ -2071,3 +2071,47 @@ msgstr "Avec des choix numérotés de 1 à 5 (ou de 0 à 10), le participant voi
 #: model:ir.model.fields,field_description:training_management_survey.field_survey_question__is_feedback_question
 msgid "Is Feedback Question"
 msgstr "Question d'évaluation"
+
+
+#. module: training_management_survey
+#. odoo-python
+#: code:addons/training_management_survey/models/survey.py:0
+msgid "Give open questions a scale of zero or more points."
+msgstr "Donnez aux questions ouvertes un barème de zéro point ou plus."
+
+#. module: training_management_survey
+#. odoo-python
+#: code:addons/training_management_survey/models/evaluation.py:0
+msgid "Give the points of every open question, within its scale."
+msgstr "Notez chaque question ouverte, dans les limites de son barème."
+
+#. module: training_management_survey
+#. odoo-python
+#: code:addons/training_management_survey/models/evaluation.py:0
+msgid "Online answers, attempt %s"
+msgstr "Réponses en ligne, tentative %s"
+
+#. module: training_management_survey
+#: model:ir.model.fields,help:training_management_survey.field_survey_question__training_graded
+msgid "Open question of a scored evaluation: the trainer gives the points, out of the question score."
+msgstr "Question ouverte d'une évaluation notée : le formateur donne les points, sur le barème de la question."
+
+#. module: training_management_survey
+#: model_terms:ir.ui.view,arch_db:training_management_survey.question_evaluation_points
+msgid "Open question: the trainer gives the points out of this scale when correcting. Leave 0 for a question that is not graded."
+msgstr "Question ouverte : le formateur donne les points sur ce barème lors de la correction. Laissez 0 pour une question non notée."
+
+#. module: training_management_survey
+#: model_terms:ir.ui.view,arch_db:training_management_survey.question_evaluation_points
+msgid "Points given by the trainer"
+msgstr "Points donnés par le formateur"
+
+#. module: training_management_survey
+#: model_terms:ir.ui.view,arch_db:training_management_survey.question_evaluation_points
+msgid "Scale (points)"
+msgstr "Barème (points)"
+
+#. module: training_management_survey
+#: model:ir.model.fields,field_description:training_management_survey.field_survey_question__training_graded
+msgid "Training Graded"
+msgstr "Question ouverte notée"

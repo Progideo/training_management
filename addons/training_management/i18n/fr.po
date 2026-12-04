@@ -5465,6 +5465,9 @@ msgstr "Remettre une nouvelle version"
 #. module: training_management
 #: model:ir.model.fields.selection,name:training_management.selection__training_learning_progress__state__submitted
 #: model:ir.model.fields.selection,name:training_management.selection__training_intra_version__state__submitted
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
+#. odoo-python
+#: code:addons/training_management/models/training_evaluation.py:0
 msgid "Submitted"
 msgstr "Remis"
 
@@ -6777,6 +6780,7 @@ msgstr "Référence :"
 #: model:ir.model.fields,field_description:training_management.field_training_evaluation_assignment__score
 #: model:ir.model.fields,field_description:training_management.field_training_evaluation_record__score
 #: model:ir.model.fields,field_description:training_management.field_training_evaluation_result__score
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
 msgid "Score"
 msgstr "Score"
 
@@ -7073,7 +7077,6 @@ msgstr "Terminée / À valider"
 #. module: training_management
 #: model:ir.model.fields,field_description:training_management.field_training_evaluation_record__conclusion
 #: model:ir.model.fields,field_description:training_management.field_training_evaluation_result__conclusion
-#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
 msgid "Conclusion"
 msgstr "Conclusion"
 
@@ -7255,11 +7258,6 @@ msgid "Opens At"
 msgstr "Ouverture"
 
 #. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
-msgid "Pedagogical validation"
-msgstr "Validation pédagogique"
-
-#. module: training_management
 #. odoo-python
 #: code:addons/training_management/models/training_evaluation.py:0
 msgid "Provide criteria and a finite threshold between zero and 100."
@@ -7284,24 +7282,10 @@ msgid "Published evaluations are immutable; create a new version."
 msgstr "Les évaluations publiées sont immuables ; créez une nouvelle version."
 
 #. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
-msgid "Reason / revision"
-msgstr "Motif / révision"
-
-#. module: training_management
 #. odoo-python
 #: code:addons/training_management/models/training_evaluation.py:0
 msgid "Reload and provide a reason and future deadline."
 msgstr "Actualisez puis renseignez un motif et une échéance future."
-
-#. module: training_management
-#. odoo-python
-#: code:addons/training_management/models/training_evaluation.py:0
-msgid ""
-"Reload the current evaluation and provide conclusion, source and reason."
-msgstr ""
-"Actualisez l’évaluation puis renseignez la conclusion, la source et le "
-"motif."
 
 #. module: training_management
 #: model:ir.model.fields.selection,name:training_management.selection__training_evaluation_result__kind__reopening
@@ -7311,6 +7295,7 @@ msgstr "Réouverture"
 #. module: training_management
 #: model:ir.model.fields,field_description:training_management.field_training_quality_operation__result
 #: model:ir.model.fields,field_description:training_management.field_training_evaluation_assignment__result_ids
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
 msgid "Result"
 msgstr "Résultat"
 
@@ -7366,11 +7351,6 @@ msgid "Scoped Evaluation Operations"
 msgstr "Opérations d’évaluation par périmètre"
 
 #. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
-msgid "Score (%)"
-msgstr "Score (%)"
-
-#. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.evaluation_document
 msgid "Score :"
 msgstr "Score :"
@@ -7390,11 +7370,6 @@ msgstr "Avec score"
 #: code:addons/training_management/models/training_evaluation.py:0
 msgid "Set a valid period, an authorized user and a reason."
 msgstr "Renseignez une période valide, un utilisateur autorisé et un motif."
-
-#. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
-msgid "Source / observed evidence"
-msgstr "Source / preuve observée"
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.evaluation_document
@@ -7494,11 +7469,6 @@ msgstr "Valide jusqu’au"
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.view_evaluation_assignment_form
 msgid "Validate / Revise Result"
-msgstr "Valider / Réviser le résultat"
-
-#. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
-msgid "Validate / revise result"
 msgstr "Valider / Réviser le résultat"
 
 #. module: training_management
@@ -16230,6 +16200,7 @@ msgstr "J'anime"
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
 msgid "Participants"
 msgstr "Participants"
 
@@ -16470,7 +16441,6 @@ msgstr "à venir"
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
-#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
 msgid "validated"
 msgstr "validées"
 
@@ -17830,11 +17800,6 @@ msgstr "· une réservation confirmée compte pour une, quelle que soit sa duré
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
-msgid ". Your trainer validates the result after you submit."
-msgstr ". Votre formateur valide le résultat après la remise."
-
-#. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
 msgid "/ Evaluations"
 msgstr "/ Évaluations"
 
@@ -17947,11 +17912,6 @@ msgstr "Score validé"
 #: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
 msgid "What is assessed"
 msgstr "Ce qui est évalué"
-
-#. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
-msgid "Your answers can no longer be changed. Your result appears here once your trainer has validated it."
-msgstr "Vos réponses ne sont plus modifiables. Votre résultat apparaîtra ici dès que votre formateur l’aura validé."
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
@@ -18285,3 +18245,273 @@ msgstr "Activité terminée"
 #: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
 msgid "This result will appear in your learning outcomes certificate, available in your documents when the training is closed."
 msgstr "Ce résultat figurera dans votre attestation des acquis, disponible dans vos documents à la clôture de la formation."
+
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
+msgid "% · verdict:"
+msgstr "% · verdict :"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
+msgid "<span class=\"small\">· <span class=\"tm_grading_percent\">—</span> %</span>"
+msgstr "<span class=\"small\">· <span class=\"tm_grading_percent\">—</span> %</span>"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
+msgid "<span class=\"tm_grading_total\">—</span> /"
+msgstr "<span class=\"tm_grading_total\">—</span> /"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
+msgid "<strong>Answer:</strong>"
+msgstr "<strong>Réponse :</strong>"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
+#. odoo-javascript
+#: code:addons/training_management/static/src/evaluation_grading.js:0
+#: model:ir.model.fields.selection,name:training_management.selection__training_evaluation_result__verdict__acquired
+msgid "Acquired"
+msgstr "Acquis"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
+msgid "Answers"
+msgstr "Réponses"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
+msgid "Automatic correction ·"
+msgstr "Correction automatique ·"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
+msgid "Automatic:"
+msgstr "Automatique :"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
+#. odoo-javascript
+#: code:addons/training_management/static/src/evaluation_grading.js:0
+#: model:ir.model.fields.selection,name:training_management.selection__training_evaluation_result__verdict__not_acquired
+msgid "Not acquired"
+msgstr "Non acquis"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
+msgid "Open question · to mark"
+msgstr "Question ouverte · à noter"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
+msgid "Opening the answers marks them as read. There is nothing to validate, and the participant is not told."
+msgstr "Ouvrir les réponses les marque comme vues. Il n'y a rien à valider, et le participant n'en est pas informé."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
+#: model:ir.model.fields.selection,name:training_management.selection__training_evaluation_result__verdict__partial
+msgid "Partially acquired"
+msgstr "Partiellement acquis"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
+msgid "Points given:"
+msgstr "Points donnés :"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
+msgid "Points obtained"
+msgstr "Points obtenus"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
+msgid "Reason for the revision"
+msgstr "Motif de la révision"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
+msgid "Scale"
+msgstr "Échelle"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
+msgid "Score calculated from the automatic correction:"
+msgstr "Score calculé par la correction automatique :"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
+msgid "The source is recorded automatically: observation by the trainer."
+msgstr "La source est enregistrée automatiquement : observation du formateur."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
+msgid "The source is recorded automatically: online answers, attempt"
+msgstr "La source est enregistrée automatiquement : réponses en ligne, tentative"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
+msgid "Threshold not reached"
+msgstr "Seuil non atteint"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
+msgid "Threshold:"
+msgstr "Seuil :"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
+msgid "To correct"
+msgstr "À corriger"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
+msgid "Trainer's opinion"
+msgstr "Avis du formateur"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
+msgid "Trainer's verdict"
+msgstr "Verdict du formateur"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
+msgid "Validate the result"
+msgstr "Valider le résultat"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
+#: model:ir.model.fields,field_description:training_management.field_training_evaluation_result__verdict
+msgid "Verdict"
+msgstr "Verdict"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
+msgid "Without validation"
+msgstr "Sans validation"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
+msgid "Your answers can no longer be changed. Your result appears here once your trainer has corrected them."
+msgstr "Vos réponses ne sont plus modifiables. Votre résultat apparaîtra ici dès que votre formateur les aura corrigées."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
+msgid "Your answers can no longer be changed. Your trainer uses them to prepare the training."
+msgstr "Vos réponses ne sont plus modifiables. Votre formateur s'en sert pour préparer la formation."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
+msgid "Your opinion <span class=\"small fw-normal\">Optional · visible to the participant</span>"
+msgstr "Votre avis <span class=\"small fw-normal\">Facultatif · visible par le participant</span>"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
+msgid "Your result appears here after you submit."
+msgstr "Votre résultat apparaît ici après la remise."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
+msgid "submitted"
+msgstr "remise"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
+msgid "submitted, awaiting the trainer"
+msgstr "remise, en attente du formateur"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
+msgid "· Marked: <span class=\"tm_grading_marked\">—</span> /"
+msgstr "· Noté : <span class=\"tm_grading_marked\">—</span> /"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
+msgid "point(s)"
+msgstr "point(s)"
+
+#. module: training_management
+#. odoo-javascript
+#: code:addons/training_management/static/src/evaluation_grading.js:0
+msgid "%s open question(s) left to mark."
+msgstr "Encore %s question(s) ouverte(s) à noter."
+
+#. module: training_management
+#. odoo-javascript
+#: code:addons/training_management/static/src/evaluation_grading.js:0
+msgid "Every open question is marked."
+msgstr "Toutes les questions ouvertes sont notées."
+
+#. module: training_management
+#: model:ir.model.fields.selection,name:training_management.selection__training_evaluation_result__kind__review
+msgid "Answers read"
+msgstr "Réponses lues"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/controllers/evaluation_portal.py:0
+msgid "Answers submitted."
+msgstr "Réponses remises."
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_evaluation.py:0
+msgid "Choose whether the learning outcome is acquired."
+msgstr "Choisissez le verdict : acquis, partiellement acquis ou non acquis."
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_evaluation.py:0
+msgid "Give the reason for revising the result."
+msgstr "Indiquez le motif de la révision du résultat."
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_evaluation.py:0
+msgid "New answers"
+msgstr "Nouvelles réponses"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_evaluation.py:0
+msgid "Not submitted"
+msgstr "Non remis"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_evaluation.py:0
+msgid "Not submitted · overdue"
+msgstr "Non remis · en retard"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_evaluation.py:0
+msgid "Observed by the trainer"
+msgstr "Observation du formateur"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_evaluation.py:0
+msgid "Read"
+msgstr "Vu"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_evaluation.py:0
+msgid "Reload the current evaluation before validating it."
+msgstr "Rechargez l'évaluation avant de la valider."
+
+#. module: training_management
+#: model:ir.model.fields,field_description:training_management.field_training_evaluation_result__marks
+msgid "Marks"
+msgstr "Notes des questions ouvertes"
+
+#. module: training_management
+#: model:ir.model.fields,help:training_management.field_training_evaluation_result__marks
+msgid "Points given by the trainer to each open question, by question."
+msgstr "Points donnés par le formateur à chaque question ouverte."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
+msgid "result validated"
+msgstr "résultat validé"
