@@ -21,7 +21,8 @@
             if(!receipt.ok) throw new Error('Sauvegarde non confirmée.');
             revision=receipt.revision;queue.shift();
             const receiver=frame.contentWindow;
-            status.textContent='Sauvegarde confirmée — révision '+revision+'.'+(receiver?'':' Rechargez le lecteur pour reprendre.');
+            const time=new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+            status.textContent='✓ Enregistré à '+time+(receiver?'':' · rechargez le lecteur pour reprendre');
             if(receiver) receiver.postMessage({type:'saved',nonce:cfg.nonce,revision},cfg.origin);
         } catch(error) {
             failed=true;retry.hidden=false;
@@ -36,7 +37,7 @@
         if(!message||typeof message!=='object'||message.nonce!==cfg.nonce) return;
         let size;try{size=JSON.stringify(message).length;}catch(e){return;}
         if(size>131072) return;
-        if(message.type==='ready'&&!queue.length&&!failed) status.textContent='Contenu chargé dans son espace isolé.';
+        if(message.type==='ready'&&!queue.length&&!failed) status.textContent=cfg.save?'Prêt · enregistrement automatique':'Aperçu · rien n’est enregistré';
         if(message.type==='error') status.textContent='Le lecteur signale une erreur. Rechargez ou contactez la coordination.';
         if(message.type==='report'&&cfg.attempt&&typeof message.key==='string'&&message.key.length<=80
                 &&message.data&&typeof message.data==='object'&&!seen.has(message.key)) {

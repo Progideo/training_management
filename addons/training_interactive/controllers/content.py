@@ -69,19 +69,37 @@ class Content(http.Controller):
         context = lease._player_context()
         config = {"origin": content, "nonce": lease.nonce, "csrf": request.csrf_token(), "lease": lease.id, **context}
         source = content + "/tm-content/" + token + "/launch"
+        number = attempt.sudo().number if attempt else None
+        # One bar above the content: leave, what is open, which attempt and whether it is saved.
         page = (
-            '<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Contenu interactif</title><h1>%s</h1>'
-            % html.escape(version.resource_id.name)
-        )
-        page += (
-            '<p>Activité formative — aucune attestation automatique.</p><p id="status" role="status">Chargement…</p>'
-        )
-        page += (
-            '<iframe id="content" title="Contenu interactif" sandbox="allow-scripts allow-same-origin" referrerpolicy="no-referrer" style="width:100%%;height:70vh;border:0" src="%s"></iframe>'
-            % html.escape(source, quote=True)
+            '<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+            "<title>%s</title><style>"
+            "body{margin:0;font-family:system-ui,'Segoe UI',Arial,sans-serif;color:#2f3947;background:#f4f6f9}"
+            "header{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;align-items:center;padding:.75rem 1.25rem;background:#0b2545;color:#fff}"
+            "header a{color:#fff;font-weight:700;text-decoration:none;white-space:nowrap}header a:hover,header a:focus{text-decoration:underline}"
+            "h1{flex:1 1 16rem;margin:0;font-size:1.1rem}header span{font-size:.9rem;white-space:nowrap}#status{color:#d9f2e3}"
+            "button{font:inherit;font-weight:700;padding:.3rem .8rem;border:2px solid #fff;background:none;color:#fff;cursor:pointer}"
+            "main{padding:1rem 1.25rem}iframe{display:block;width:100%%;height:calc(100vh - 9rem);min-height:24rem;border:1px solid #d5deea;background:#fff}"
+            "p{margin:.75rem 0 0;font-size:.9rem}</style><header>" % html.escape(version.resource_id.name)
         )
         if context["back"]:
-            page += '<p><a href="%s">Revenir à ma formation</a></p>' % html.escape(context["back"], quote=True)
+            page += '<a href="%s">← Quitter le module</a>' % html.escape(context["back"], quote=True)
+        page += "<h1>%s</h1>" % html.escape(version.resource_id.name)
+        if number:
+            page += "<span>Tentative %s</span>" % number
+        page += '<span id="status" role="status">Chargement…</span></header><main>'
+        page += (
+            '<iframe id="content" title="Contenu interactif" sandbox="allow-scripts allow-same-origin" referrerpolicy="no-referrer" src="%s"></iframe>'
+            % html.escape(source, quote=True)
+        )
+        if context["save"]:
+            page += (
+                "<p>Vos réponses sont enregistrées au fur et à mesure : vous pouvez quitter et reprendre plus tard. "
+                "Activité formative : elle ne délivre pas d’attestation.</p>"
+            )
+        else:
+            page += "<p>Aperçu : rien n’est enregistré.</p>"
+        page += "</main>"
         page += (
             '<script id="config" type="application/json">%s</script><script src="/training_interactive/static/src/parent.js"></script></html>'
             % json.dumps(config).replace("<", "\\u003c")
