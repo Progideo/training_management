@@ -158,10 +158,10 @@ class TestPathPortalHTTP(PathPortalCase, HttpCase):
     def test_personal_routes_navigation_status_and_private_headers(self):
         path, _, first, second = self.assigned_path()
         self.authenticate(self.portal.login, self.portal.login)
-        listing = self.url_open("/my/training-paths")
-        self.assertEqual(listing.status_code, 200)
-        self.assertIn(path.name, listing.text)
-        self.assertIn(f"/my/training-paths/{path.id}", listing.text)
+        # The former list leads to « My courses », whose « My learning paths » block lists every path.
+        listing = self.url_open("/my/training-paths", allow_redirects=False)
+        self.assertEqual(listing.status_code, 303)
+        self.assertTrue(listing.headers["Location"].endswith("/my/trainings#courses_paths"))
         detail = self.url_open(f"/my/training-paths/{path.id}")
         self.assertEqual(detail.status_code, 200)
         self.assertIn("no-store", detail.headers["Cache-Control"])
@@ -190,6 +190,7 @@ class TestPathPortalHTTP(PathPortalCase, HttpCase):
         )
         self.assertEqual(response.status_code, 200)
         self.assertNotIn(path.name, response.text)
+        self.assertNotIn(f"/my/training-paths/{path.id}", response.text)
         self.authenticate(self.portal.login, self.portal.login)
         first.action_withdraw(reason="Fictional withdrawal")
         second.action_withdraw(reason="Fictional withdrawal")

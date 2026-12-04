@@ -9639,11 +9639,6 @@ msgid "Apply filters"
 msgstr "Appliquer les filtres"
 
 #. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
-msgid "Assigned deliveries"
-msgstr "Réalisations affectées"
-
-#. module: training_management
 #. odoo-python
 #: code:addons/training_management/models/training_dashboard_audit.py:0
 msgid "Attach the programme PDF before reviewing it."

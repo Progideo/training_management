@@ -327,7 +327,50 @@ class TrainingCoursesMixin:
                     "url": f"/my/training-sessions/{session.id}",
                 }
             )
-        return rows
+        return rows + self._course_led_done_rows(now)
+
+    def _course_led_done_rows(self, now):
+        """Trainings whose sessions are all over: the way back to their follow-up dashboard."""
+        from .trainer_portal import TrainingTrainerPortal  # noqa: PLC0415
+
+        env = request.env
+        sessions = env["training.session"].sudo().search(TrainingTrainerPortal()._session_domain())
+        allowed = {row["id"] for row in env["training.dashboard.service"]._deliveries()}
+        rows = []
+        for delivery in sessions.delivery_id:
+            led = sessions.filtered(lambda s, d=delivery: s.delivery_id == d)
+            if delivery.id not in allowed or any(s.end_at >= now for s in led):
+                continue
+            first, last = min(led.mapped("start_at")), max(led.mapped("end_at"))
+            tz = env.user.tz or "UTC"
+            rows.append(
+                {
+                    "id": delivery.id,
+                    "label": env._("Finished"),
+                    "name": self._delivery_title(delivery),
+                    "detail": " · ".join(
+                        filter(
+                            None,
+                            [
+                                delivery.name,
+                                "%s – %s"
+                                % (
+                                    format_datetime(env, first, tz=tz, dt_format="d MMM y"),
+                                    format_datetime(env, last, tz=tz, dt_format="d MMM y"),
+                                ),
+                            ],
+                        )
+                    ),
+                    "ongoing": False,
+                    "kind": "done",
+                    "button": env._("Open page"),
+                    "primary": False,
+                    "progress": False,
+                    "url": f"/my/training-dashboard/{delivery.id}",
+                    "sort": last,
+                }
+            )
+        return sorted(rows, key=lambda row: row["sort"], reverse=True)[:20]
 
     # ------------------------------------------------------------------ to do
     def _courses_todo(self, enrollments, now):

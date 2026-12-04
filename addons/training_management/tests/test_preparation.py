@@ -1,6 +1,5 @@
 import json
 from datetime import datetime, timedelta
-from urllib.parse import urlsplit
 
 from lxml import html
 
@@ -645,30 +644,33 @@ class TestTrainerPortal(HttpCase, PreparationCase):
         delivery.action_confirm()
         hidden, hidden_session = self.planned()
         self.authenticate(self.portal.login, self.portal.login)
-        seen = set()
-        for page in range(1, 7):
-            response = self.url_open("/my/training-sessions/page/%s" % page)
-            self.assertEqual(response.status_code, 200)
-            tree = html.fromstring(response.text)
-            ids = {
-                int(urlsplit(link).path.rsplit("/", 1)[1])
-                for link in tree.xpath("//ul[contains(@class, 'list-group')]//a/@href")
-            }
-            self.assertLessEqual(len(ids), 40)
-            self.assertFalse(seen & ids)
-            seen |= ids
-            self.assertNotIn(past.id, ids)
-            self.assertNotIn(hidden_session.id, ids)
-        self.assertEqual(seen, set(sessions.ids), "Every one of the 201 upcoming sessions is reachable")
-        response = self.url_open("/my/training-sessions?filterby=past")
-        self.assertIn("Fictional past session", response.text)
-        self.assertNotIn("Fictional upcoming", response.text)
-        response = self.url_open("/my/training-sessions/page/6?filterby=all")
-        self.assertIn(sessions[-1].name, response.text)
-        self.assertIn("filterby=all", response.text, "Pagination preserves the chosen period")
-        self.assertEqual(self.url_open("/my/training-sessions/%s" % sessions[-1].id).status_code, 200)
+        # The former list leads to « My courses »; each session opens the dashboard of its training,
+        # whose schedule lists every session (decision of 4 December 2026).
+        response = self.url_open("/my/training-sessions?filterby=all", allow_redirects=False)
+        self.assertEqual(response.status_code, 303)
+        self.assertTrue(response.headers["Location"].endswith("/my/trainings#courses_sessions"))
+        response = self.url_open("/my/training-sessions/%s" % sessions[-1].id, allow_redirects=False)
+        self.assertEqual(response.status_code, 303)
+        self.assertTrue(
+            response.headers["Location"].endswith(
+                "/my/training-dashboard/%s#session-%s" % (delivery.id, sessions[-1].id)
+            )
+        )
+        courses = html.fromstring(self.url_open("/my/trainings").content)
+        self.assertTrue(
+            courses.xpath("//section[@id='courses_sessions']//a[@href='/my/training-sessions/%s']" % sessions[0].id)
+        )
+        dashboard = html.fromstring(self.url_open("/my/training-dashboard/%s" % delivery.id).content)
+        ids = {int(node.get("id").split("-")[1]) for node in dashboard.xpath("//tr[starts-with(@id, 'session-')]")}
+        self.assertEqual(
+            ids & set(sessions.ids), set(sessions.ids), "Every one of the 201 upcoming sessions is reachable"
+        )
+        self.assertNotIn(hidden_session.id, ids)
+        # Past sessions stay in the schedule of their training.
+        self.assertIn(past.id, ids)
         self.authenticate(self.portal_b.login, self.portal_b.login)
-        self.assertNotIn("Fictional upcoming", self.url_open("/my/training-sessions?filterby=all").text)
+        courses = self.url_open("/my/trainings").text
+        self.assertNotIn("/my/training-sessions/%s" % sessions[0].id, courses)
         self.assertEqual(self.url_open("/my/training-sessions/%s" % sessions[-1].id).status_code, 404)
 
     def test_http_assigned_session_and_private_content_refusals(self):
