@@ -12,47 +12,138 @@
         </xpath>
     </template>
     <template id="tutoring_home" name="Tutoring Reservations">
-        <t t-call="portal.portal_layout" additional_title.translate="Tutoring reservations">
-            <t t-call="training_management.portal_training_navigation"/>
-            <h1>Tutoring reservations</h1>
-            <p t-if="not enrollments and not appointments">No current tutoring reservation.</p>
-            <ul class="list-group mb-4">
-                <li t-foreach="enrollments" t-as="e" class="list-group-item"><a t-att-href="'/my/trainings/%s/tutoring' % e['id']" t-out="e['name']"/></li>
-            </ul>
-            <section t-if="appointments">
-                <h2>My tutoring appointments</h2>
-                <p><span>Timezone:</span> <t t-out="timezone"/></p>
-                <div t-foreach="appointments" t-as="a" class="card p-3 mb-3"><h3 t-out="a['name']"/><p t-out="a['participant']"/><p t-out="a['start']"/><p t-if="a['state'] == 'cancelled'">Cancelled</p><a t-if="a['meeting_url']" t-att-href="a['meeting_url']" rel="noopener noreferrer">Join tutoring</a></div>
-            </section>
+        <t t-call="website.layout" additional_title.translate="Tutoring reservations">
+            <div id="wrap" class="o_training_courses o_training_page o_training_tutoring_page">
+                <section class="o_training_page_banner">
+                    <div class="container py-4 d-flex flex-column gap-2">
+                        <nav aria-label="Breadcrumb" class="small o_not_editable"><a href="/my/trainings">My courses</a> / Tutoring</nav>
+                        <h1 class="mb-0">Tutoring reservations</h1>
+                    </div>
+                </section>
+                <div class="container py-4 d-flex flex-column gap-4" style="max-width: 60rem">
+                    <p t-if="not enrollments and not appointments" class="mb-0">No current tutoring reservation.</p>
+                    <section t-if="enrollments" class="o_training_courses_block" aria-labelledby="tutoring-trainings">
+                        <h2 id="tutoring-trainings">Reserve a tutoring session</h2>
+                        <ul class="list-unstyled mb-0 o_training_tutoring_rows">
+                            <li t-foreach="enrollments" t-as="e" class="d-flex flex-wrap align-items-center justify-content-between gap-3 py-2">
+                                <strong t-out="e['name']"/>
+                                <a t-att-href="'/my/trainings/%s/tutoring' % e['id']" class="btn btn-outline-primary rounded-0">See the slots</a>
+                            </li>
+                        </ul>
+                    </section>
+                    <section t-if="appointments" class="o_training_courses_block" aria-labelledby="tutoring-appointments">
+                        <h2 id="tutoring-appointments">My tutoring appointments</h2>
+                        <p class="small mb-0">Time zone: <t t-out="timezone"/>.</p>
+                        <ul class="list-unstyled mb-0 o_training_tutoring_rows">
+                            <li t-foreach="appointments" t-as="a" class="d-flex flex-wrap align-items-center gap-3 py-2">
+                                <div class="flex-grow-1 d-flex flex-column">
+                                    <strong t-out="a['name']"/>
+                                    <span class="small"><t t-out="a['start']"/> · <t t-out="a['participant']"/><t t-if="a['state'] == 'cancelled'"> · cancelled</t></span>
+                                </div>
+                                <a t-if="a['meeting_url']" t-att-href="a['meeting_url']" rel="noopener noreferrer" class="btn btn-primary rounded-0">Join tutoring</a>
+                            </li>
+                        </ul>
+                    </section>
+                </div>
+            </div>
         </t>
     </template>
     <template id="tutoring_slots" name="Reserve Tutoring">
-        <t t-call="portal.portal_layout" additional_title.translate="Tutoring reservations">
-        <t t-call="training_management.portal_training_navigation"/><a href="/my/training-bookings">Tutoring reservations</a><h1 t-out="name"/>
-        <p><span>Timezone:</span> <t t-out="timezone"/></p>
-        <div t-if="error" class="alert alert-danger o_training_feedback" role="alert" t-out="error" tabindex="-1"/>
-        <p><span>Included reservations:</span> <t t-out="included"/> · <span>Consumed:</span> <t t-out="used"/></p>
-        <p>One confirmed reservation consumes one unit, regardless of its duration.</p>
-        <h2>Available tutoring slots</h2><p t-if="not rows">No available tutoring slot.</p>
-        <article t-foreach="rows" t-as="s" class="card p-3 mb-3">
-                <h3 t-out="s['name']"/>
-                <p><t t-out="s['start']"/> → <t t-out="s['end']"/> · <span>Duration (minutes):</span> <t t-out="s['duration']"/></p>
-                <p><span t-if="s['kind'] == 'individual'">Individual</span><span t-else="">Collective</span> · <span>Capacity:</span> <t t-out="s['capacity']"/></p>
-                <p class="text-break" style="white-space: pre-wrap" t-out="s['terms']"/>
-                <p t-if="s['refund']"><span>Quota refunded when cancelled no later than:</span> <t t-out="s['deadline']"/></p>
-                <p t-else="">Cancellation does not refund the consumed unit.</p>
-                <p t-if="s['booked']">Already booked</p>
-                <p t-elif="s['full']">Full</p>
-                <form t-if="s['can_book']" method="post" t-att-action="'/my/trainings/%s/tutoring' % enrollment_id"><input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/><input type="hidden" name="action" value="reserve"/><input type="hidden" name="slot_id" t-att-value="s['id']"/><input type="hidden" name="request_key" t-att-value="s['key']"/><button type="submit" class="btn btn-primary">Confirm reservation — one unit</button></form>
-            </article>
-        <h2>My reservations</h2><article t-foreach="bookings" t-as="b" class="card p-3 mb-3"><h3 t-out="b['name']"/><p t-out="b['start']"/>
-            <p t-if="b['state'] == 'confirmed'">Confirmed</p><p t-else="">Cancelled</p>
-            <p t-if="b['refunded']">Unit refunded</p>
-            <p class="text-break" style="white-space: pre-wrap" t-out="b['terms']"/>
-            <p t-if="b['refund']"><span>Quota refunded when cancelled no later than:</span> <t t-out="b['deadline']"/></p><p t-else="">Cancellation does not refund the consumed unit.</p>
-            <p t-if="b['location']" t-out="b['location']"/><a t-if="b['meeting_url']" t-att-href="b['meeting_url']" rel="noopener noreferrer">Join tutoring</a>
-            <form t-if="b['can_cancel']" method="post" t-att-action="'/my/trainings/%s/tutoring' % enrollment_id"><input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/><input type="hidden" name="action" value="cancel"/><input type="hidden" name="booking_id" t-att-value="b['id']"/><button type="submit" class="btn btn-outline-danger">Cancel reservation</button></form>
-        </article>
-    </t>
+        <t t-call="website.layout" additional_title.translate="Reserve tutoring">
+            <div id="wrap" class="o_training_courses o_training_page o_training_tutoring_page">
+                <section class="o_training_page_banner">
+                    <div class="container py-4 d-flex flex-wrap gap-4 align-items-end">
+                        <div class="flex-grow-1 d-flex flex-column gap-2" style="flex-basis: 30rem">
+                            <nav aria-label="Breadcrumb" class="small o_not_editable"><a href="/my/trainings">My courses</a> / <a t-att-href="training_url" t-out="name"/> / Tutoring</nav>
+                            <h1 class="mb-0">Reserve tutoring</h1>
+                            <p class="mb-0">A session with a trainer to unblock a point of the course or of your practical work. Time zone: <t t-out="timezone"/>.</p>
+                        </div>
+                        <div class="o_training_tutoring_quota bg-white p-3 d-flex flex-column gap-2" style="flex: 0 1 18rem">
+                            <strong>Your included reservations</strong>
+                            <div class="d-flex gap-1" aria-hidden="true">
+                                <span t-foreach="range(included)" t-as="unit" t-attf-class="flex-fill #{'o_training_tutoring_used' if unit &lt; used else 'o_training_tutoring_free'}"/>
+                            </div>
+                            <span class="small"><strong><t t-out="left"/> left</strong> out of <t t-out="included"/> · a confirmed reservation counts as one, whatever its length</span>
+                        </div>
+                    </div>
+                </section>
+                <div class="container py-4">
+                    <div class="row g-4">
+                        <div class="col-lg-8 d-flex flex-column gap-4">
+                            <div t-if="error" class="alert alert-danger o_training_feedback rounded-0 mb-0" role="alert" t-out="error" tabindex="-1"/>
+                            <section t-foreach="upcoming" t-as="b" class="o_training_courses_block o_training_courses_block_main" t-att-aria-labelledby="'tutoring-next-%s' % b['id']">
+                                <h2 t-att-id="'tutoring-next-%s' % b['id']"><t t-if="b_first">My next session</t><t t-else="">Also booked</t></h2>
+                                <div class="d-flex flex-wrap gap-3 align-items-center">
+                                    <div class="o_training_tutoring_date text-center" aria-hidden="true">
+                                        <div class="small fw-bold text-uppercase" t-out="b['weekday']"/>
+                                        <div class="fs-3 fw-bold lh-1" t-out="b['day']"/>
+                                        <div class="small fw-bold text-uppercase" t-out="b['month']"/>
+                                    </div>
+                                    <div class="flex-grow-1 d-flex flex-column" style="flex-basis: 16rem">
+                                        <strong t-out="b['name']"/>
+                                        <span class="small"><t t-out="b['date']"/> · <t t-out="b['hours']"/> · <t t-if="b['kind'] == 'individual'">individual</t><t t-else="">collective</t><t t-if="b['location']"> · <t t-out="b['location']"/></t><t t-if="b['tutor']"> · <t t-out="b['tutor']"/></t></span>
+                                        <span t-if="b['refund']" class="small o_training_tutoring_ok">Confirmed · can be cancelled without losing the reservation until <t t-out="b['deadline']"/></span>
+                                        <span t-else="" class="small o_training_tutoring_ok">Confirmed · a cancellation does not give the reservation back</span>
+                                        <p t-if="b['terms']" class="small mb-0 text-break" style="white-space: pre-wrap" t-out="b['terms']"/>
+                                    </div>
+                                    <div class="d-flex flex-wrap gap-2">
+                                        <a t-if="b['meeting_url']" t-att-href="b['meeting_url']" rel="noopener noreferrer" class="btn btn-primary rounded-0">Join</a>
+                                        <form t-if="b['can_cancel']" method="post" t-att-action="'/my/trainings/%s/tutoring' % enrollment_id">
+                                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                            <input type="hidden" name="action" value="cancel"/>
+                                            <input type="hidden" name="booking_id" t-att-value="b['id']"/>
+                                            <button type="submit" class="btn btn-outline-primary rounded-0">Cancel</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </section>
+                            <section class="o_training_courses_block" aria-labelledby="tutoring-slots">
+                                <h2 id="tutoring-slots">Available slots</h2>
+                                <p t-if="not days" class="mb-0">No available tutoring slot.</p>
+                                <div t-foreach="days" t-as="d">
+                                    <h3 class="o_training_tutoring_day" t-out="d['day']"/>
+                                    <ul class="list-unstyled mb-0 o_training_tutoring_rows">
+                                        <li t-foreach="d['rows']" t-as="s" class="d-flex flex-wrap align-items-center gap-3 py-3">
+                                            <strong class="o_training_tutoring_hours" t-out="s['hours']"/>
+                                            <div class="flex-grow-1 d-flex flex-column" style="flex-basis: 16rem">
+                                                <span class="fw-bold" t-out="s['name']"/>
+                                                <span class="small"><t t-if="s['kind'] == 'individual'">Individual</t><t t-else="">Collective · <t t-out="s['left']"/> place(s) left out of <t t-out="s['capacity']"/></t> · <t t-out="s['duration']"/> min · <t t-if="s['refund']">reservation given back if cancelled before <t t-out="s['deadline']"/></t><t t-else="">reservation not given back if cancelled</t></span>
+                                                <span t-if="s['terms']" class="small text-break" style="white-space: pre-wrap" t-out="s['terms']"/>
+                                            </div>
+                                            <span t-if="s['booked']" class="small fw-bold o_training_tutoring_ok">Booked</span>
+                                            <span t-elif="s['full']" class="small fw-bold">Full</span>
+                                            <form t-elif="s['can_book']" method="post" t-att-action="'/my/trainings/%s/tutoring' % enrollment_id">
+                                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                                <input type="hidden" name="action" value="reserve"/>
+                                                <input type="hidden" name="slot_id" t-att-value="s['id']"/>
+                                                <input type="hidden" name="request_key" t-att-value="s['key']"/>
+                                                <button type="submit" class="btn btn-primary rounded-0" t-att-aria-label="'%s, %s %s' % (s['name'], d['day'], s['hours'])">Reserve</button>
+                                            </form>
+                                            <span t-else="" class="small fw-bold">No reservation left</span>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </section>
+                        </div>
+                        <aside class="col-lg-4 d-flex flex-column gap-4">
+                            <section t-if="past" class="o_training_courses_block" aria-labelledby="tutoring-past">
+                                <h2 id="tutoring-past">My past reservations</h2>
+                                <ul class="list-unstyled mb-0 d-flex flex-column gap-2 small">
+                                    <li t-foreach="past" t-as="b">
+                                        <strong class="d-block" t-out="b['date']"/>
+                                        <t t-out="b['name']"/> · <t t-if="b['state'] == 'cancelled'"><strong>cancelled<t t-if="b['refunded']">, reservation given back</t></strong></t><t t-else="">held</t>
+                                    </li>
+                                </ul>
+                            </section>
+                            <section class="o_training_courses_block d-flex flex-column gap-2" aria-labelledby="tutoring-help">
+                                <h2 id="tutoring-help">Good to know</h2>
+                                <p class="small mb-0">The connection link appears here and in the confirmation email. A cancellation within the deadline gives the reservation back.</p>
+                            </section>
+                            <a t-att-href="training_url" class="btn btn-outline-primary rounded-0 align-self-start">Back to the training</a>
+                        </aside>
+                    </div>
+                </div>
+            </div>
+        </t>
     </template>
 </odoo>

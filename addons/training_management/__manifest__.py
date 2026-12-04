@@ -76,6 +76,7 @@
         "web.assets_frontend": [
             "training_management/static/src/portal.scss",
             "training_management/static/src/feedback.js",
+            "training_management/static/src/evaluation.js",
             "training_management/static/src/attendance.js",
             "training_management/static/src/personal_signature.js",
             "training_management/static/src/personal_signature.xml",

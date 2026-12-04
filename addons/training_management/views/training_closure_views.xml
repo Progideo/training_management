@@ -147,14 +147,71 @@
     </record>
     <menuitem id="menu_training_closure" name="Closure Dossiers" parent="menu_training_quality" action="action_training_closure" groups="training_management.group_training_coordinator,training_management.group_training_quality" sequence="50"/>
     <template id="portal_documents" name="My Training Documents">
-        <t t-call="portal.portal_layout" additional_title.translate="My Training Documents">
-            <t t-call="training_management.portal_training_navigation"/>
-            <h1>My training documents</h1>
-            <p t-if="not rows">No authorized document is available.</p>
-            <ul>
-                <li t-foreach="rows" t-as="row"><a t-att-href="row['url']" t-out="row['name']"/></li>
-            </ul>
+        <t t-call="website.layout" additional_title.translate="My training documents">
+            <div id="wrap" class="o_training_courses o_training_page o_training_documents_page">
+                <section class="o_training_page_banner">
+                    <div class="container py-4 d-flex flex-column gap-2">
+                        <nav aria-label="Breadcrumb" class="small o_not_editable"><a href="/my/trainings">My courses</a> / My documents</nav>
+                        <h1 class="mb-0">My training documents</h1>
+                        <p class="mb-0" style="max-width: 46rem">Certificates issued when each training is closed. They stay available here, even after your access to the training materials ends.</p>
+                    </div>
+                </section>
+                <div class="container py-4">
+                    <div class="row g-4">
+                        <div class="col-lg-8 d-flex flex-column gap-4">
+                            <p t-if="not trainings and not companies" class="mb-0">No document yet. Your certificates appear here once a training is closed.</p>
+                            <section t-foreach="trainings" t-as="training" class="o_training_courses_block" t-att-aria-labelledby="'documents-%s' % training_index">
+                                <h2 t-att-id="'documents-%s' % training_index" class="d-flex flex-wrap justify-content-between align-items-baseline gap-2">
+                                    <span t-out="training['title']"/>
+                                    <a t-att-href="training['url']" class="small fw-normal">See the training</a>
+                                </h2>
+                                <ul t-if="training['documents']" class="list-unstyled mb-0 o_training_documents">
+                                    <t t-foreach="training['documents']" t-as="document" t-call="training_management.portal_document_row"/>
+                                </ul>
+                                <div t-else="" class="d-flex gap-3 align-items-start">
+                                    <div class="o_tm_eval_tag o_training_documents_pending">In progress</div>
+                                    <div>Your documents are issued when the training is closed, once attendance and evaluations are validated.</div>
+                                </div>
+                            </section>
+                            <section t-if="companies" class="o_training_courses_block" aria-labelledby="documents-company">
+                                <h2 id="documents-company">Shared with your company</h2>
+                                <div t-foreach="companies" t-as="training" class="d-flex flex-column gap-2">
+                                    <h3 class="mb-0"><t t-out="training['title']"/> · <t t-out="training['participant']"/></h3>
+                                    <ul class="list-unstyled mb-0 o_training_documents">
+                                        <t t-foreach="training['documents']" t-as="document" t-call="training_management.portal_document_row"/>
+                                    </ul>
+                                </div>
+                            </section>
+                        </div>
+                        <aside class="col-lg-4 d-flex flex-column gap-4">
+                            <section class="o_training_courses_block" aria-labelledby="documents-which">
+                                <h2 id="documents-which">Which documents?</h2>
+                                <dl class="mb-0 d-flex flex-column gap-2 small">
+                                    <div><dt>Attendance certificate</dt><dd class="mb-0">Your attendance, half-day by half-day.</dd></div>
+                                    <div><dt>Certificate of completion</dt><dd class="mb-0">The document expected by funders.</dd></div>
+                                    <div><dt>Learning outcomes certificate</dt><dd class="mb-0">Issued when the learning outcomes evaluation is passed.</dd></div>
+                                </dl>
+                            </section>
+                            <section class="o_training_courses_block d-flex flex-column gap-2" aria-labelledby="documents-help">
+                                <h2 id="documents-help">A document is missing or wrong?</h2>
+                                <p class="small mb-0">Write to the training team, naming the training concerned.</p>
+                                <a t-if="website.company_id.email" t-att-href="'mailto:%s' % website.company_id.email" class="btn btn-outline-primary rounded-0 align-self-start">Send a message</a>
+                            </section>
+                        </aside>
+                    </div>
+                </div>
+            </div>
         </t>
+    </template>
+    <template id="portal_document_row" name="My Training Documents: one document">
+        <li class="d-flex flex-wrap align-items-center gap-3 py-3">
+            <svg width="30" height="36" viewBox="0 0 34 40" aria-hidden="true"><path d="M3 2h19l9 9v27H3z" fill="#fff" stroke="currentColor" stroke-width="2"/><path d="M22 2v9h9" fill="none" stroke="currentColor" stroke-width="2"/><text x="17" y="31" text-anchor="middle" font-size="9" font-weight="800" fill="currentColor" font-family="Arial">PDF</text></svg>
+            <div class="flex-grow-1 d-flex flex-column" style="flex-basis: 16rem">
+                <strong t-out="document['name']"/>
+                <span class="small">Issued on <t t-out="document['date']"/> · <t t-out="document['size']"/></span>
+            </div>
+            <a t-att-href="document['url']" class="btn btn-outline-primary rounded-0" t-att-aria-label="'%s : %s' % (document['name'], document['filename'])">Download</a>
+        </li>
     </template>
     <template id="portal_documents_link" inherit_id="training_management.portal_training_more_links" name="Training Documents Link">
         <xpath expr="//div[@id='training_personal_links']" position="inside">

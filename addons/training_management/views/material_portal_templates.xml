@@ -213,6 +213,11 @@
                                     </li>
                                 </ul>
                             </section>
+                            <section t-if="has_tutoring" id="training-tutoring" class="o_training_courses_block d-flex flex-column gap-2">
+                                <h2 class="h5">Tutoring</h2>
+                                <p class="small mb-0">A session with a trainer to unblock a point of the course or of your practical work.</p>
+                                <a t-att-href="'/my/trainings/%s/tutoring' % enrollment_id" class="btn btn-outline-primary rounded-0 align-self-start">Reserve tutoring</a>
+                            </section>
                             <div id="training-evaluations-more"/>
                             <t t-call="training_management.portal_training_review"/>
                             <t t-call="training_management.portal_learning_content" learning_part="'help'"/>

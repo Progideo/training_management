@@ -361,7 +361,7 @@ class TestPracticeHTTP(PracticeCase, HttpCase):
         page = self.url_open("/my/training-practice")
         self.assertEqual(page.status_code, 200)
         self.assertIn("Mes plans de mise en pratique", page.text)
-        self.assertIn("Marquer comme réalisée", page.text)
+        self.assertIn("J’ai réalisé cette action", page.text)
         self.assertNotIn("<script>PRIVATE action</script>", page.text)
         self.assertIn("&lt;script&gt;PRIVATE action&lt;/script&gt;", page.text)
         self.assertIn(f'for="practice_body_{action.id}"', page.text)

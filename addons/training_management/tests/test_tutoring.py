@@ -445,7 +445,8 @@ class TestTutoringHttp(TutoringCase, HttpCase):
         self.assertIn(b"Fictional agreed cancellation terms", response.content)
         from lxml import html
 
-        self.assertTrue(html.fromstring(response.content).xpath("//article/p[1]")[0].text_content().endswith("60"))
+        row = html.fromstring(response.content).xpath("//li[.//input[@name='slot_id']]")[0]
+        self.assertIn("60 min", " ".join(row.text_content().split()))
         token = html.fromstring(response.content).xpath("//input[@name='csrf_token']/@value")[0]
         response = self.url_open(
             url, data={"csrf_token": token, "action": "reserve", "slot_id": slot.id, "request_key": str(uuid4())}
@@ -474,9 +475,9 @@ class TestTutoringHttp(TutoringCase, HttpCase):
             headers={"User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)"},
         )
         self.assertEqual(response.status_code, 200)
-        self.assertIn("Créneaux de tutorat disponibles", response.text)
-        self.assertIn("Confirmer la réservation — une unité", response.text)
-        self.assertIn("Durée (minutes) :</span> 15", response.text)
+        self.assertIn("Créneaux disponibles", response.text)
+        self.assertIn("Réserver</button>", response.text)
+        self.assertIn("15 min", response.text)
         self.assertIn("&lt;script&gt;Fictional P13&lt;/script&gt;", response.text)
         self.assertNotIn("<script>Fictional P13</script>", response.text)
         booking = self.reserve(entitlement, slot)

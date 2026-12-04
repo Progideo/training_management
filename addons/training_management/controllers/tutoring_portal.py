@@ -8,6 +8,7 @@ from odoo.exceptions import AccessError, MissingError, ValidationError
 from odoo.http import request
 from odoo.tools.misc import format_datetime, formatLang
 
+from .courses_page import TrainingCoursesMixin
 from .material_portal import TrainingParticipantPortal
 
 
@@ -79,14 +80,22 @@ class TutoringPortal(http.Controller):
                 limit=200,
             )
         )
-        rows = []
         occupied = {
             s.id: count
             for s, count in booking_model._read_group(
                 [("slot_id", "in", slots.ids), ("state", "=", "confirmed")], ["slot_id"], ["__count"]
             )
         }
-        for slot in slots:
+        env = request.env
+
+        def hours(slot):
+            return "%s – %s" % (
+                format_datetime(env, slot.start_at, tz=tz, dt_format="HH:mm"),
+                format_datetime(env, slot.end_at, tz=tz, dt_format="HH:mm"),
+            )
+
+        days = []
+        for slot in slots.sorted("start_at"):
             if (
                 not enrollment.access_start
                 or not enrollment.access_end
@@ -94,21 +103,26 @@ class TutoringPortal(http.Controller):
                 or slot.end_at > enrollment.access_end
             ):
                 continue
-            current = bookings.filtered(lambda b: b.slot_id == slot and b.state == "confirmed")
-            full = occupied.get(slot.id, 0) >= slot.capacity
-            rows.append(
+            current = bookings.filtered(lambda b, s=slot: b.slot_id == s and b.state == "confirmed")
+            taken = occupied.get(slot.id, 0)
+            full = taken >= slot.capacity
+            day = format_datetime(env, slot.start_at, tz=tz, dt_format="EEEE d MMMM")
+            if not days or days[-1]["day"] != day:
+                days.append({"day": day, "rows": []})
+            days[-1]["rows"].append(
                 {
                     "id": slot.id,
                     "name": slot.name,
-                    "start": format_datetime(request.env, slot.start_at, tz=tz),
-                    "end": format_datetime(request.env, slot.end_at, tz=tz),
-                    "duration": formatLang(request.env, round(slot.duration_hours * 60), digits=0),
+                    "hours": hours(slot),
+                    "duration": formatLang(env, round(slot.duration_hours * 60), digits=0),
                     "capacity": slot.capacity,
+                    "left": max(slot.capacity - taken, 0),
                     "kind": slot.kind,
+                    "remote": bool(slot.meeting_url),
                     "terms": slot.cancellation_terms,
                     "refund": slot.refund_policy == "before",
                     "deadline": format_datetime(
-                        request.env, slot.start_at - timedelta(hours=slot.cancellation_hours), tz=tz
+                        env, slot.start_at - timedelta(hours=slot.cancellation_hours), tz=tz, dt_format="d MMM, HH:mm"
                     )
                     if slot.refund_policy == "before"
                     else False,
@@ -118,36 +132,48 @@ class TutoringPortal(http.Controller):
                     "key": str(uuid4()),
                 }
             )
+        rows = [
+            {
+                "id": b.id,
+                "name": b.slot_id.name,
+                "weekday": format_datetime(env, b.slot_id.start_at, tz=tz, dt_format="EEE"),
+                "day": format_datetime(env, b.slot_id.start_at, tz=tz, dt_format="d"),
+                "month": format_datetime(env, b.slot_id.start_at, tz=tz, dt_format="MMM"),
+                "date": format_datetime(env, b.slot_id.start_at, tz=tz, dt_format="d MMM, HH:mm"),
+                "hours": hours(b.slot_id),
+                "kind": b.slot_id.kind,
+                "tutor": b.slot_id.tutor_id.name,
+                "state": b.state,
+                "terms": b.cancellation_terms,
+                "refunded": b.refunded,
+                "upcoming": b.state == "confirmed" and b.slot_id.start_at > now,
+                "can_cancel": b.state == "confirmed" and b.slot_id.start_at > now,
+                "location": b.slot_id.location or b.slot_id.room_id.name if b.state == "confirmed" else False,
+                "meeting_url": b.slot_id.meeting_url if b.state == "confirmed" else False,
+                "refund": b.refund_policy == "before",
+                "deadline": format_datetime(env, b.refund_deadline, tz=tz, dt_format="d MMM, HH:mm")
+                if b.refund_deadline
+                else False,
+                "start": b.slot_id.start_at,
+            }
+            for b in bookings
+        ]
+        upcoming = sorted((r for r in rows if r["upcoming"]), key=lambda r: r["start"])
+        included = entitlement.included_count if entitlement else 0
         return TrainingParticipantPortal._private(
             request.render(
                 "training_management.tutoring_slots",
                 {
                     "enrollment_id": enrollment.id,
-                    "name": enrollment.delivery_id.name,
+                    "name": TrainingCoursesMixin._delivery_title(enrollment.delivery_id),
+                    "training_url": "/my/trainings/%s" % enrollment.id,
                     "timezone": tz,
-                    "included": entitlement.included_count if entitlement else 0,
+                    "included": included,
                     "used": used,
-                    "rows": rows,
-                    "bookings": [
-                        {
-                            "id": b.id,
-                            "name": b.slot_id.name,
-                            "start": format_datetime(request.env, b.slot_id.start_at, tz=tz),
-                            "state": b.state,
-                            "terms": b.cancellation_terms,
-                            "refunded": b.refunded,
-                            "can_cancel": b.state == "confirmed" and b.slot_id.start_at > now,
-                            "location": b.slot_id.location or b.slot_id.room_id.name
-                            if b.state == "confirmed"
-                            else False,
-                            "meeting_url": b.slot_id.meeting_url if b.state == "confirmed" else False,
-                            "refund": b.refund_policy == "before",
-                            "deadline": format_datetime(request.env, b.refund_deadline, tz=tz)
-                            if b.refund_deadline
-                            else False,
-                        }
-                        for b in bookings
-                    ],
+                    "left": max(included - used, 0),
+                    "days": days,
+                    "upcoming": upcoming,
+                    "past": [r for r in rows if not r["upcoming"]],
                     "error": error,
                 },
             )

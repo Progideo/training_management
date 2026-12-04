@@ -117,6 +117,25 @@ interactif, commun aux deux dépôts (`training_interactive`).
   page de l'activité en ligne, à la formation pour TM), le titre, « Tentative N » et
   « ✓ Enregistré à HH:MM » après chaque sauvegarde confirmée.
 
+## Documents, évaluations, tutorat, mise en pratique (décisions du 4 décembre 2026)
+
+- **Documents** : une section par formation (attestations triées : réalisation,
+  acquis, présence), « En cours » tant qu'aucune n'est émise ; les documents
+  partagés avec l'entreprise cliente restent dans « Partagés avec votre entreprise ».
+- **Évaluations** : plus de liste « Mes évaluations » ; l'ancienne adresse renvoie
+  à « Mes formations », chaque formation listant les siennes.
+- **Répondre à une évaluation** : présentation d'examen blanc, plein écran,
+  une question à la fois, palette, date de remise. Chaque réponse est enregistrée
+  dès qu'elle est choisie ; un récapitulatif signale les questions sans réponse
+  avant la remise. Pas de « Marquer à revoir ». Sans JavaScript, le formulaire
+  complet reste utilisable.
+- **Résultat** : score et seuil (ou bilan qualitatif), avis du formateur,
+  historique des tentatives, lien vers les documents.
+- **Tutorat** : quota de réservations incluses, prochaine séance (Rejoindre,
+  Annuler), créneaux par jour ; un bloc « Tutorat » sur la page de la formation.
+- **Mise en pratique** : actions à faire d'abord, puis réalisées, puis closes ;
+  états « en attente du retour du formateur » / « retour reçu ».
+
 ## Recette courte
 
 1. Examen : une question QCM avec et une sans points partiels ; cocher une bonne
@@ -134,3 +153,7 @@ interactif, commun aux deux dépôts (`training_interactive`).
 6. Cours en ligne : déclarer une lecture, rester sur la page, passer à la
    suivante ; lire un PDF dans la page ; marquer une vidéo facultative comme vue ;
    reprendre puis recommencer une activité interactive, quitter le lecteur.
+7. Apprenant : répondre à une évaluation, recharger (réponses conservées),
+   ouvrir le récapitulatif, remettre ; voir le résultat validé. Réserver puis
+   annuler un tutorat ; déclarer une action de mise en pratique ; télécharger
+   une attestation.

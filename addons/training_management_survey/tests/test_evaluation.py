@@ -201,10 +201,10 @@ class TestEvaluationHTTP(NativeEvaluationCase, HttpCase):
         )
         self.assertEqual(response.status_code, 200)
         tree = html.fromstring(response.content)
-        expected = (
-            "Terminée / À valider" if tree.get("lang", "en").startswith("fr") else "Completed / Awaiting Validation"
-        )
-        self.assertIn(expected, tree.text_content())
+        # The participant reads that the answers went to the trainer, who validates the result.
+        self.assertTrue(tree.xpath('//*[@id="evaluation-sent-title"]'))
+        row.invalidate_recordset()
+        self.assertEqual(row.state, "submitted")
         self.authenticate(self.portal_b.login, self.portal_b.login)
         response = self.url_open(url)
         self.assertEqual(response.status_code, 200)
@@ -213,7 +213,10 @@ class TestEvaluationHTTP(NativeEvaluationCase, HttpCase):
         self.assertTrue(tree.xpath('//form[contains(@action, "#evaluation-feedback")]'))
         row.delivery_id.write({"evaluation_instructor_ids": [Command.clear()]})
         self.assertEqual(self.url_open(url).status_code, 404)
-        self.assertNotIn(row.name, self.url_open("/my/training-evaluations").text)
+        # The former list leads to « My courses »: each training lists its own evaluations.
+        response = self.url_open("/my/training-evaluations", allow_redirects=False)
+        self.assertEqual(response.status_code, 303)
+        self.assertTrue(response.headers["Location"].endswith("/my/trainings"))
 
     def test_old_http_form_cannot_submit_reopened_attempt(self):
         row, _grant, _survey, question = self.native_evaluation()

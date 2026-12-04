@@ -1,21 +1,3 @@
-# Translation of Odoo Server.
-# This file contains the translation of the following modules:
-# 	* training_management
-#
-msgid ""
-msgstr ""
-"Project-Id-Version: Odoo Server 20.0-20261015\n"
-"Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-20 08:23+0000\n"
-"PO-Revision-Date: 2026-10-22 13:00+0000\n"
-"Last-Translator: \n"
-"Language-Team: \n"
-"Language: fr_FR\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
-"Content-Transfer-Encoding: \n"
-"Plural-Forms: nplurals=2; plural=(n > 1);\n"
-
 #. module: training_management
 #. odoo-python
 #: code:addons/training_management/models/training_course.py:0
@@ -1450,10 +1432,6 @@ msgid "Training Coordinator"
 msgstr "Coordinateur des formations"
 
 #. module: training_management
-msgid "Training deliveries - %s"
-msgstr "Réalisations de formation - %s"
-
-#. module: training_management
 #: model:ir.module.module,shortdesc:base.module_training_management
 #: model:res.groups.privilege,name:training_management.privilege_training
 msgid "Training Management"
@@ -1490,6 +1468,7 @@ msgstr "Valider"
 #: model:ir.model.fields.selection,name:training_management.selection__training_evaluation_assignment__state__validated
 #: model:ir.model.fields.selection,name:training_management.selection__training_path__state__validated
 #: code:addons/training_management/controllers/attendance_portal.py:0
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
 msgid "Validated"
 msgstr "Validé"
 
@@ -1592,6 +1571,7 @@ msgstr "Créer le brouillon"
 #: model_terms:ir.ui.view,arch_db:training_management.view_training_certificate_change
 #: model_terms:ir.ui.view,arch_db:training_management.view_attendance_delegate
 #: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_paper
+#: model_terms:ir.ui.view,arch_db:training_management.tutoring_slots
 msgid "Cancel"
 msgstr "Annuler"
 
@@ -1871,8 +1851,6 @@ msgstr ""
 #: model:ir.model.fields.selection,name:training_management.selection__training_tutoring_booking__state__cancelled
 #: model:ir.model.fields.selection,name:training_management.selection__training_tutoring_notice__notice_state__cancelled
 #: model:ir.model.fields.selection,name:training_management.selection__training_tutoring_slot__state__cancelled
-#: model_terms:ir.ui.view,arch_db:training_management.tutoring_home
-#: model_terms:ir.ui.view,arch_db:training_management.tutoring_slots
 #. odoo-python
 #: code:addons/training_management/models/training_company_view.py:0
 msgid "Cancelled"
@@ -1994,7 +1972,6 @@ msgstr "Confirmez l’inscription avant l’autorisation commerciale."
 #: model:ir.model.fields.selection,name:training_management.selection__training_intra_version__state__confirmed
 #: model:ir.model.fields.selection,name:training_management.selection__training_tutoring_booking__state__confirmed
 #: model:ir.model.fields.selection,name:training_management.selection__training_tutoring_notice__notice_state__confirmed
-#: model_terms:ir.ui.view,arch_db:training_management.tutoring_slots
 msgid "Confirmed"
 msgstr "Confirmée"
 
@@ -2206,6 +2183,7 @@ msgstr "Motif de gratuité"
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.view_training_delivery_form
 #: model:ir.model.fields,field_description:training_management.field_training_adaptation__history_ids
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
 msgid "History"
 msgstr "Historique"
 
@@ -2425,11 +2403,11 @@ msgstr "Nombre de places"
 #: model:ir.model.fields,field_description:training_management.field_training_evaluation_authorization__reason
 #: model:ir.model.fields,field_description:training_management.field_training_evaluation_record__reason
 #: model:ir.model.fields,field_description:training_management.field_training_evaluation_result__reason
-#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation
 #: model:ir.model.fields,field_description:training_management.field_training_publication_event__reason
 #: model:ir.model.fields,field_description:training_management.field_training_certificate_change__reason
 #: model:ir.model.fields,field_description:training_management.field_training_certificate_verification__reason
 #: model_terms:ir.ui.view,arch_db:training_management.view_training_certificate_verification_form
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
 msgid "Reason"
 msgstr "Motif"
 
@@ -4590,7 +4568,6 @@ msgstr "Affectation de support"
 
 #. module: training_management
 #. odoo-python
-#: model_terms:ir.ui.view,arch_db:training_management.practice_portal
 #: model_terms:ir.ui.view,arch_db:training_management.portal_participant_home
 #: model_terms:ir.ui.view,arch_db:training_management.portal_training
 #: model_terms:ir.ui.view,arch_db:training_management.portal_trainings
@@ -6653,11 +6630,6 @@ msgid "Needs and Accepted Programme"
 msgstr "Besoin et programme accepté"
 
 #. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.portal_documents
-msgid "No authorized document is available."
-msgstr "Aucun document autorisé n’est disponible."
-
-#. module: training_management
 #: model:ir.model.fields,help:training_management.field_training_closure__frozen
 msgid "No automatic deletion, even after retention expires."
 msgstr ""
@@ -7014,16 +6986,6 @@ msgid "% — Seuil :"
 msgstr "% — Seuil :"
 
 #. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation
-msgid "% — Threshold:"
-msgstr "% — Seuil :"
-
-#. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation
-msgid ". Deadline (UTC):"
-msgstr ". Échéance (UTC) :"
-
-#. module: training_management
 #. odoo-python
 #: code:addons/training_management/models/training_quality.py:0
 #: code:addons/training_management/models/training_evaluation.py:0
@@ -7086,7 +7048,7 @@ msgid "Attempt Number"
 msgstr "Numéro de tentative"
 
 #. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
 msgid "Authorize a new attempt"
 msgstr "Autoriser une nouvelle tentative"
 
@@ -7109,12 +7071,6 @@ msgid "Complete the current attempt first."
 msgstr "Terminez d’abord la tentative en cours."
 
 #. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation
-msgid ""
-"Complete the observed assessment according to your trainer's instructions."
-msgstr "Réalisez l’évaluation selon les consignes de votre formateur."
-
-#. module: training_management
 #: model:ir.model.fields.selection,name:training_management.selection__training_evaluation_assignment__state__submitted
 msgid "Completed / Awaiting Validation"
 msgstr "Terminée / À valider"
@@ -7122,7 +7078,7 @@ msgstr "Terminée / À valider"
 #. module: training_management
 #: model:ir.model.fields,field_description:training_management.field_training_evaluation_record__conclusion
 #: model:ir.model.fields,field_description:training_management.field_training_evaluation_result__conclusion
-#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
 msgid "Conclusion"
 msgstr "Conclusion"
 
@@ -7265,19 +7221,9 @@ msgid "Motif :"
 msgstr "Motif :"
 
 #. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation
-msgid "My evaluations"
-msgstr "Mes évaluations"
-
-#. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.portal_evaluations_link
 msgid "My training evaluations"
 msgstr "Mes évaluations de formation"
-
-#. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation
-msgid "New deadline (UTC)"
-msgstr "Nouvelle échéance (UTC)"
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.portal_evaluations
@@ -7288,11 +7234,6 @@ msgstr "Aucune évaluation autorisée."
 #: model:ir.model.fields.selection,name:training_management.selection__training_evaluation_assignment__state__not_started
 msgid "Not Started"
 msgstr "Non commencée"
-
-#. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation
-msgid "Not evaluated / score not applicable."
-msgstr "Non évalué / score non applicable."
 
 #. module: training_management
 #: model:ir.model.fields,help:training_management.field_training_evaluation_record__source
@@ -7319,7 +7260,7 @@ msgid "Opens At"
 msgstr "Ouverture"
 
 #. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
 msgid "Pedagogical validation"
 msgstr "Validation pédagogique"
 
@@ -7348,7 +7289,7 @@ msgid "Published evaluations are immutable; create a new version."
 msgstr "Les évaluations publiées sont immuables ; créez une nouvelle version."
 
 #. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
 msgid "Reason / revision"
 msgstr "Motif / révision"
 
@@ -7415,7 +7356,7 @@ msgid "Retain published evaluations."
 msgstr "Conservez les évaluations publiées."
 
 #. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_answering
 msgid "Save answers"
 msgstr "Enregistrer les réponses"
 
@@ -7430,7 +7371,7 @@ msgid "Scoped Evaluation Operations"
 msgstr "Opérations d’évaluation par périmètre"
 
 #. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
 msgid "Score (%)"
 msgstr "Score (%)"
 
@@ -7456,7 +7397,7 @@ msgid "Set a valid period, an authorized user and a reason."
 msgstr "Renseignez une période valide, un utilisateur autorisé et un motif."
 
 #. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
 msgid "Source / observed evidence"
 msgstr "Source / preuve observée"
 
@@ -7464,11 +7405,6 @@ msgstr "Source / preuve observée"
 #: model_terms:ir.ui.view,arch_db:training_management.evaluation_document
 msgid "Source :"
 msgstr "Source :"
-
-#. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation
-msgid "Start evaluation"
-msgstr "Commencer l’évaluation"
 
 #. module: training_management
 #. odoo-python
@@ -7480,16 +7416,6 @@ msgstr "Commencez l’évaluation puis remettez-la avant son échéance."
 #: model:ir.model.fields,field_description:training_management.field_training_evaluation_assignment__started_at
 msgid "Started At"
 msgstr "Début"
-
-#. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation
-msgid "State:"
-msgstr "État :"
-
-#. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation
-msgid "Submit final answers"
-msgstr "Remettre les réponses définitives"
 
 #. module: training_management
 #: model:ir.model.fields,field_description:training_management.field_training_evaluation_assignment__submitted_at
@@ -7576,7 +7502,7 @@ msgid "Validate / Revise Result"
 msgstr "Valider / Réviser le résultat"
 
 #. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
 msgid "Validate / revise result"
 msgstr "Valider / Réviser le résultat"
 
@@ -7584,11 +7510,6 @@ msgstr "Valider / Réviser le résultat"
 #: model_terms:ir.ui.view,arch_db:training_management.view_evaluation_record_form
 msgid "Validate Evaluation"
 msgstr "Valider l’évaluation"
-
-#. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation
-msgid "Validated score:"
-msgstr "Score validé :"
 
 #. module: training_management
 #: model:ir.model.fields.selection,name:training_management.selection__training_evaluation_result__kind__validation
@@ -7601,11 +7522,6 @@ msgid "Versioned Training Evaluation"
 msgstr "Évaluation de formation versionnée"
 
 #. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation
-msgid "YYYY-MM-DD HH:MM:SS"
-msgstr "AAAA-MM-JJ HH:MM:SS"
-
-#. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.evaluation_document
 msgid "Évaluateur :"
 msgstr "Évaluateur :"
@@ -7614,11 +7530,6 @@ msgstr "Évaluateur :"
 #: model_terms:ir.ui.view,arch_db:training_management.evaluation_document
 msgid "Évaluation pédagogique dédiée"
 msgstr "Évaluation pédagogique dédiée"
-
-#. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation
-msgid "— Attempt"
-msgstr "— Tentative"
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.evaluation_document
@@ -7631,22 +7542,11 @@ msgid "— Décision :"
 msgstr "— Décision :"
 
 #. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluations
-msgid "— Not evaluated / score not applicable"
-msgstr "— Non évalué / score non applicable"
-
-#. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation
-msgid "— Version"
-msgstr "— Version"
-
-#. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.evaluation_document
 msgid "— Version :"
 msgstr "— Version :"
 
 #. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation
 #: model_terms:ir.ui.view,arch_db:training_management.view_evaluation_assignment_form
 msgid "Qualitative result (score not applicable)."
 msgstr "Résultat qualitatif (score non applicable)."
@@ -7657,7 +7557,6 @@ msgid "— Qualitative result (score not applicable)"
 msgstr "— Résultat qualitatif (score non applicable)"
 
 #. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation
 #: model_terms:ir.ui.view,arch_db:training_management.view_evaluation_assignment_form
 msgid "Not evaluated."
 msgstr "Non évalué."
@@ -7668,12 +7567,7 @@ msgid "— Not evaluated"
 msgstr "— Non évalué"
 
 #. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation
-msgid "Validated result history"
-msgstr "Historique des résultats validés"
-
-#. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
 msgid "Attempt"
 msgstr "Tentative"
 
@@ -9945,6 +9839,7 @@ msgstr "Dossiers sans justificatif requis manquant"
 #. odoo-python
 #: code:addons/training_management/models/training_company_view.py:0
 #: model_terms:ir.ui.view,arch_db:training_management.portal_training_path
+#: model_terms:ir.ui.view,arch_db:training_management.portal_document_row
 msgid "Download"
 msgstr "Télécharger"
 
@@ -12224,11 +12119,6 @@ msgid "Complete the action before recording a trainer comment."
 msgstr "Réalisez l’action avant d’enregistrer un retour du formateur."
 
 #. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.practice_portal
-msgid "Completion note (optional)"
-msgstr "Note de réalisation (facultative)"
-
-#. module: training_management
 #. odoo-python
 #: code:addons/training_management/models/training_practice.py:0
 msgid "Create a new agreed action instead of copying its history."
@@ -12245,11 +12135,6 @@ msgstr "Créez une action prévue ; son historique est produit par le serveur."
 #: model:ir.model.fields.selection,name:training_management.selection__training_practice_entry__kind__done
 msgid "Done"
 msgstr "Réalisée"
-
-#. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.practice_portal
-msgid "Due:"
-msgstr "Échéance :"
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.practice_summary_form
@@ -12293,11 +12178,6 @@ msgstr ""
 "remplacement."
 
 #. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.practice_portal
-msgid "Mark as done"
-msgstr "Marquer comme réalisée"
-
-#. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.practice_from_trainings
 #: model_terms:ir.ui.view,arch_db:training_management.practice_home
 #: model_terms:ir.ui.view,arch_db:training_management.practice_portal
@@ -12320,15 +12200,6 @@ msgstr "Seule la coordination peut gérer les plans de mise en pratique."
 #: code:addons/training_management/models/training_practice_notice.py:0
 msgid "Open practice plan"
 msgstr "Ouvrir le plan de mise en pratique"
-
-#. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.practice_portal
-msgid ""
-"Optional evidence and trainer comments remain private. Your employer "
-"receives only a separately agreed and authorized summary."
-msgstr ""
-"Les preuves facultatives et retours du formateur restent privés. Votre "
-"employeur reçoit uniquement une synthèse distincte, convenue et autorisée."
 
 #. module: training_management
 #: model:ir.model,name:training_management.model_training_practice_action
@@ -12356,11 +12227,6 @@ msgstr "Accès à la mise en pratique retiré avec les accès de l’inscription
 #: model:ir.model,name:training_management.model_training_practice_entry
 msgid "Private Practice Evidence and Feedback"
 msgstr "Preuves et retours privés de mise en pratique"
-
-#. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.practice_portal
-msgid "Private evidence (optional, up to 20 MB)"
-msgstr "Preuve privée (facultative, 20 Mo maximum)"
 
 #. module: training_management
 #. odoo-python
@@ -12490,32 +12356,6 @@ msgid "Withdraw Practice Access"
 msgstr "Retirer les accès de mise en pratique"
 
 #. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.tutoring_slots
-msgid "<span>Included reservations:</span>"
-msgstr "<span>Réservations incluses :</span>"
-
-#. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.tutoring_slots
-msgid "<span>Quota refunded when cancelled no later than:</span>"
-msgstr "<span>Unité restituée si annulation au plus tard le :</span>"
-
-#. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.tutoring_home
-#: model_terms:ir.ui.view,arch_db:training_management.tutoring_slots
-msgid "<span>Timezone:</span>"
-msgstr "<span>Fuseau horaire :</span>"
-
-#. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.tutoring_slots
-msgid "Already booked"
-msgstr "Déjà réservé"
-
-#. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.tutoring_slots
-msgid "Available tutoring slots"
-msgstr "Créneaux de tutorat disponibles"
-
-#. module: training_management
 #: model:ir.model.fields,field_description:training_management.field_training_tutoring_entitlement__booking_ids
 #: model:ir.model.fields,field_description:training_management.field_training_tutoring_notice__booking_id
 #: model:ir.model.fields,field_description:training_management.field_training_tutoring_slot__booking_ids
@@ -12526,11 +12366,6 @@ msgstr "Réservation"
 #: model_terms:ir.ui.view,arch_db:training_management.view_tutoring_slot_form
 msgid "Cancel Slot and Refund"
 msgstr "Annuler le créneau et restituer les unités"
-
-#. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.tutoring_slots
-msgid "Cancel reservation"
-msgstr "Annuler la réservation"
 
 #. module: training_management
 #. odoo-python
@@ -12572,11 +12407,6 @@ msgid "Cancellation Terms"
 msgstr "Conditions d’annulation"
 
 #. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.tutoring_slots
-msgid "Cancellation does not refund the consumed unit."
-msgstr "L’annulation ne restitue pas l’unité consommée."
-
-#. module: training_management
 #: model:ir.model.fields,field_description:training_management.field_training_tutoring_booking__cancelled_at
 #: model:ir.model.fields,field_description:training_management.field_training_tutoring_slot__cancelled_at
 msgid "Cancelled At"
@@ -12603,7 +12433,6 @@ msgstr ""
 
 #. module: training_management
 #: model:ir.model.fields.selection,name:training_management.selection__training_tutoring_slot__kind__collective
-#: model_terms:ir.ui.view,arch_db:training_management.tutoring_slots
 msgid "Collective"
 msgstr "Collectif"
 
@@ -12616,11 +12445,6 @@ msgid ""
 msgstr ""
 "Renseignez une période, un tuteur, une capacité, un lieu et des conditions "
 "d’annulation valides."
-
-#. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.tutoring_slots
-msgid "Confirm reservation — one unit"
-msgstr "Confirmer la réservation — une unité"
 
 #. module: training_management
 #. odoo-python
@@ -12690,7 +12514,6 @@ msgstr "Demande de réservation invalide."
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.tutoring_home
-#: model_terms:ir.ui.view,arch_db:training_management.tutoring_slots
 msgid "Join tutoring"
 msgstr "Rejoindre le tutorat"
 
@@ -12719,11 +12542,6 @@ msgstr "Conservez le droit de réservation convenu sans modification."
 #: code:addons/training_management/models/training_tutoring.py:0
 msgid "Keep tutoring entitlements and their history."
 msgstr "Conservez les droits de réservation et leur historique."
-
-#. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.tutoring_slots
-msgid "My reservations"
-msgstr "Mes réservations"
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.tutoring_home
@@ -12761,13 +12579,6 @@ msgstr "État notifié"
 #: model:ir.model.fields,field_description:training_management.field_training_tutoring_slot__occupied_count
 msgid "Occupied Count"
 msgstr "Places réservées"
-
-#. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.tutoring_slots
-msgid ""
-"One confirmed reservation consumes one unit, regardless of its duration."
-msgstr ""
-"Une réservation confirmée consomme une unité, quelle que soit sa durée."
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.view_tutoring_entitlement_form
@@ -12836,6 +12647,8 @@ msgstr "Rechargez le formulaire de réservation et réessayez."
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.tutoring_training_link
+#: model_terms:ir.ui.view,arch_db:training_management.tutoring_slots
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training
 msgid "Reserve tutoring"
 msgstr "Réserver un tutorat"
 
@@ -12952,7 +12765,6 @@ msgstr "Créneaux de tutorat"
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.tutoring_home
 #: model_terms:ir.ui.view,arch_db:training_management.tutoring_home_link
-#: model_terms:ir.ui.view,arch_db:training_management.tutoring_slots
 msgid "Tutoring reservations"
 msgstr "Réservations de tutorat"
 
@@ -12970,11 +12782,6 @@ msgstr ""
 msgid "Tutoring reservations do not accept shared attachments."
 msgstr ""
 "Les réservations de tutorat n’acceptent pas de pièces jointes partagées."
-
-#. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.tutoring_slots
-msgid "Unit refunded"
-msgstr "Unité restituée"
 
 #. module: training_management
 #. odoo-python
@@ -13003,21 +12810,6 @@ msgstr "Nombre consommé"
 #: model:mail.template,subject:training_management.mail_template_tutoring_notice
 msgid "Your tutoring reservation has changed"
 msgstr "Votre réservation de tutorat a changé"
-
-#. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.tutoring_slots
-msgid "· <span>Capacity:</span>"
-msgstr "· <span>Capacité :</span>"
-
-#. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.tutoring_slots
-msgid "· <span>Consumed:</span>"
-msgstr "· <span>Consommées :</span>"
-
-#. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.tutoring_slots
-msgid "· <span>Duration (minutes):</span>"
-msgstr "· <span>Durée (minutes) :</span>"
 
 #. module: training_management
 #. odoo-python
@@ -14604,11 +14396,6 @@ msgid "Use the half-day attendance records for this session."
 msgstr "Utilisez les présences par demi-journée pour cette séance."
 
 #. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation
-msgid ". Deadline:"
-msgstr ". Échéance :"
-
-#. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.view_training_closure_form
 msgid "<strong>Certificate conditions</strong>"
 msgstr "<strong>Conditions des attestations</strong>"
@@ -14757,7 +14544,7 @@ msgid "My enrollments"
 msgstr "Mes inscriptions"
 
 #. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
 msgid "New deadline ("
 msgstr "Nouvelle échéance ("
 
@@ -15332,45 +15119,9 @@ msgid "Reassign Attendance Control"
 msgstr "Réaffecter le contrôle des présences"
 
 #. module: training_management
-msgid "Validate for an Unavailable Trainer"
-msgstr "Valider pour un formateur indisponible"
-
-#. module: training_management
-msgid "Replacement Trainer"
-msgstr "Formateur remplaçant"
-
-#. module: training_management
-msgid "Attendance Control"
-msgstr "Contrôle des présences"
-
-#. module: training_management
-msgid "Current Control"
-msgstr "Contrôle actuel"
-
-#. module: training_management
-msgid "Previous Controller"
-msgstr "Contrôleur précédent"
-
-#. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.view_attendance_delegate
 msgid "Reassign"
 msgstr "Réaffecter"
-
-#. module: training_management
-msgid "Explain why the attendance control is reassigned."
-msgstr "Expliquez pourquoi le contrôle des présences est réaffecté."
-
-#. module: training_management
-msgid "Choose a replacement with an active account in this company."
-msgstr "Choisissez un remplaçant disposant d’un compte actif dans cette société."
-
-#. module: training_management
-msgid "A participant of this training cannot control its attendance."
-msgstr "Un participant de cette formation ne peut pas en contrôler les présences."
-
-#. module: training_management
-msgid "Only a training coordinator may reassign attendance control."
-msgstr "Seul un coordinateur de formation peut réaffecter le contrôle des présences."
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.view_attendance_delegate
@@ -15433,19 +15184,9 @@ msgid "Operational Training Dashboard"
 msgstr "Tableau de suivi des formations"
 
 #. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.portal_documents
-msgid "My Training Documents"
-msgstr "Mes documents de formation"
-
-#. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.portal_evaluations
 msgid "Training Evaluations"
 msgstr "Évaluations de formation"
-
-#. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation
-msgid "Training Evaluation"
-msgstr "Évaluation de formation"
 
 #. module: training_management
 #: model:ir.model.fields,field_description:training_management.field_training_retention_category__duration_unit
@@ -16114,6 +15855,10 @@ msgstr "Tous mes cours en ligne"
 #: model_terms:ir.ui.view,arch_db:training_management.portal_training_path
 #: model_terms:ir.ui.view,arch_db:training_management.company_training
 #: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_sign
+#: model_terms:ir.ui.view,arch_db:training_management.tutoring_slots
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
+#: model_terms:ir.ui.view,arch_db:training_management.portal_documents
+#: model_terms:ir.ui.view,arch_db:training_management.tutoring_home
 msgid "My courses"
 msgstr "Mes formations"
 
@@ -16145,6 +15890,7 @@ msgstr "Tous mes accompagnements"
 #. module: training_management
 #. odoo-python
 #: code:addons/training_management/controllers/courses_page.py:0
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training
 msgid "Tutoring"
 msgstr "Tutorat"
 
@@ -16412,6 +16158,8 @@ msgstr "Faire une réclamation"
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.publication_form
+#: model_terms:ir.ui.view,arch_db:training_management.tutoring_slots
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
 msgid "Back to the training"
 msgstr "Retour à la formation"
 
@@ -16727,6 +16475,7 @@ msgstr "à venir"
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
 msgid "validated"
 msgstr "validées"
 
@@ -16872,6 +16621,7 @@ msgstr "Votre message est envoyé à"
 #: model_terms:ir.ui.view,arch_db:training_management.company_trainings
 #: model_terms:ir.ui.view,arch_db:training_management.portal_training_path
 #: model_terms:ir.ui.view,arch_db:training_management.company_training
+#: model_terms:ir.ui.view,arch_db:training_management.portal_documents
 msgid "Send a message"
 msgstr "Envoyer un message"
 
@@ -16963,6 +16713,7 @@ msgstr "Attestation —"
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.company_training
 #: model_terms:ir.ui.view,arch_db:training_management.portal_training_path
+#: model_terms:ir.ui.view,arch_db:training_management.portal_document_row
 msgid "Issued on"
 msgstr "Délivrée le"
 
@@ -17888,3 +17639,648 @@ msgstr "confirmées"
 #: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
 msgid "to settle"
 msgstr "à régler"
+
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/controllers/closure_portal.py:0
+#, python-format
+msgid "%(size).1f MB"
+msgstr "%(size).1f Mo"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/controllers/closure_portal.py:0
+#, python-format
+msgid "%(size)s KB"
+msgstr "%(size)s Ko"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/controllers/closure_portal.py:0
+#: model_terms:ir.ui.view,arch_db:training_management.portal_documents
+msgid "Attendance certificate"
+msgstr "Attestation de participation"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/controllers/closure_portal.py:0
+#: model_terms:ir.ui.view,arch_db:training_management.portal_documents
+msgid "Certificate of completion"
+msgstr "Certificat de réalisation"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/controllers/closure_portal.py:0
+msgid "Document for your company"
+msgstr "Document pour votre entreprise"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/controllers/closure_portal.py:0
+msgid "Internal document"
+msgstr "Document interne"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/controllers/closure_portal.py:0
+#: model_terms:ir.ui.view,arch_db:training_management.portal_documents
+msgid "Learning outcomes certificate"
+msgstr "Attestation d’acquis"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.tutoring_slots
+msgid ", reservation given back"
+msgstr ", réservation rendue"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.tutoring_slots
+#: model_terms:ir.ui.view,arch_db:training_management.tutoring_home
+msgid "/ Tutoring"
+msgstr "/ Tutorat"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.tutoring_slots
+msgid "<strong>Your included reservations</strong>"
+msgstr "<strong>Vos réservations incluses</strong>"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.tutoring_slots
+msgid "Also booked"
+msgstr "Également réservée"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.tutoring_slots
+msgid "Available slots"
+msgstr "Créneaux disponibles"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.tutoring_slots
+msgid "Booked"
+msgstr "Réservé"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.tutoring_slots
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
+#: model_terms:ir.ui.view,arch_db:training_management.portal_documents
+#: model_terms:ir.ui.view,arch_db:training_management.practice_portal
+#: model_terms:ir.ui.view,arch_db:training_management.tutoring_home
+msgid "Breadcrumb"
+msgstr "Fil d’Ariane"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.tutoring_slots
+msgid "Collective ·"
+msgstr "Collectif ·"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.tutoring_slots
+msgid "Confirmed · a cancellation does not give the reservation back"
+msgstr "Confirmée · une annulation ne rend pas la réservation"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.tutoring_slots
+msgid "Confirmed · can be cancelled without losing the reservation until"
+msgstr "Confirmée · annulable sans perdre la réservation jusqu’au"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.tutoring_slots
+msgid "Good to know"
+msgstr "Bon à savoir"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.tutoring_slots
+msgid "Join"
+msgstr "Rejoindre"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.tutoring_slots
+msgid "My next session"
+msgstr "Ma prochaine séance"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.tutoring_slots
+msgid "My past reservations"
+msgstr "Mes réservations passées"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.tutoring_slots
+msgid "No reservation left"
+msgstr "Plus de réservation disponible"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.tutoring_slots
+msgid "Reserve"
+msgstr "Réserver"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.tutoring_slots
+msgid "The connection link appears here and in the confirmation email. A cancellation within the deadline gives the reservation back."
+msgstr "Le lien de connexion apparaît ici et dans le courriel de confirmation. Une annulation dans les délais vous rend la réservation."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.tutoring_slots
+msgid "cancelled"
+msgstr "annulée"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.tutoring_slots
+msgid "collective"
+msgstr "collectif"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.tutoring_slots
+msgid "held"
+msgstr "tenue"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.tutoring_slots
+msgid "individual"
+msgstr "individuel"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.tutoring_slots
+msgid "left"
+msgstr "restante(s)"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.tutoring_slots
+msgid "min ·"
+msgstr "min ·"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.tutoring_slots
+msgid "out of"
+msgstr "sur"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.tutoring_slots
+msgid "place(s) left out of"
+msgstr "place(s) restante(s) sur"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.tutoring_slots
+msgid "reservation given back if cancelled before"
+msgstr "réservation rendue si annulée avant le"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.tutoring_slots
+msgid "reservation not given back if cancelled"
+msgstr "réservation non rendue en cas d’annulation"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.tutoring_slots
+msgid "· a confirmed reservation counts as one, whatever its length"
+msgstr "· une réservation confirmée compte pour une, quelle que soit sa durée"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
+msgid ". Your trainer validates the result after you submit."
+msgstr ". Votre formateur valide le résultat après la remise."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
+msgid "/ Evaluations"
+msgstr "/ Évaluations"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
+msgid "And then?"
+msgstr "Et ensuite ?"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
+msgid "Answers sent to your trainer"
+msgstr "Réponses transmises à votre formateur"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
+msgid "Awaiting validation"
+msgstr "En attente de validation"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
+msgid "Before you start"
+msgstr "Avant de commencer"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
+msgid "Certificates are issued when the training is closed, in your training documents."
+msgstr "Les attestations sont délivrées à la clôture de la formation, dans vos documents de formation."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
+msgid "Complete the observed assessment according to your trainer's instructions, then confirm it here."
+msgstr "Réalisez l’évaluation observée selon les consignes de votre formateur, puis confirmez-la ici."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
+msgid "Confirm for validation"
+msgstr "Confirmer pour validation"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
+msgid "Each answer is saved as soon as you choose it: you can stop and come back until"
+msgstr "Chaque réponse est enregistrée dès que vous la choisissez : vous pouvez vous arrêter et revenir jusqu’au"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
+msgid "My documents"
+msgstr "Mes documents"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
+msgid "New attempt"
+msgstr "Nouvelle tentative"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
+msgid "Observed assessment"
+msgstr "Évaluation observée"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
+msgid "Observed by the trainer ·"
+msgstr "Observée par le formateur ·"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
+msgid "Pass threshold:"
+msgstr "Seuil de réussite :"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
+msgid "Passed"
+msgstr "Réussie"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
+msgid "Qualitative result: no score for this evaluation."
+msgstr "Résultat qualitatif : pas de note pour cette évaluation."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
+msgid "Result validated by your trainer"
+msgstr "Résultat validé par votre formateur"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
+msgid "Revise the result"
+msgstr "Réviser le résultat"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
+msgid "Score {{0}} %, threshold {{1}} %"
+msgstr "Score {{0}} %, seuil {{1}} %"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
+msgid "Start the evaluation"
+msgstr "Commencer l’évaluation"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
+msgid "The learning outcome is validated."
+msgstr "L’acquis est validé."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
+msgid "The threshold is not reached."
+msgstr "Le seuil n’est pas atteint."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
+msgid "Validated score"
+msgstr "Score validé"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
+msgid "What is assessed"
+msgstr "Ce qui est évalué"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
+msgid "Your answers can no longer be changed. Your result appears here once your trainer has validated it."
+msgstr "Vos réponses ne sont plus modifiables. Votre résultat apparaîtra ici dès que votre formateur l’aura validé."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
+msgid "Your score"
+msgstr "Votre score"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
+msgid "Your trainer's opinion"
+msgstr "L’avis du formateur"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
+msgid "to submit before"
+msgstr "à remettre avant le"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_documents
+msgid "/ My documents"
+msgstr "/ Mes documents"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_documents
+msgid "A document is missing or wrong?"
+msgstr "Un document manque ou contient une erreur ?"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_documents
+msgid "Certificates issued when each training is closed. They stay available here, even after your access to the training materials ends."
+msgstr "Attestations et certificats délivrés à la clôture de chaque formation. Ils restent téléchargeables ici, même après la fin de votre accès aux supports."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_documents
+msgid "In progress"
+msgstr "En cours"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_documents
+msgid "Issued when the learning outcomes evaluation is passed."
+msgstr "Délivrée si l’évaluation des acquis est réussie."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_documents
+msgid "No document yet. Your certificates appear here once a training is closed."
+msgstr "Aucun document pour le moment. Vos attestations apparaissent ici à la clôture d’une formation."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_documents
+msgid "See the training"
+msgstr "Voir la formation"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_documents
+msgid "Shared with your company"
+msgstr "Partagés avec votre entreprise"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_documents
+msgid "The document expected by funders."
+msgstr "Le document attendu par les financeurs."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_documents
+msgid "Which documents?"
+msgstr "Quels documents ?"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_documents
+msgid "Write to the training team, naming the training concerned."
+msgstr "Écrivez à l’équipe formation en indiquant la formation concernée."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_documents
+msgid "Your attendance, half-day by half-day."
+msgstr "Vos présences, demi-journée par demi-journée."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_documents
+msgid "Your documents are issued when the training is closed, once attendance and evaluations are validated."
+msgstr "Vos documents sont délivrés à la clôture de la formation, une fois les présences et les évaluations validées."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.practice_portal
+msgid "/ Practice"
+msgstr "/ Mise en pratique"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.practice_portal
+msgid "Concrete actions to carry out in your job after the training. Your notes and evidence stay private between you and your trainer; your employer only receives a summary agreed in advance."
+msgstr "Des actions concrètes à réaliser dans votre poste après la formation. Vos notes et justificatifs restent privés entre vous et votre formateur ; votre employeur ne reçoit qu’une synthèse convenue à l’avance."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.practice_portal
+msgid "Done · awaiting your trainer's feedback"
+msgstr "Réalisée · en attente du retour du formateur"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.practice_portal
+msgid "Done · trainer's feedback received"
+msgstr "Réalisée · retour du formateur reçu"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.practice_portal
+msgid "How did it go? <span class=\"fw-normal\">(optional)</span>"
+msgstr "Comment cela s’est-il passé ? <span class=\"fw-normal\">(facultatif)</span>"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.practice_portal
+msgid "I have carried out this action"
+msgstr "J’ai réalisé cette action"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.practice_portal
+msgid "Private evidence <span class=\"fw-normal\">(optional, up to 20 MB)</span>"
+msgstr "Justificatif privé <span class=\"fw-normal\">(facultatif, 20 Mo max.)</span>"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.practice_portal
+msgid "To do before"
+msgstr "À réaliser avant le"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.practice_portal
+msgid "days"
+msgstr "jours"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.tutoring_home
+msgid "Reserve a tutoring session"
+msgstr "Réserver un tutorat"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.tutoring_home
+msgid "See the slots"
+msgstr "Voir les créneaux"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.tutoring_home
+msgid "· cancelled"
+msgstr "· annulée"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_answering
+msgid "<span aria-hidden=\"true\">← </span>Previous"
+msgstr "<span aria-hidden=\"true\">← </span>Précédente"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_answering
+msgid "<span class=\"o_tm_eval_key o_tm_eval_key_answered\" aria-hidden=\"true\"/><span>Answered (<span class=\"tm_count_answered\">0</span>)</span>"
+msgstr "<span class=\"o_tm_eval_key o_tm_eval_key_answered\" aria-hidden=\"true\"/><span>Répondues (<span class=\"tm_count_answered\">0</span>)</span>"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_answering
+msgid "<span class=\"o_tm_eval_key\" aria-hidden=\"true\"/><span>Unanswered (<span class=\"tm_count_unanswered\">0</span>)</span>"
+msgstr "<span class=\"o_tm_eval_key\" aria-hidden=\"true\"/><span>Sans réponse (<span class=\"tm_count_unanswered\">0</span>)</span>"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_answering
+msgid "<span class=\"small fw-bold\">To submit before</span>"
+msgstr "<span class=\"small fw-bold\">À remettre avant le</span>"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_answering
+msgid "<strong class=\"tm_recap_answered\">0</strong><span>answered</span>"
+msgstr "<strong class=\"tm_recap_answered\">0</strong><span>répondues</span>"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_answering
+msgid "<strong class=\"tm_recap_unanswered\">0</strong><span>unanswered</span>"
+msgstr "<strong class=\"tm_recap_unanswered\">0</strong><span>sans réponse</span>"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_answering
+msgid "Back to the questions"
+msgstr "Revenir aux questions"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_answering
+msgid "Clear answer"
+msgstr "Effacer la réponse"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_answering
+msgid "Each answer is saved as soon as you choose it. You can come back later, until the submission deadline."
+msgstr "Chaque réponse est enregistrée dès que vous la choisissez. Vous pouvez revenir plus tard, jusqu’à la date de remise."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_answering
+msgid "Finish"
+msgstr "Terminer"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_answering
+msgid "Finish the evaluation"
+msgstr "Terminer l’évaluation"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_answering
+msgid "Finish the evaluation?"
+msgstr "Terminer l’évaluation ?"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_answering
+msgid "Next<span aria-hidden=\"true\"> →</span>"
+msgstr "Suivante<span aria-hidden=\"true\"> →</span>"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_answering
+msgid "Once submitted, your answers can no longer be changed. They are sent to your trainer, who validates the result."
+msgstr "Après la remise, vos réponses ne sont plus modifiables. Elles sont transmises à votre formateur, qui valide le résultat."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_answering
+msgid "One answer only."
+msgstr "Une seule réponse."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_answering
+msgid "Question <span class=\"tm_position\">1</span> of"
+msgstr "Question <span class=\"tm_position\">1</span> sur"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_answering
+msgid "Question navigation"
+msgstr "Navigation entre les questions"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_answering
+msgid "Questions"
+msgstr "Questions"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_answering
+msgid "Questions: <span class=\"tm_count_answered\">0</span> answered out of"
+msgstr "Questions : <span class=\"tm_count_answered\">0</span> répondues sur"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_answering
+msgid "Retry saving"
+msgstr "Réessayer l’enregistrement"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_answering
+msgid "Several answers possible."
+msgstr "Plusieurs réponses possibles."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_answering
+msgid "Submit my answers"
+msgstr "Remettre mes réponses"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_answering
+msgid "To check before submitting"
+msgstr "À vérifier avant la remise"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_answering
+msgid "Written answer."
+msgstr "Réponse rédigée."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_answering
+msgid "· <span class=\"tm_save_status\" role=\"status\" aria-live=\"polite\">✓ Answers saved</span>"
+msgstr "· <span class=\"tm_save_status\" role=\"status\" aria-live=\"polite\">✓ Réponses enregistrées</span>"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_document_row
+msgid "<text x=\"17\" y=\"31\" text-anchor=\"middle\" font-size=\"9\" font-weight=\"800\" fill=\"currentColor\" font-family=\"Arial\">PDF</text>"
+msgstr "<text x=\"17\" y=\"31\" text-anchor=\"middle\" font-size=\"9\" font-weight=\"800\" fill=\"currentColor\" font-family=\"Arial\">PDF</text>"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_training
+msgid "A session with a trainer to unblock a point of the course or of your practical work."
+msgstr "Un échange avec un formateur pour débloquer un point du cours ou de votre travail pratique."
+
+#. module: training_management
+#. odoo-javascript
+#: code:addons/training_management/static/src/evaluation.js:0
+msgid "Answered"
+msgstr "Répondue"
+
+#. module: training_management
+#. odoo-javascript
+#: code:addons/training_management/static/src/evaluation.js:0
+msgid "Answers not saved. Check your connection, then retry."
+msgstr "Réponses non enregistrées. Vérifiez votre connexion, puis réessayez."
+
+#. module: training_management
+#. odoo-javascript
+#: code:addons/training_management/static/src/evaluation.js:0
+msgid "Question %s"
+msgstr "Question %s"
+
+#. module: training_management
+#. odoo-javascript
+#: code:addons/training_management/static/src/evaluation.js:0
+msgid "Saving…"
+msgstr "Enregistrement…"
+
+#. module: training_management
+#. odoo-javascript
+#: code:addons/training_management/static/src/evaluation.js:0
+msgid "Unanswered"
+msgstr "Sans réponse"
+
+#. module: training_management
+#. odoo-javascript
+#: code:addons/training_management/static/src/evaluation.js:0
+msgid "✓ Answers saved"
+msgstr "✓ Réponses enregistrées"
+
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.tutoring_slots
+msgid "A session with a trainer to unblock a point of the course or of your practical work. Time zone:"
+msgstr "Une séance avec un formateur pour débloquer un point du cours ou de votre mise en pratique. Fuseau horaire :"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.tutoring_home
+msgid "Time zone:"
+msgstr "Fuseau horaire :"
