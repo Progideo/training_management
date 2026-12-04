@@ -30,6 +30,7 @@ Réaliser les activités et déposer un travail
 #. Ouvrir une activité et lire le critère de réalisation annoncé.
 #. Effectuer le travail demandé. Une consultation, une remise, une validation
    du tuteur ou un seuil d'évaluation correspondent à des critères différents.
+   Pour une consultation, cliquer sur **Activité terminée** une fois le support lu.
 #. Pour une remise, renseigner le texte et/ou choisir le fichier demandé,
    dans la limite de **20 Mo**.
 #. Envoyer et vérifier le message de confirmation ainsi que le travail affiché.
@@ -52,12 +53,15 @@ Depuis la formation, utiliser l'aide privée pour une question à son tuteur.
 Éviter de placer des données de tiers ou des informations sensibles inutiles
 dans les travaux. L'employeur ne reçoit pas automatiquement ces échanges.
 
-Si une prestation de réservation est incluse, ouvrir **Réservations de tutorat** :
+Si une prestation de réservation est incluse, ouvrir **Réserver un tutorat**
+depuis le bloc **Tutorat** de la page de la formation :
 
 #. Vérifier le quota disponible, la durée et le fuseau des créneaux proposés.
 #. Lire les conditions d'annulation et de restitution d'unité.
 #. Choisir un créneau et confirmer une seule fois, puis contrôler la réservation.
 #. Pour annuler, le faire avant le début ; après le début, contacter la coordination.
+#. Pour une séance à distance, **Rejoindre** ouvre le lien de visioconférence du
+   créneau dans un nouvel onglet.
 
 Chaque confirmation consomme une unité, quelle que soit la durée. Une
 annulation libère la place avant le début ; elle restitue l'unité seulement
@@ -72,10 +76,11 @@ Depuis l'espace personnel, retrouver :
 * **Mes parcours** : étapes, progression et conditions d'accès ;
 * **Signer ma présence** : émargement par demi-journée, détaillé dans :doc:`presences` ;
 * les examens blancs et **Mes tentatives**, détaillés dans :doc:`examens` ;
-* **Mes évaluations de formation**, détaillées dans :doc:`evaluations` ;
+* les évaluations, listées sur la page de chaque formation et détaillées dans :doc:`evaluations` ;
 * plans de mise en pratique, demandes de publication et réclamations,
   détaillés dans :doc:`apres-formation` et :doc:`qualite` ;
-* **Mes documents de formation** pour les documents délivrés et autorisés.
+* **Mes documents de formation** pour les documents délivrés et autorisés, par
+  formation, et ceux partagés avec son entreprise.
 
 L'expiration des supports n'efface pas les résultats historiques et ne suit
 pas nécessairement les mêmes règles que les attestations, plans après formation

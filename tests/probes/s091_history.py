@@ -104,5 +104,11 @@ else:
         assert added <= audit_columns
         for column in added:
             assert after.pop(column) is None, "Migration invented an authorization audit value"
+    # The trainer's verdict and open-question marks are new: old decisions keep them empty.
+    for before, after in zip(expected["training_evaluation_result"], actual["training_evaluation_result"]):
+        added = after.keys() - before.keys()
+        assert added <= {"verdict", "marks"}
+        for column in added:
+            assert after.pop(column) is None, "Migration invented an evaluation verdict or marks"
     assert actual == expected
     print("S091_HISTORY_OK: versions, decisions, authorizations, proofs and PDF bytes preserved")

@@ -12,6 +12,8 @@ Préparer une évaluation de formation
    critères, source attendue et éventuels score et seuil.
 #. Pour une évaluation observée, définir le protocole et sa source justificative.
    Avec Surveys, utiliser **Questionnaire** puis publier depuis l'évaluation.
+   Une évaluation notée peut mêler des QCM et des questions ouvertes : régler le
+   **Barème (points)** de chaque question ouverte ; 0 signifie qu'elle n'est pas notée.
 #. Affecter la version publiée à l'inscription avec ouverture et échéance.
 #. Affecter les missions pédagogiques, superviseurs et responsable qualité des évaluations.
 #. Faire habiliter l'évaluateur par cette qualité : finalité, réalisation et période.
@@ -23,11 +25,21 @@ détaillé ne modifie pas à lui seul la décision de prérequis de l'inscriptio
 Répondre, remettre et valider
 -----------------------------
 
-#. Le participant ouvre **Mes évaluations de formation**, commence et enregistre ses réponses.
-#. Il vérifie puis remet ; la remise est distincte de la validation.
-#. L'évaluateur habilité consulte les réponses remises, ou suit son protocole
-   observé, puis conclut avec source, motif et score lorsque la finalité est notée.
-#. En cas de correction, ajouter une révision motivée ; la décision initiale reste conservée.
+#. Le participant ouvre l'évaluation depuis la page de sa formation, répond
+   (chaque réponse est enregistrée aussitôt) puis remet après le récapitulatif.
+#. Un **positionnement** n'est pas validé : la remise le clôt. Le formateur lit
+   les réponses ; leur ouverture les marque « Vu », sans effet pour le participant.
+#. Une évaluation d'acquis **corrigée entièrement en QCM** est validée à la remise,
+   avec un verdict calculé par rapport au seuil.
+#. Sinon, l'évaluateur habilité ouvre l'évaluation remise (ou suit son protocole
+   observé) : il note chaque question ouverte sur son barème, ou saisit le score
+   d'une évaluation observée, ou choisit le verdict **Acquis**, **Partiellement
+   acquis** ou **Non acquis** d'une évaluation sans note. Le total et le verdict se
+   calculent seuls ; **Valider le résultat** reste inactif tant qu'une question
+   ouverte n'est pas notée. L'avis est facultatif et visible du participant ; la
+   source est enregistrée automatiquement.
+#. Pour corriger un résultat, **Réviser le résultat** avec un motif ; la décision
+   initiale reste conservée.
 #. Pour une nouvelle tentative, la coordination renseigne motif et nouvelle échéance.
 #. Depuis l'affectation, créer la preuve PDF pour le dossier de clôture. La
    qualité du dossier valide séparément cette preuve.

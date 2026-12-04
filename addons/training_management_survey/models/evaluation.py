@@ -1,6 +1,7 @@
 """Native Survey questions and answers for distinct S09 pedagogical evaluations."""
 
 from datetime import timedelta
+import math
 
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, ValidationError
@@ -62,6 +63,24 @@ class Evaluation(models.Model):
         return new
 
 
+class EvaluationQuestion(models.Model):
+    _inherit = "survey.question"
+
+    training_graded = fields.Boolean(
+        compute="_compute_training_graded",
+        help="Open question of a scored evaluation: the trainer gives the points, out of the question score.",
+    )
+
+    @api.depends("survey_id.training_evaluation_id", "scoring_type", "question_type")
+    def _compute_training_graded(self):
+        for question in self:
+            question.training_graded = bool(
+                question.survey_id.training_evaluation_id
+                and question.scoring_type != "no_scoring"
+                and question.question_type in ("text_box", "char_box")
+            )
+
+
 class SurveyEvaluation(models.Model):
     _inherit = "survey.survey"
 
@@ -89,11 +108,61 @@ class EvaluationAttempt(models.Model):
             row = attempt.training_evaluation_assignment_id
             if row.attempt_number == attempt.training_evaluation_number and not row.submitted_at:
                 row._store({"submitted_at": attempt.end_datetime, "revision": row.revision + 1})
+                self.env["training.evaluation.service"]._auto_result(row, attempt)
         return result
 
 
 class EvaluationService(models.AbstractModel):
     _inherit = "training.evaluation.service"
+
+    @api.private
+    def _points(self, attempt, marks=None):
+        """Points by question: choices are corrected automatically, open questions by the trainer."""
+        marks = marks or {}
+        rows = []
+        # Choices are corrected as in mock exams, including partial credit.
+        corrected = {row["question"].id: row for row in attempt._training_scores()}
+        for question in attempt.predefined_question_ids.sorted(lambda q: (q.sequence, q.id)):
+            lines = attempt.user_input_line_ids.filtered(lambda line: line.question_id == question)
+            auto, maximum, points = True, 0, 0
+            if question.question_type in ("simple_choice", "multiple_choice"):
+                maximum, points = corrected[question.id]["maximum"], corrected[question.id]["points"]
+            elif question.question_type in ("text_box", "char_box") and question.answer_score > 0:
+                auto, maximum = False, question.answer_score
+            given = marks.get(str(question.id))
+            rows.append(
+                {
+                    "id": question.id,
+                    "title": question.title,
+                    "auto": auto,
+                    "max": maximum,
+                    "points": points if auto else given,
+                    "answer": ", ".join(lines.mapped("suggested_answer_id.value_label"))
+                    or "\n".join(line.value_text_box or line.value_char_box or "" for line in lines),
+                }
+            )
+        return rows
+
+    @api.private
+    def _percentage(self, rows):
+        maximum = sum(r["max"] for r in rows)
+        if not maximum:
+            return 0
+        total = sum(r["points"] or 0 for r in rows if r["max"])
+        return max(round(total * 100 / maximum, 2), 0)
+
+    @api.private
+    def _auto_result(self, row, attempt):
+        """No trainer decision for a positioning nor for answers corrected entirely by Survey."""
+        rows = self._points(attempt)
+        open_questions = any(not r["auto"] for r in rows)
+        if row.purpose == "positioning" or (row.evaluation_id.scored and not open_questions):
+            self._auto_record(
+                row,
+                score=self._percentage(rows),
+                source="survey.user_input:%s; %s"
+                % (attempt.id, self.env._("Online answers, attempt %s", row.attempt_number)),
+            )
 
     @api.private
     def _native_attempt(self, attempt_id, *, mutate=False):
@@ -235,7 +304,26 @@ class EvaluationService(models.AbstractModel):
             )
             if not attempt or attempt.state != "done":
                 raise ValidationError(self.env._("Complete the native questionnaire before validating its result."))
-            values["source"] = "survey.user_input:%s; %s" % (attempt.id, values.get("source") or "")
+            if row.evaluation_id.scored:
+                rows = self._points(attempt, values.get("marks") or {})
+                open_rows = [r for r in rows if not r["auto"]]
+                if open_rows:
+                    for r in open_rows:
+                        points = r["points"]
+                        if points is None or not math.isfinite(points) or not 0 <= points <= r["max"]:
+                            raise ValidationError(
+                                self.env._("Give the points of every open question, within its scale.")
+                            )
+                    values["marks"] = {str(r["id"]): r["points"] for r in open_rows}
+                    values["score"] = self._percentage(rows)
+                else:
+                    values["marks"] = False
+                    if values.get("score") is None:
+                        values["score"] = self._percentage(rows)
+            values["source"] = "survey.user_input:%s; %s" % (
+                attempt.id,
+                values.get("source") or self.env._("Online answers, attempt %s", row.attempt_number),
+            )
         return super()._validate(assignment_id, **values)
 
     @api.private
@@ -304,8 +392,18 @@ class EvaluationService(models.AbstractModel):
                     }
                 )
             values["questions"] = questions
-        if values["can_evaluate"] and attempt.state == "done":
-            values["proposed_score"] = attempt.scoring_percentage if row.evaluation_id.scored else None
+        if row.purpose == "positioning":
+            # A positioning is read by the trainer, never validated.
+            values["can_evaluate"] = False
+        reader = not values["own"] and self._teaching_mission(row.delivery_id)
+        if (values["can_evaluate"] or (reader and row.purpose == "positioning")) and attempt.state == "done":
+            rows = self._points(attempt, values["marks"])
+            values["grading"] = rows if row.evaluation_id.scored else []
+            values["grading_open"] = any(not r["auto"] for r in values["grading"])
+            values["auto_points"] = sum(r["points"] or 0 for r in rows if r["auto"] and r["max"])
+            values["auto_max"] = sum(r["max"] for r in rows if r["auto"])
+            values["open_max"] = sum(r["max"] for r in rows if not r["auto"])
+            values["proposed_score"] = self._percentage(rows) if row.evaluation_id.scored else None
             values["review_answers"] = [
                 {
                     "question": q.title,

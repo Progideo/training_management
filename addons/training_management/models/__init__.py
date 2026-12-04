@@ -81,3 +81,4 @@ from . import training_attendance_paper
 from . import website_menu
 from . import training_course_activity
 from . import training_trainer_view
+from . import ir_http

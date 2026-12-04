@@ -10,4 +10,18 @@
             </xpath>
         </field>
     </record>
+    <record id="question_evaluation_points" model="ir.ui.view">
+        <field name="name">survey.question.training.evaluation.points</field>
+        <field name="model">survey.question</field>
+        <field name="inherit_id" ref="survey.survey_question_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <field name="training_graded" invisible="1"/>
+                <group string="Points given by the trainer" invisible="not training_graded">
+                    <p colspan="2" class="text-muted">Open question: the trainer gives the points out of this scale when correcting. Leave 0 for a question that is not graded.</p>
+                    <field name="answer_score" string="Scale (points)"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
 </odoo>

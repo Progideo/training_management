@@ -86,6 +86,8 @@ body[class*="o_training_management"] {
         h3 { font-size: 1rem; font-weight: 700; }
     }
     aside .o_training_courses_block > h2:first-child { font-size: 1.0625rem; }
+    // The section that asks for an action stands out.
+    .o_training_courses_block.o_training_courses_block_main { border: 2px solid var(--dark, #0b2545); }
     // Activities and private exchanges read as rows, not as frames inside the frame.
     #training-activities .card, #training-help .card {
         margin: 0 !important;
@@ -228,3 +230,165 @@ body[class*="o_training_management"] {
     border: 1px solid #d5deea;
     padding: .5rem .75rem;
 }
+
+// Evaluation: answered like a mock exam (fixed header, question palette, one question at a time).
+.o_tm_eval {
+    --tm-ink: var(--dark, #0b2545);
+    --tm-accent: var(--primary, #00509d);
+    --tm-mark: #fdc500;
+    --tm-line: #d5deea;
+    --tm-soft: #eaf0f7;
+    background: #f5f7fa;
+    min-height: 100vh;
+    padding-bottom: 5rem;
+    @media (min-width: 992px) { padding-bottom: 2rem; }
+}
+.o_tm_eval_header {
+    position: sticky; top: 0; z-index: 10; background: var(--tm-ink); color: #fff;
+    h1 { color: #fff; }
+    .small { color: #d5deea; }
+    .tm_save_status { color: #fff; }
+    .tm_save_status.o_tm_eval_status_error { color: var(--tm-mark); font-weight: 700; }
+}
+.o_tm_eval_deadline {
+    display: flex; flex-direction: column; flex: none; line-height: 1.2;
+    background: #fff; color: var(--tm-ink); padding: .35rem .9rem;
+    .small { color: var(--tm-ink); }
+}
+.o_tm_eval_progress { height: 4px; background: rgba(255, 255, 255, .2); }
+.o_tm_eval .tm_progress_fill { height: 4px; width: 0; background: var(--tm-mark); transition: width .2s; }
+.o_tm_eval_grid {
+    display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; align-items: start;
+    @media (min-width: 992px) { grid-template-columns: 16rem minmax(0, 1fr); }
+}
+.o_tm_eval_aside, .o_tm_eval_question, .o_tm_eval_recap { background: #fff; border: 1px solid var(--tm-line); }
+.o_tm_eval_aside {
+    padding: 1rem; display: flex; flex-direction: column; gap: 1rem;
+    @media (min-width: 992px) { position: sticky; top: 6rem; padding: 1.25rem; }
+    summary { color: var(--tm-ink); cursor: pointer; }
+}
+.o_tm_eval_grid:has(.tm_recap:not([hidden])) .o_tm_eval_aside { @media (max-width: 991.98px) { display: none; } }
+.o_tm_eval_palette {
+    display: grid; grid-template-columns: repeat(auto-fill, 2.75rem); gap: .5rem; margin: 1rem 0;
+    .tm_question_link {
+        width: 2.75rem; height: 2.75rem; border: 2px solid #8a96a8; background: #fff; color: var(--tm-ink); font-weight: 700;
+        &.tm_answered { background: var(--tm-accent); border-color: var(--tm-accent); color: #fff; }
+        &[aria-current="step"] { outline: 3px solid var(--tm-ink); outline-offset: 2px; }
+    }
+}
+.o_tm_eval_legend { display: flex; flex-direction: column; gap: .35rem; li { display: flex; align-items: center; gap: .5rem; } }
+.o_tm_eval_key {
+    display: inline-block; width: .9rem; height: .9rem; border: 2px solid #8a96a8;
+    &.o_tm_eval_key_answered { background: var(--tm-accent); border-color: var(--tm-accent); }
+}
+.o_tm_eval_finish, .o_tm_eval_button {
+    border: 2px solid var(--tm-ink); background: #fff; color: var(--tm-ink); font-weight: 800;
+    padding: .7rem 1.25rem; min-height: 2.75rem;
+    &:disabled { opacity: .45; }
+}
+.o_tm_eval_button_primary { background: var(--tm-ink); color: #fff; }
+.o_tm_eval_finish { display: none; @media (min-width: 992px) { display: block; } }
+.o_tm_eval_question { padding: 1.25rem; margin-bottom: 1rem; @media (min-width: 992px) { padding: 1.75rem; } }
+.o_tm_eval_title { font-size: 1.35rem; font-weight: 800; color: var(--tm-ink); line-height: 1.3; margin-bottom: .5rem; }
+.o_tm_eval_hint { font-size: .9rem; font-weight: 700; color: var(--tm-accent); }
+.o_tm_eval_choice {
+    display: flex; gap: .75rem; align-items: center; padding: .85rem 1rem; min-height: 3.25rem;
+    border: 2px solid var(--tm-line); font-weight: 600; color: var(--tm-ink); cursor: pointer;
+    .form-check-input { margin: 0; flex: none; }
+    &:has(input:checked) { border-color: var(--tm-ink); background: var(--tm-soft); }
+}
+.o_tm_eval_tool { border: 0; background: none; padding: .5rem 0; font-weight: 700; color: var(--tm-ink); min-height: 2.75rem; }
+.o_tm_eval_nav {
+    display: none; justify-content: space-between; gap: .75rem;
+    @media (max-width: 991.98px) {
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; padding: .6rem 1rem .9rem;
+        background: #fff; border-top: 1px solid var(--tm-line);
+        .o_tm_eval_button { flex: 1; padding: .6rem .5rem; }
+    }
+}
+.o_tm_eval_finish_small { @media (min-width: 992px) { display: none; } }
+.o_tm_eval.tm_ready .o_tm_eval_nav { display: flex; }
+.o_tm_eval.tm_ready .tm_static_actions, .o_tm_eval:not(.tm_ready) .tm_summary, .o_tm_eval:not(.tm_ready) .tm_clear { display: none !important; }
+.o_tm_eval_recap { padding: 1.5rem; }
+.o_tm_eval_counts {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; margin: 1rem 0;
+    > div { display: flex; flex-direction: column; padding: .75rem; border: 1px solid var(--tm-line); }
+    strong { font-size: 1.6rem; color: var(--tm-ink); }
+    .o_tm_eval_count_warning strong { color: #8a4b00; }
+}
+.o_tm_eval_recap_item {
+    width: 100%; display: flex; justify-content: space-between; gap: 1rem; text-align: left;
+    padding: .6rem .8rem; background: #fff; border: 1px solid var(--tm-line); color: var(--tm-ink);
+    strong { color: #8a4b00; white-space: nowrap; }
+}
+
+// Evaluation page: tags, score against the threshold.
+.o_tm_eval_page {
+    .o_tm_eval_tag { font-size: .75rem; font-weight: 700; padding: .15rem .6rem; }
+    .o_tm_eval_tag_kind { color: #fff; background: var(--primary, #0d6efd); }
+    .o_tm_eval_tag_done { color: #0f5132; background: #d1e7dd; }
+    .o_tm_eval_tag_wait { color: var(--primary, #0d6efd); background: color-mix(in srgb, var(--primary, #0d6efd) 12%, #fff); }
+    .o_tm_eval_tag_todo { color: #664d03; background: #fff3cd; }
+    .o_tm_eval_score { border: 2px solid var(--dark, #0b2545); }
+    .o_tm_eval_score_value { font-size: 3rem; font-weight: 800; line-height: 1.1; }
+    .o_tm_eval_passed { color: #1e6b34; }
+    .o_tm_eval_failed { color: #8a4b00; }
+    .o_tm_eval_bar { position: relative; height: .75rem; background: var(--light, #e3e8ef); }
+    .o_tm_eval_bar_fill { height: 100%; background: #1e6b34; }
+    .o_tm_eval_bar_failed { background: #b45309; }
+    .o_tm_eval_bar_threshold { position: absolute; top: -.35rem; bottom: -.35rem; width: 3px; background: var(--dark, #0b2545); }
+    dt { color: var(--dark, #0b2545); }
+    --tm-ink: var(--dark, #0b2545);
+    --tm-line: #d5deea;
+    --tm-soft: #eaf0f7;
+    .o_tm_eval_choice { padding: .6rem .85rem; min-height: 0; font-weight: 500; }
+    .o_tm_eval_verdict { font-size: 2.25rem; font-weight: 800; line-height: 1.15; }
+    .o_tm_eval_verdict_acquired { color: #1e6b34; }
+    .o_tm_eval_verdict_partial, .o_tm_eval_verdict_not_acquired { color: #8a4b00; }
+    .o_tm_eval_scale li { flex: 1; padding: .35rem; text-align: center; font-weight: 700; background: var(--light, #e3e8ef); }
+    .o_tm_eval_scale .o_tm_eval_scale_on { background: #fff3cd; color: #664d03; outline: 2px solid #8a4b00; }
+    .o_tm_eval_open { color: #8a4b00; }
+    .o_tm_eval_answer { padding: .65rem .9rem; border-left: 4px solid var(--tm-line); background: #f7f9fc; }
+    .o_tm_grading_total { font-size: 2.25rem; font-weight: 800; color: var(--tm-ink); line-height: 1.1; }
+    .o_tm_eval_classmates > li + li { border-top: 1px solid var(--tm-line); }
+    .o_tm_eval_classmate_new { color: var(--primary, #00509d); }
+    .o_tm_eval_classmate_todo { color: #664d03; }
+    .o_tm_eval_classmate_late { color: #a33a1f; }
+    @media (min-width: 992px) { .o_tm_grading { position: sticky; top: 1rem; } }
+}
+
+// My training documents: one framed section per training, a row per document.
+.o_training_documents_page {
+    .o_training_documents > li + li { border-top: var(--border-width, 1px) solid var(--border-color, #dee2e6); }
+    .o_training_documents > li:first-child { padding-top: 0 !important; }
+    .o_training_documents > li:last-child { padding-bottom: 0 !important; }
+    .o_training_documents svg { color: var(--dark, #0b2545); flex: none; }
+    .o_training_documents_pending { color: #664d03; background: #fff3cd; font-size: .75rem; font-weight: 700; padding: .15rem .6rem; white-space: nowrap; }
+    dt { color: var(--dark, #0b2545); }
+}
+
+// Tutoring: reservations left, next session, slots by day.
+.o_training_tutoring_page {
+    .o_training_tutoring_quota span.flex-fill { height: .6rem; }
+    .o_training_tutoring_used { background: var(--dark, #0b2545); }
+    .o_training_tutoring_free { background: var(--border-color, #d5deea); }
+    .o_training_tutoring_date { min-width: 4.5rem; padding: .4rem .8rem; border: 1px solid var(--border-color, #dee2e6); color: var(--dark, #0b2545); }
+    .o_training_tutoring_day { margin: 1rem 0 0; font-size: .85rem; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; }
+    .o_training_tutoring_hours { min-width: 8rem; }
+    .o_training_tutoring_rows > li + li { border-top: var(--border-width, 1px) solid var(--border-color, #dee2e6); }
+    .o_training_tutoring_ok { color: #1e6b34; font-weight: 700; }
+}
+
+// Practice plans: one frame per action, its state, the exchange and the form.
+.o_training_practice_page {
+    .o_training_practice_tag { font-size: .75rem; font-weight: 700; padding: .15rem .6rem; }
+    .o_training_practice_todo { color: #664d03; background: #fff3cd; }
+    .o_training_practice_late { color: #fff; background: #8a4b00; }
+    .o_training_practice_wait { color: var(--primary, #0d6efd); background: color-mix(in srgb, var(--primary, #0d6efd) 12%, #fff); }
+    .o_training_practice_done { color: #0f5132; background: #d1e7dd; }
+    .o_training_practice_horizon { color: var(--dark, #0b2545); border: 1px solid currentColor; }
+    .o_training_practice_thread li { border-left: 4px solid var(--border-color, #dee2e6); padding-left: .9rem; }
+}
+
+// Headings that receive focus by script (recap, feedback) need no focus ring.
+.o_tm_eval [tabindex="-1"]:focus { outline: none; }
