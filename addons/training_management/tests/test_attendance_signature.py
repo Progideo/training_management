@@ -301,7 +301,8 @@ class TestAttendanceSignatures(AttendanceCase, HttpCase):
                 self.assertEqual(len(morning["signatures"]), 1)
                 self.assertEqual(afternoon["code"], "none")
 
-    def test_former_signature_and_session_pages_lead_to_the_new_ones(self):
+    def test_signature_page_csrf_version_and_deletion(self):
+        """No saved signature any more: the former pages lead to the new ones."""
         _, session, _enrollment = self.scheduled()
         self.authenticate(self.portal.login, self.portal.login)
         self.assertTrue(self.url_open("/my/training-signature").url.endswith("/my"))
@@ -309,6 +310,33 @@ class TestAttendanceSignatures(AttendanceCase, HttpCase):
         self.authenticate(self.portal_b.login, self.portal_b.login)
         response = self.url_open(f"/my/training-sessions/{session.id}/attendance")
         self.assertIn(f"/my/training-dashboard/{session.delivery_id.id}/attendance", response.url)
+
+    def test_first_signature_uses_rendered_zero_version_and_survives_reload(self):
+        """The trainer draws the sheet signature each time; without a drawing nothing is confirmed."""
+        delivery, session, enrollment = self.scheduled("electronic")
+        self.authenticate(self.portal_b.login, self.portal_b.login)
+        path = f"/my/training-dashboard/{delivery.id}/attendance"
+        with patch("odoo.fields.Datetime.now", return_value=session.end_at):
+            self.service()._declare(
+                enrollment.id,
+                session.id,
+                0,
+                0,
+                accepted=True,
+                definition=self.service()._definition(session),
+                period_key=self.service()._periods(session)[0]["key"],
+            )
+            presence = self.env["training.attendance"].sudo().search([("enrollment_id", "=", enrollment.id)])
+            self.assertNotEqual(presence.state, "validated")
+            tree = html.fromstring(self.url_open(path).content)
+            csrf = tree.xpath("//section[@id='attendance-sheet']//input[@name='csrf_token']/@value")[0]
+            self.url_open(path, data={"csrf_token": csrf, "accepted": "yes"})
+            self.env.invalidate_all()
+            self.assertNotEqual(presence.state, "validated")
+            self.url_open(path, data={"csrf_token": csrf, "drawing": self.signature_png, "accepted": "yes"})
+            self.env.invalidate_all()
+            self.assertEqual(presence.state, "validated")
+            self.assertEqual(self.url_open(path).status_code, 200)
 
     def test_trainer_notes_unsigned_half_days_absent_when_signing_the_sheet(self):
         delivery, session, enrollment = self.scheduled("electronic")

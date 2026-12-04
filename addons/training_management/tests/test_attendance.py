@@ -721,7 +721,8 @@ class TestAttendanceHttp(AttendanceCase, HttpCase):
         presence = self.env["training.attendance"].search([("session_id", "=", session.id)])
         self.assertEqual(presence.event_ids.wording, "Fictional changed confirmation text")
 
-    def test_signed_paper_absence_is_confirmed_with_the_sheet(self):
+    def test_signed_paper_absence_remains_selected_for_trainer_review(self):
+        """A paper absence stays an absence when the trainer signs the sheet of the single grid."""
         delivery, session, enrollment = self.scheduled("paper")
         with patch("odoo.fields.Datetime.now", return_value=session.end_at):
             self.paper(session, enrollment, absent=True, period_key=self.service()._periods(session)[0]["key"])
@@ -774,7 +775,24 @@ class TestAttendanceHttp(AttendanceCase, HttpCase):
         self.authenticate(self.coordinator.login, self.coordinator.login)
         self.assertEqual(self.url_open(url).status_code, 404)
 
-    def test_trainer_notes_an_absence_from_the_cell_panel(self):
+    def test_review_errors_preserve_the_trainers_interval_and_comment(self):
+        """The former review form is gone: it leads to the grid and changes nothing."""
+        delivery, session, enrollment = self.scheduled()
+        presence = self.declare(session, enrollment)
+        self.authenticate(self.portal_b.login, self.portal_b.login)
+        path = f"/my/training-sessions/{session.id}/attendance"
+        response = self.url_open(path, allow_redirects=False)
+        self.assertIn(response.status_code, (301, 302, 303))
+        self.assertIn(f"/my/training-dashboard/{delivery.id}/attendance", response.headers["Location"])
+        grid = html.fromstring(self.url_open(f"/my/training-dashboard/{delivery.id}/attendance").content)
+        csrf = grid.xpath("//input[@name='csrf_token']/@value")[0]
+        response = self.url_open(path, data={"csrf_token": csrf, "attendance": "absent", "reason": "Fictional"})
+        self.assertNotEqual(response.status_code, 200)
+        self.env.invalidate_all()
+        self.assertFalse(presence.absent)
+
+    def test_trainer_can_record_an_absence_from_an_empty_native_form(self):
+        """« Noter absent » in the panel of a cell without signature."""
         delivery, session, enrollment = self.scheduled("electronic")
         self.authenticate(self.portal_b.login, self.portal_b.login)
         path = f"/my/training-dashboard/{delivery.id}/attendance"
