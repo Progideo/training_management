@@ -232,7 +232,9 @@ ou une réponse de satisfaction comme preuve automatique de réussite.</p>
 <li><p>Le coordinateur crée une version d’évaluation : positionnement ou acquis,
 critères, source attendue et éventuels score et seuil.</p></li>
 <li><p>Pour une évaluation observée, définir le protocole et sa source justificative.
-Avec Surveys, utiliser <strong>Questionnaire</strong> puis publier depuis l’évaluation.</p></li>
+Avec Surveys, utiliser <strong>Questionnaire</strong> puis publier depuis l’évaluation.
+Une évaluation notée peut mêler des QCM et des questions ouvertes : régler le
+<strong>Barème (points)</strong> de chaque question ouverte ; 0 signifie qu’elle n’est pas notée.</p></li>
 <li><p>Affecter la version publiée à l’inscription avec ouverture et échéance.</p></li>
 <li><p>Affecter les missions pédagogiques, superviseurs et responsable qualité des évaluations.</p></li>
 <li><p>Faire habiliter l’évaluateur par cette qualité : finalité, réalisation et période.</p></li>
@@ -244,11 +246,21 @@ détaillé ne modifie pas à lui seul la décision de prérequis de l’inscript
 <section id="repondre-remettre-et-valider">
 <h2>Répondre, remettre et valider<a class="headerlink" href="#repondre-remettre-et-valider" title="Lien vers cette rubrique"></a></h2>
 <ol class="arabic simple">
-<li><p>Le participant ouvre <strong>Mes évaluations de formation</strong>, commence et enregistre ses réponses.</p></li>
-<li><p>Il vérifie puis remet ; la remise est distincte de la validation.</p></li>
-<li><p>L’évaluateur habilité consulte les réponses remises, ou suit son protocole
-observé, puis conclut avec source, motif et score lorsque la finalité est notée.</p></li>
-<li><p>En cas de correction, ajouter une révision motivée ; la décision initiale reste conservée.</p></li>
+<li><p>Le participant ouvre l’évaluation depuis la page de sa formation, répond
+(chaque réponse est enregistrée aussitôt) puis remet après le récapitulatif.</p></li>
+<li><p>Un <strong>positionnement</strong> n’est pas validé : la remise le clôt. Le formateur lit
+les réponses ; leur ouverture les marque « Vu », sans effet pour le participant.</p></li>
+<li><p>Une évaluation d’acquis <strong>corrigée entièrement en QCM</strong> est validée à la remise,
+avec un verdict calculé par rapport au seuil.</p></li>
+<li><p>Sinon, l’évaluateur habilité ouvre l’évaluation remise (ou suit son protocole
+observé) : il note chaque question ouverte sur son barème, ou saisit le score
+d’une évaluation observée, ou choisit le verdict <strong>Acquis</strong>, <strong>Partiellement
+acquis</strong> ou <strong>Non acquis</strong> d’une évaluation sans note. Le total et le verdict se
+calculent seuls ; <strong>Valider le résultat</strong> reste inactif tant qu’une question
+ouverte n’est pas notée. L’avis est facultatif et visible du participant ; la
+source est enregistrée automatiquement.</p></li>
+<li><p>Pour corriger un résultat, <strong>Réviser le résultat</strong> avec un motif ; la décision
+initiale reste conservée.</p></li>
 <li><p>Pour une nouvelle tentative, la coordination renseigne motif et nouvelle échéance.</p></li>
 <li><p>Depuis l’affectation, créer la preuve PDF pour le dossier de clôture. La
 qualité du dossier valide séparément cette preuve.</p></li>
