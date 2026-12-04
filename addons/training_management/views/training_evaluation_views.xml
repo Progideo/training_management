@@ -397,9 +397,9 @@
                                 </li>
                             </ol>
                         </section>
-                        <section t-if="own and validated" class="o_training_courses_block d-flex flex-column gap-3" aria-labelledby="evaluation-next-title">
+                        <section t-if="own and validated and scored and purpose_code == 'acquired'" class="o_training_courses_block d-flex flex-column gap-3" aria-labelledby="evaluation-next-title">
                             <h2 id="evaluation-next-title" class="h5">And then?</h2>
-                            <p class="small mb-0">Certificates are issued when the training is closed, in your training documents.</p>
+                            <p class="small mb-0">This result will appear in your learning outcomes certificate, available in your documents when the training is closed.</p>
                             <a href="/my/training-documents" class="btn btn-outline-primary rounded-0 align-self-start">My documents</a>
                         </section>
                         <a t-att-href="training_url" class="btn btn-outline-primary rounded-0 align-self-start">Back to the training</a>

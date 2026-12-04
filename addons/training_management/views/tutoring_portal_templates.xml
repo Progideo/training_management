@@ -40,7 +40,7 @@
                                     <strong t-out="a['name']"/>
                                     <span class="small"><t t-out="a['start']"/> · <t t-out="a['participant']"/><t t-if="a['state'] == 'cancelled'"> · cancelled</t></span>
                                 </div>
-                                <a t-if="a['meeting_url']" t-att-href="a['meeting_url']" rel="noopener noreferrer" class="btn btn-primary rounded-0">Join tutoring</a>
+                                <a t-if="a['meeting_url']" t-att-href="a['meeting_url']" target="_blank" rel="noopener noreferrer" class="btn btn-primary rounded-0">Join tutoring</a>
                             </li>
                         </ul>
                     </section>
@@ -87,7 +87,7 @@
                                         <p t-if="b['terms']" class="small mb-0 text-break" style="white-space: pre-wrap" t-out="b['terms']"/>
                                     </div>
                                     <div class="d-flex flex-wrap gap-2">
-                                        <a t-if="b['meeting_url']" t-att-href="b['meeting_url']" rel="noopener noreferrer" class="btn btn-primary rounded-0">Join</a>
+                                        <a t-if="b['meeting_url']" t-att-href="b['meeting_url']" target="_blank" rel="noopener noreferrer" class="btn btn-primary rounded-0">Join</a>
                                         <form t-if="b['can_cancel']" method="post" t-att-action="'/my/trainings/%s/tutoring' % enrollment_id">
                                             <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                                             <input type="hidden" name="action" value="cancel"/>

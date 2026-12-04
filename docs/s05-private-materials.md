@@ -412,7 +412,7 @@ doit être sélectionné à nouveau après correction de l’erreur.
 
 1. Configurer une consultation obligatoire puis un exercice dépendant avec validation
    du tuteur, une activité facultative et un tuteur portail. Ouvrir l'accès d'un inscrit.
-2. Dans **Mes formations**, ouvrir le PDF : progression inchangée. Déclarer la consultation,
+2. Dans **Mes formations**, ouvrir le PDF : progression inchangée. Cliquer sur « Activité terminée »,
    remettre l'exercice, puis recommencer la même soumission : une seule version.
 3. Dans **Mes accompagnements**, demander une reprise puis accepter une nouvelle remise.
    Vérifier les versions, la progression et une demande d'aide avec réponse privée.

@@ -589,6 +589,7 @@ class EvaluationPortalService(models.AbstractModel):
             "row_id": row.id,
             "name": row.name,
             "purpose": dict(row._fields["purpose"]._description_selection(self.env))[row.purpose],
+            "purpose_code": row.purpose,
             "version": row.evaluation_id.version,
             "criteria": row.evaluation_id.criteria,
             "state": self._state_label(row),

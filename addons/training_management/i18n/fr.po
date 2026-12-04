@@ -4969,11 +4969,6 @@ msgid "Deadline:"
 msgstr "Échéance :"
 
 #. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.portal_learning_content
-msgid "Declare consultation"
-msgstr "Déclarer la consultation"
-
-#. module: training_management
 #: model:ir.model.fields,field_description:training_management.field_training_learning_progress__declared_at
 msgid "Declared At"
 msgstr "Consultation déclarée le"
@@ -17865,11 +17860,6 @@ msgstr "Avant de commencer"
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
-msgid "Certificates are issued when the training is closed, in your training documents."
-msgstr "Les attestations sont délivrées à la clôture de la formation, dans vos documents de formation."
-
-#. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
 msgid "Complete the observed assessment according to your trainer's instructions, then confirm it here."
 msgstr "Réalisez l’évaluation observée selon les consignes de votre formateur, puis confirmez-la ici."
 
@@ -18284,3 +18274,14 @@ msgstr "Une séance avec un formateur pour débloquer un point du cours ou de vo
 #: model_terms:ir.ui.view,arch_db:training_management.tutoring_home
 msgid "Time zone:"
 msgstr "Fuseau horaire :"
+
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_learning_content
+msgid "Activity completed"
+msgstr "Activité terminée"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
+msgid "This result will appear in your learning outcomes certificate, available in your documents when the training is closed."
+msgstr "Ce résultat figurera dans votre attestation des acquis, disponible dans vos documents à la clôture de la formation."

@@ -52,7 +52,7 @@
                 <p t-if="a['criterion'] == 'evaluation'">This activity is completed when its assigned assessment reaches the required threshold.</p>
                 <form t-if="not is_tutor and a['available'] and a['criterion'] == 'declaration' and not a['complete']" t-att-action="learning_action" method="post" class="mt-2">
                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/><input type="hidden" name="kind" value="declaration"/><input type="hidden" name="activity_id" t-att-value="a['id']"/>
-                    <button class="btn btn-primary" type="submit">Declare consultation</button>
+                    <button class="btn btn-primary" type="submit">Activity completed</button>
                 </form>
                 <p t-if="is_tutor and a['state'] == 'submitted'">Latest work submitted.</p><p t-if="a['state'] == 'changes'">Changes requested: consult the private feedback below.</p><p t-if="a['state'] == 'validated'">Validated by the assigned tutor.</p>
                 <a t-if="is_tutor and a['available'] and a['latest_submission']" t-att-href="'#learning-entry-%s' % a['latest_submission']">View and assess the latest submission</a>
