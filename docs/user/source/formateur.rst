@@ -30,7 +30,7 @@ prévenir la coordination au lieu de consulter un autre compte.
 Signer la feuille d'émargement
 ------------------------------
 
-Depuis la formation animée, ouvrir **Présences par demi-journée**, puis
+Depuis la formation animée, ouvrir **Grille de présence**, puis
 signer une fois la feuille d'émargement à partir de la dernière demi-journée,
 et saisir la feuille papier si besoin : voir :doc:`presences`. Une déclaration
 participant ne compte pas encore comme durée validée. Le formateur ne peut

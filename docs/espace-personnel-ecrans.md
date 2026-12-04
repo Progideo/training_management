@@ -56,16 +56,32 @@ et prévalent sur ces pages en cas d'écart.
   de colonne Total.
 - Chaque cellule signée montre la signature et « ✓ Confirmée » ou « À confirmer ».
   Une présence saisie depuis le papier porte « Présent · papier ».
+- **Une seule grille** (décision du 4 décembre 2026) : l'ancienne page de
+  présences par séance est supprimée et son adresse redirige vers la grille.
+  Une case s'ouvre sur son historique ; le formateur y invalide une case signée
+  (motif obligatoire) ou note absente une case non signée. Superviseur et
+  entreprise lisent l'historique, sans action.
+- Le **mode d'émargement** (électronique, papier, mixte) se règle **sur la
+  formation** ; toutes ses séances le suivent. Il ne change plus une fois des
+  présences enregistrées.
+- Case sans signature : « Non signée » en émargement électronique, réglée par le
+  formateur ; « Sur feuille papier » en mixte, réglée par la saisie papier.
 
 ### Signature du formateur
 
 - Le formateur ne confirme plus cellule par cellule : il **signe la feuille
   d'émargement une fois**, avec une signature nouvelle, à partir du début de la
   dernière demi-journée qu'il anime, sans date limite.
-- Cette signature confirme toutes les déclarations de ses séances.
-  Absence constatée, invalidation et correction restent sur la page de la séance.
-- Dans « Mes cours », l'action « À signer » du formateur apparaît à partir de
-  ce moment, une par formation, et ouvre la grille.
+- Cette signature confirme toutes les déclarations de ses séances. En émargement
+  électronique, les demi-journées terminées et « Non signées » sont listées,
+  cochées « absent » par défaut ; une case décochée reste « Non signée » et peut
+  encore être signée. En mixte, cette liste n'apparaît pas.
+- Dans « Mes cours » et dans « À faire » de la formation, l'action « Signer la
+  feuille d'émargement » apparaît à partir de ce moment et ouvre la grille.
+- Vues formateur et superviseur : l'agenda n'a plus de lien par séance ; un
+  bouton « Grille de présence » ouvre la grille.
+- La page « Ma signature » et sa tuile sont retirées : on signe à nouveau à
+  chaque fois.
 
 ### Papier et mixte
 
@@ -87,6 +103,8 @@ et prévalent sur ces pages en cas d'écart.
 3. Participant : signer pendant la demi-journée, puis une demi-journée passée ;
    refus sans tracé ; liste avec sa signature, « Absent », « À signer ».
 4. Formateur : grille, signature de la feuille avant puis après le début de la
-   dernière demi-journée ; cellules « ✓ Confirmée ».
+   dernière demi-journée ; cellules « ✓ Confirmée » ; une case non signée
+   décochée reste « Non signée », cochée devient absente ; invalider avec motif
+   depuis le panneau d'une case.
 5. Séance mixte terminée : saisie papier par le superviseur ; les signés en ligne
    restent inchangés. Entreprise : grille en lecture avec signatures, autre lot refusé.

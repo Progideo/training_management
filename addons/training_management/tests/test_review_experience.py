@@ -27,10 +27,9 @@ class TestHalfdayAttendance(AttendanceCase, HttpCase):
             end_at=str(datetime.fromisoformat(date) + timedelta(days=1)),
             timezone=timezone,
         )
+        delivery.attendance_mode = "mixed"
         session = self.scheduled_session(delivery)
-        session.write(
-            {"start_date": date, "end_date": date, "start_hour": 9, "end_hour": 17, "attendance_mode": "mixed"}
-        )
+        session.write({"start_date": date, "end_date": date, "start_hour": 9, "end_hour": 17})
         delivery.action_confirm(conflict_reason="Fictional fixture")
         with patch("odoo.fields.Datetime.now", return_value=session.start_at):
             enrollment = self.opened(delivery)

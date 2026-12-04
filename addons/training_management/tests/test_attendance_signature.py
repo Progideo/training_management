@@ -49,16 +49,17 @@ class TestAttendanceSignatures(AttendanceCase, HttpCase):
         self.assertEqual(presence.state, "pending")
         self.assertEqual(presence.minutes, 0)
         self.assertEqual(presence.event_ids[:2].read(list(original[0])), original)
-        language = self.env["website"].search([], limit=1).default_lang_id.code or self.portal_b.lang
-        self.portal_b.lang = language
-        states = dict(presence.with_context(lang=language).fields_get(["state"])["state"]["selection"])
         self.authenticate(self.portal_b.login, self.portal_b.login)
-        response = self.url_open(f"/my/training-sessions/{session.id}/attendance")
+        response = self.url_open(f"/my/training-dashboard/{session.delivery_id.id}/attendance")
         self.assertEqual(response.status_code, 200)
         tree = html.fromstring(response.content)
-        summaries = tree.xpath("//details/summary/text()")
-        self.assertTrue(any(states["pending"] in text for text in summaries), summaries)
-        self.assertFalse(any(states["invalidated"] in text for text in summaries), summaries)
+        # The new signature waits for the trainer; the cell's panel keeps the whole history.
+        self.assertTrue(
+            tree.xpath(
+                "//details[contains(@class,'o_training_attendance_cell')]//div[contains(@class,'o_training_attendance_signed')]"
+            )
+        )
+        self.assertGreaterEqual(len(tree.xpath("//div[contains(@class,'o_training_attendance_panel')]//li")), 4)
 
     def sign(self, session, enrollment, **values):
         return self.service()._sign_halfday(
@@ -300,54 +301,63 @@ class TestAttendanceSignatures(AttendanceCase, HttpCase):
                 self.assertEqual(len(morning["signatures"]), 1)
                 self.assertEqual(afternoon["code"], "none")
 
-    def test_signature_page_csrf_version_and_deletion(self):
+    def test_former_signature_and_session_pages_lead_to_the_new_ones(self):
+        _, session, _enrollment = self.scheduled()
         self.authenticate(self.portal.login, self.portal.login)
-        path = "/my/training-signature"
-        response = self.url_open(path)
-        self.assertEqual(response.status_code, 200)
-        tree = html.fromstring(response.content)
-        payload = {i.get("name"): i.get("value", "") for i in tree.xpath("//form//input[@type='hidden']")}
-        response = self.url_open(path, data={**payload, "operation": "delete", "accepted": "yes"})
-        self.assertEqual(response.status_code, 200)
+        self.assertTrue(self.url_open("/my/training-signature").url.endswith("/my"))
+        self.assertEqual(self.url_open("/my/training-signature/image").status_code, 404)
+        self.authenticate(self.portal_b.login, self.portal_b.login)
+        response = self.url_open(f"/my/training-sessions/{session.id}/attendance")
+        self.assertIn(f"/my/training-dashboard/{session.delivery_id.id}/attendance", response.url)
+
+    def test_trainer_notes_unsigned_half_days_absent_when_signing_the_sheet(self):
+        delivery, session, enrollment = self.scheduled("electronic")
+        key = self.service()._periods(session)[0]["key"]
+        name = f"absent-{enrollment.id}-{key}"
+        self.authenticate(self.portal_b.login, self.portal_b.login)
+        path = f"/my/training-dashboard/{delivery.id}/attendance"
+        with patch("odoo.fields.Datetime.now", return_value=session.end_at):
+            tree = html.fromstring(self.url_open(path).content)
+            box = tree.xpath(f"//section[@id='attendance-sheet']//input[@name='{name}']")
+            self.assertEqual(len(box), 1, "a half-day nobody signed is listed, ticked absent")
+            self.assertEqual(box[0].get("checked"), "checked")
+            csrf = tree.xpath("//section[@id='attendance-sheet']//input[@name='csrf_token']/@value")[0]
+            payload = {"csrf_token": csrf, "drawing": self.signature_png, "accepted": "yes"}
+            # Unticked: nothing is recorded, the participant may still sign.
+            self.url_open(path, data=payload)
+            self.env.invalidate_all()
+            self.assertFalse(self.env["training.attendance"].search([("enrollment_id", "=", enrollment.id)]).event_ids)
+            self.url_open(path, data={**payload, name: "1"})
+            self.env.invalidate_all()
+            presence = self.env["training.attendance"].search([("enrollment_id", "=", enrollment.id)])
+            self.assertEqual(presence.state, "validated")
+            self.assertTrue(presence.absent)
+            self.assertTrue(presence.event_ids.filtered(lambda e: e.kind == "validation").signature)
+
+    def test_trainer_invalidates_a_signed_half_day_from_its_panel(self):
+        delivery, session, enrollment = self.scheduled()
+        self.sign(session, enrollment)
+        presence = self.env["training.attendance"].search([("enrollment_id", "=", enrollment.id)])
+        self.authenticate(self.portal_b.login, self.portal_b.login)
+        path = f"/my/training-dashboard/{delivery.id}/attendance"
+        page = html.fromstring(self.url_open(path).content)
+        form = page.xpath("//form[input[@name='operation'][@value='invalidate']]")[0]
+        payload = {item.get("name"): item.get("value", "") for item in form.xpath(".//input[@name]")}
+        response = self.url_open(path, data=payload)
+        self.assertIn("alert-danger", response.text, "a reason is required")
+        self.url_open(path, data={**payload, "reason": "Fictional wrong attendance"})
         self.env.invalidate_all()
-        self.assertFalse(self.env["training.attendance.signature"].with_user(self.portal)._current().drawing)
+        self.assertEqual(presence.state, "invalidated")
+        # The participant never reaches the grid.
+        self.authenticate(self.portal.login, self.portal.login)
+        self.assertEqual(self.url_open(path).status_code, 404)
 
-        response = self.url_open(
-            path, data={**payload, "operation": "save", "accepted": "yes", "drawing": self.signature_png}
-        )
-        self.assertIn("alert-danger", response.text)
-        self.assertFalse(self.env["training.attendance.signature"].with_user(self.portal)._current().drawing)
-
-    def test_first_signature_uses_rendered_zero_version_and_survives_reload(self):
-        path = "/my/training-signature"
-        for existing_empty_profile in (False, True):
-            user = new_test_user(
-                self.env, login=f"first_signature_{existing_empty_profile}", groups="base.group_portal"
-            )
-            personal = self.env["training.attendance.signature"].with_user(user)
-            if existing_empty_profile:
-                personal._current(lock=True)
-            self.authenticate(user.login, user.login)
-            response = self.url_open(path)
-            tree = html.fromstring(response.content)
-            payload = {i.get("name"): i.get("value", "") for i in tree.xpath("//form//input[@type='hidden']")}
-            self.assertEqual(payload["version"], "0")
-            response = self.url_open(
-                path, data={**payload, "operation": "save", "accepted": "yes", "drawing": self.signature_png}
-            )
-            self.assertEqual(response.status_code, 200)
-            self.assertIn("saved=1", response.url)
-            self.env.invalidate_all()
-            saved = personal._current()
-            self.assertEqual(saved.version, 1)
-            original = bytes(saved.drawing)
-            page = self.url_open(path)
-            self.assertTrue(html.fromstring(page.content).xpath("//img[@src='/my/training-signature/image']"))
-            self.assertEqual(self.url_open(path + "/image").content, original)
-            stale = self.url_open(
-                path, data={**payload, "operation": "save", "accepted": "yes", "drawing": self.signature_png}
-            )
-            self.assertIn("alert-danger", stale.text)
-            self.env.invalidate_all()
-            self.assertEqual(personal._current().version, 1)
-            self.assertEqual(bytes(personal._current().drawing), original)
+    def test_mixed_collection_leaves_unsigned_half_days_to_the_paper_sheet(self):
+        delivery, session, enrollment = self.scheduled("mixed")
+        self.authenticate(self.portal_b.login, self.portal_b.login)
+        path = f"/my/training-dashboard/{delivery.id}/attendance"
+        with patch("odoo.fields.Datetime.now", return_value=session.end_at):
+            tree = html.fromstring(self.url_open(path).content)
+        self.assertFalse(tree.xpath("//input[starts-with(@name, 'absent-')]"))
+        self.assertTrue(tree.xpath("//span[contains(@class,'o_training_attendance_paper')]"))
+        self.assertFalse(tree.xpath("//form[input[@name='operation'][@value='absent']]"))

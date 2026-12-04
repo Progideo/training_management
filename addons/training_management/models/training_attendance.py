@@ -15,17 +15,31 @@ MODES = [("electronic", "Electronic"), ("paper", "Paper"), ("mixed", "Mixed")]
 SETTINGS = ("attendance_mode", "attendance_wording")
 
 
+class AttendanceDelivery(models.Model):
+    _inherit = "training.delivery"
+
+    # One collection mode for the whole training: every session follows it.
+    attendance_mode = fields.Selection(MODES, string="Attendance collection", required=True, default="electronic")
+
+    def write(self, vals):
+        if "attendance_mode" in vals:
+            changed = self.filtered(lambda d: d.attendance_mode != vals["attendance_mode"])
+            if changed.session_ids.filtered("attendance_ids"):
+                raise ValidationError(self.env._("Keep the attendance collection mode once attendance is recorded."))
+        return super().write(vals)
+
+
 class AttendanceSession(models.Model):
     _inherit = "training.session"
 
-    attendance_mode = fields.Selection(MODES, required=True, default="electronic")
+    attendance_mode = fields.Selection(related="delivery_id.attendance_mode", store=True, readonly=True)
     attendance_wording = fields.Text(
         required=True,
         default=lambda self: self.env._("I confirm that I was present for this half-day."),
     )
     attendance_ids = fields.One2many("training.attendance", "session_id", readonly=True, groups=COORDINATOR)
 
-    @api.constrains(*SETTINGS)
+    @api.constrains("attendance_wording")
     def _check_attendance_settings(self):
         for session in self:
             if not (session.attendance_wording or "").strip():

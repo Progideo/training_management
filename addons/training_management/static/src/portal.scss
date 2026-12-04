@@ -198,3 +198,33 @@ body[class*="o_training_management"] {
 .o_training_attendance_pad .o_web_sign_draw_button,
 .o_training_attendance_pad .o_web_sign_load_button { display: none; }
 .o_training_attendance_own_signature { width: 7.5rem; height: 2.5rem; object-fit: contain; object-position: left; }
+
+// Grid cell: opens a panel with its history and, for the trainer, its actions.
+.o_training_attendance_cell {
+    > summary {
+        list-style: none;
+        cursor: pointer;
+        min-height: 44px;
+        &::-webkit-details-marker { display: none; }
+        &:focus-visible { outline: 2px solid #00509d; outline-offset: 2px; }
+    }
+    &[open] > summary { outline: 2px solid #00509d; outline-offset: 2px; }
+}
+.o_training_attendance_panel {
+    margin-top: .5rem;
+    width: 15rem;
+    padding: .625rem;
+    font-size: .8125rem;
+    background: #fff;
+    border: 1px solid #0b2545;
+    white-space: normal;
+}
+.o_training_attendance_chip.o_training_attendance_paper {
+    background: #fff;
+    border: 1px dashed #0b2545;
+    color: #0b2545;
+}
+.o_training_attendance_unsigned {
+    border: 1px solid #d5deea;
+    padding: .5rem .75rem;
+}

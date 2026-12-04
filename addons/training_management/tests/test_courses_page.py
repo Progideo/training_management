@@ -156,22 +156,21 @@ class TestCoursesPage(AttendanceCase, HttpCase):
         self.scheduled()
         counters = {
             "training_course_count": "common_category",
-            "training_signature_count": "common_category",
             "training_date_alert_count": "common_category",
         }
         self.authenticate(self.portal.login, self.portal.login)
         values = self.make_jsonrpc_request("/my/counters", {"counters": counters})
         self.assertEqual(values["training_course_count"], 1)
-        self.assertEqual(values["training_signature_count"], 1)
         self.assertEqual(values["training_date_alert_count"], 0)
         home = html.fromstring(self.url_open("/my/home").content)
-        for url in ("/my/trainings", "/my/training-signature", "/my/training-date-alerts"):
+        # A new signature is drawn at each signing: no « My signature » card any more.
+        self.assertFalse(home.xpath("//a[@href='/my/training-signature']"))
+        for url in ("/my/trainings", "/my/training-date-alerts"):
             self.assertTrue(home.xpath(f"//div[contains(@class, 'o_portal_index_card')]//a[@href='{url}']"), url)
         outsider = self.outsider()
         self.authenticate(outsider.login, outsider.login)
         values = self.make_jsonrpc_request("/my/counters", {"counters": counters})
         self.assertEqual(values["training_course_count"], 0)
-        self.assertEqual(values["training_signature_count"], 0)
 
     def test_online_courses_contributed_by_another_module(self):
         outsider = self.outsider()

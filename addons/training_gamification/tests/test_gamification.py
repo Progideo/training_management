@@ -112,7 +112,6 @@ class TestTrainingGamification(GamificationCase):
                         "end_date": "2027-01-04",
                         "start_hour": 13,
                         "end_hour": 15,
-                        "attendance_mode": "mixed",
                     }
                 ],
                 reason="Fictional added session",

@@ -4,8 +4,8 @@ Référence : [#17](https://github.com/Progideo/training_management/issues/17), 
 
 ## Parcours
 
-Le coordinateur configure la collecte papier, électronique ou mixte dans la séance
-existante. La déclaration peut être régularisée sans date limite après la séance,
+Le coordinateur configure la collecte papier, électronique ou mixte sur la formation ;
+toutes ses séances la suivent. La déclaration peut être régularisée sans date limite après la séance,
 mais uniquement avant la clôture de la formation et avec les accès existants encore
 valides. Aucun accès expiré, suspendu ou révoqué n’est rouvert. Le texte de
 confirmation est configurable. Les anciennes séances ne reçoivent aucune présence inventée à la mise à jour.

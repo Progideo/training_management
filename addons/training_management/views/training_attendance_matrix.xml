@@ -36,6 +36,18 @@
         </div>
         <p t-if="matrix['legacy']">Historical intervals are preserved separately; no half-day or signature is invented.</p>
     </template>
+    <template id="attendance_grid_cell" name="Attendance grid cell">
+        <t t-set="signed" t-value="cell['signatures'] and cell['code'] in ('pending', 'validated', 'absent', 'partial')"/>
+        <div t-if="signed" class="o_training_attendance_signed">
+            <img t-foreach="cell['signatures'][:1]" t-as="signature" t-att-src="'/my/training-attendance-signature/%s' % signature['id']" t-att-alt="signature['actor']" width="120" height="40" loading="lazy"/>
+            <span t-if="cell['code'] == 'validated'" class="o_training_attendance_signed_state o_training_attendance_signed_ok">✓ Confirmed</span>
+            <span t-elif="cell['code'] == 'absent'" class="o_training_attendance_signed_state">Absent · confirmed</span>
+            <span t-elif="cell['absent']" class="o_training_attendance_signed_state">Absence declared</span>
+            <span t-else="" class="o_training_attendance_signed_state">To confirm</span>
+        </div>
+        <span t-elif="cell['noted']" class="o_training_attendance_chip o_training_attendance_absent" t-att-title="cell['label']">Absent · noted</span>
+        <span t-else="" t-attf-class="o_training_attendance_chip o_training_attendance_#{'paper' if cell['on_paper'] else cell['code']}" t-att-title="cell['label']"><t t-out="cell['short']"/><t t-if="cell['paper'] and cell['code'] in ('validated', 'absent')"> · paper</t></span>
+    </template>
     <template id="portal_attendance_grid" name="Attendance grid (trainer, supervisor, company)">
         <t t-call="website.layout" additional_title.translate="Attendance">
             <div id="wrap" class="o_training_attendance_page">
@@ -44,7 +56,7 @@
                         <div class="d-flex flex-column gap-2">
                             <nav aria-label="Training navigation" class="small"><a t-att-href="back_url" t-out="back_label"/> / <t t-out="name"/></nav>
                             <h1 class="mb-0">Attendance</h1>
-                            <p class="mb-0" t-out="title"/>
+                            <p class="mb-0"><t t-out="title"/><t t-if="collection"> · <span class="o_training_attendance_collection">Collection: <t t-out="collection"/></span></t></p>
                         </div>
                         <ul class="list-unstyled d-flex flex-wrap gap-2 mb-0 o_training_attendance_counters">
                             <li t-if="role != 'company'" class="o_training_attendance_chip o_training_attendance_pending"><t t-out="grid['counters']['pending']"/> to review</li>
@@ -57,8 +69,10 @@
                     <div t-if="error" class="alert alert-danger rounded-0 mb-0" role="alert" t-out="error"/>
                     <div t-if="confirmed" class="alert alert-success rounded-0 mb-0" role="status">Attendance sheet signed: <t t-out="confirmed"/> half-day(s) confirmed.</div>
                     <div t-if="paper_done" class="alert alert-success rounded-0 mb-0" role="status">Paper sheet entered: <t t-out="paper_done"/> half-day(s).</div>
+                    <div t-if="saved" class="alert alert-success rounded-0 mb-0" role="status">Your decision has been recorded.</div>
                     <section id="attendance-grid" class="o_training_attendance_box p-3" aria-labelledby="attendance-grid-title">
-                        <h2 id="attendance-grid-title" class="h5 mb-3">Attendance by half-day</h2>
+                        <h2 id="attendance-grid-title" class="h5 mb-1">Attendance by half-day</h2>
+                        <p class="small mb-3">Open a cell to see its history<t t-if="role == 'trainer'">, note an absence or invalidate</t>.</p>
                         <p t-if="not grid['columns']" class="mb-0">No scheduled session.</p>
                         <div t-else="" class="table-responsive" tabindex="0" role="region" aria-labelledby="attendance-grid-title">
                             <table class="table align-middle mb-0 o_training_attendance_grid">
@@ -73,15 +87,34 @@
                                     <tr t-foreach="grid['lines']" t-as="line">
                                         <th scope="row" t-out="line['label']"/>
                                         <td t-foreach="line['cells']" t-as="cell">
-                                            <t t-set="signed" t-value="cell['signatures'] and cell['code'] in ('pending', 'validated', 'absent', 'partial')"/>
-                                            <div t-if="signed" class="o_training_attendance_signed">
-                                                <img t-foreach="cell['signatures'][:1]" t-as="signature" t-att-src="'/my/training-attendance-signature/%s' % signature['id']" t-att-alt="signature['actor']" width="120" height="40" loading="lazy"/>
-                                                <span t-if="cell['code'] == 'validated'" class="o_training_attendance_signed_state o_training_attendance_signed_ok">✓ Confirmed</span>
-                                                <span t-elif="cell['code'] == 'absent'" class="o_training_attendance_signed_state">Absent · confirmed</span>
-                                                <span t-elif="cell['absent']" class="o_training_attendance_signed_state">Absence declared</span>
-                                                <span t-else="" class="o_training_attendance_signed_state">To confirm</span>
-                                            </div>
-                                            <span t-if="not signed" t-attf-class="o_training_attendance_chip o_training_attendance_#{cell['code']}" t-att-title="cell['label']"><t t-out="cell['short']"/><t t-if="cell['paper'] and cell['code'] in ('validated', 'absent')"> · paper</t></span>
+                                            <details t-if="cell['history'] or cell['can_absent']" class="o_training_attendance_cell">
+                                                <summary t-att-aria-label="'%s · %s' % (line['label'], cell['label'])">
+                                                    <t t-call="training_management.attendance_grid_cell"/>
+                                                </summary>
+                                                <div class="o_training_attendance_panel" role="group" t-att-aria-label="line['label']">
+                                                    <p class="fw-bold mb-2" t-out="line['label']"/>
+                                                    <ol t-if="cell['history']" class="small ps-3 mb-2">
+                                                        <li t-foreach="cell['history']" t-as="event"><t t-out="event['date']"/> · <t t-out="event['kind']"/><t t-if="event['status']"> (<t t-out="event['status']"/>)</t> · <t t-out="event['actor']"/><t t-if="event['session']"> · <t t-out="event['session']"/></t><t t-if="event['reason']"> — <t t-out="event['reason']"/></t></li>
+                                                    </ol>
+                                                    <p t-else="" class="small mb-2">Nothing recorded yet.</p>
+                                                    <form t-if="cell['can_invalidate']" method="post" t-att-action="grid_url" class="d-flex flex-column gap-2">
+                                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                                        <input type="hidden" name="operation" value="invalidate"/>
+                                                        <input type="hidden" name="enrollment_id" t-att-value="cell['enrollment_id']"/>
+                                                        <input type="hidden" name="period_key" t-att-value="cell['key']"/>
+                                                        <label class="small fw-bold d-flex flex-column gap-1">Reason for invalidation<input type="text" name="reason" required="required" class="form-control form-control-sm rounded-0"/></label>
+                                                        <div><button type="submit" class="btn btn-sm btn-outline-danger rounded-0">Invalidate</button></div>
+                                                    </form>
+                                                    <form t-if="cell['can_absent']" method="post" t-att-action="grid_url">
+                                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                                        <input type="hidden" name="operation" value="absent"/>
+                                                        <input type="hidden" name="enrollment_id" t-att-value="cell['enrollment_id']"/>
+                                                        <input type="hidden" name="period_key" t-att-value="cell['key']"/>
+                                                        <button type="submit" class="btn btn-sm btn-outline-primary rounded-0">Note absent</button>
+                                                    </form>
+                                                </div>
+                                            </details>
+                                            <t t-else="" t-call="training_management.attendance_grid_cell"/>
                                         </td>
                                     </tr>
                                 </tbody>
@@ -99,19 +132,22 @@
                     <section t-if="role == 'trainer'" id="attendance-sheet" class="o_training_attendance_box o_training_attendance_box_main p-3" aria-labelledby="attendance-sheet-title">
                         <h2 id="attendance-sheet-title" class="h6">Sign the attendance sheet</h2>
                         <p t-if="not sheet_open" class="small mb-0">You sign the sheet once, from the last half-day on (<t t-out="sheet_opens"/>), or later.</p>
-                        <p t-elif="not grid['confirmable']" class="small mb-0">No signed half-day is waiting for your signature. Come back if a participant signs later.</p>
+                        <p t-elif="not grid['confirmable'] and not grid['unsigned']" class="small mb-0">No signed half-day is waiting for your signature. Come back if a participant signs later.</p>
                         <form t-else="" method="post" t-att-action="grid_url" class="o_training_attendance_form d-flex flex-column gap-3">
                             <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                             <input type="hidden" name="drawing"/>
                             <p class="small mb-0">Your signature confirms the <t t-out="grid['confirmable']"/> half-day(s) signed by the participants. A new signature each time; you can sign again later for late signatures.</p>
+                            <fieldset t-if="grid['unsigned']" class="o_training_attendance_unsigned">
+                                <legend class="h6 mb-1">Not signed: noted absent</legend>
+                                <label t-foreach="grid['unsigned']" t-as="item" class="d-flex gap-2 align-items-center"><input type="checkbox" class="form-check-input mt-0" t-att-name="item['name']" value="1" checked="checked"/><span t-out="item['label']"/></label>
+                                <p class="small mb-0 mt-1">Untick someone who was present but forgot to sign: the half-day stays « Not signed » and can still be signed.</p>
+                            </fieldset>
                             <div class="o_training_attendance_pad"><owl-component name="training_management.PersonalSignature"/></div>
                             <p class="tm_attendance_drawing_missing small text-danger mb-0" role="alert" hidden="hidden">Sign in the box to confirm this half-day.</p>
                             <label class="d-flex gap-2 align-items-start"><input type="checkbox" class="form-check-input mt-1" name="accepted" value="yes" required="required"/><span>I certify that the attendance shown above is accurate.</span></label>
                             <div><button type="submit" class="btn btn-primary rounded-0">Sign the attendance sheet</button></div>
                         </form>
                     </section>
-                    <p t-if="paper_sessions" class="small mb-0">Absence without declaration, invalidation or history, by session:
-                        <t t-foreach="paper_sessions" t-as="paper"><a t-att-href="paper['url']" class="ms-1" t-out="paper['name']"/><t t-if="not paper_last"> · </t></t></p>
                 </div>
             </div>
         </t>
@@ -171,26 +207,6 @@
                     <p t-else="" class="mb-0">The paper sheet has been entered. <a t-att-href="grid_url">Back to attendance</a></p>
                 </div>
             </div>
-        </t>
-    </template>
-    <template id="portal_personal_signature">
-        <t t-call="portal.portal_layout" additional_title.translate="My signature">
-            <t t-call="training_management.portal_training_navigation"/>
-            <h1>My signature</h1>
-            <p>This personal drawing is reused only when you explicitly sign an attendance declaration or review. Replacing or deleting it does not change previous evidence.</p>
-            <div t-if="error" role="alert" class="alert alert-danger" t-out="error"/>
-            <div t-if="saved" role="status" class="alert alert-success">Your signature preference has been saved.</div>
-            <div t-if="has_signature"><p>Current signature</p><img src="/my/training-signature/image" alt="My saved signature" width="240" height="80" class="object-fit-contain"/></div>
-            <form method="post" class="my-3">
-                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                <input type="hidden" name="version" t-att-value="str(version)"/>
-                <input type="hidden" name="drawing"/>
-                <p>Draw your signature, or upload a PNG drawing as an accessible alternative.</p>
-                <owl-component name="training_management.PersonalSignature"/>
-                <label class="d-block my-3"><input type="checkbox" name="accepted" value="yes" required="required"/> I confirm that this is my personal signature and authorize its use only on my explicit attendance confirmations.</label>
-                <button type="submit" name="operation" value="save" class="btn btn-primary">Save my signature</button>
-                <button t-if="has_signature" type="submit" name="operation" value="delete" class="btn btn-outline-danger">Delete for future use</button>
-            </form>
         </t>
     </template>
     <template id="signature_home_link" inherit_id="training_management.portal_trainings">

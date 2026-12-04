@@ -29,7 +29,7 @@ séparée de « Mon compte ».
 - **Après connexion** : un utilisateur portail ayant un cours arrive sur « Mes cours » ;
   les autres gardent le comportement d'Odoo. Les utilisateurs internes vont au back-office.
 - **« Mon compte »** reste la page standard d'Odoo. Les tuiles « Mes cours »,
-  « Ma signature », « Alertes de nouvelles dates » et, avec la gamification,
+  « Alertes de nouvelles dates » et, avec la gamification,
   « Mes points et badges » y sont des `portal.entry`, affichées selon les compteurs natifs.
 
 ## Recette courte

@@ -4,7 +4,6 @@ from odoo.http import request
 from odoo.tools.misc import format_date, format_datetime
 
 from .material_portal import TrainingParticipantPortal
-from .portal_utils import session_navigation
 
 
 class AttendancePortal(http.Controller):
@@ -133,103 +132,22 @@ class AttendancePortal(http.Controller):
         type="http",
         auth="user",
         website=True,
-        methods=["GET", "POST"],
+        methods=["GET"],
     )
     def trainer(self, session_id, **post):
-        service = request.env["training.attendance.service"]
+        # Former per-session page: everything now happens in the attendance grid of the training.
         try:
-            session = service._session(session_id)
-            error = False
-            if request.httprequest.method == "POST":
-                try:
-                    if post.get("operation") != "invalidate":
-                        self._check_choice(post)
-                    operation = service._invalidate if post.get("operation") == "invalidate" else service._sign_review
-                    key = post.get("period_key", "")
-                    interval = (
-                        ()
-                        if post.get("operation") == "invalidate"
-                        else (0, 0)
-                        if post.get("attendance") == "absent"
-                        else self._review_interval(session, int(post.get("enrollment_id", 0)), key)
-                    )
-                    options = (
-                        {}
-                        if post.get("operation") == "invalidate"
-                        else {
-                            "absent": post.get("attendance") == "absent",
-                            "signature_version": post.get("signature_version"),
-                        }
-                    )
-                    operation(
-                        session.id,
-                        int(post.get("enrollment_id", 0)),
-                        *interval,
-                        **options,
-                        revision=int(post.get("revision", 0)),
-                        period_key=key,
-                        definition=post.get("definition"),
-                        reason=post.get("reason", ""),
-                    )
-                    return TrainingParticipantPortal._private(
-                        request.redirect(
-                            request.httprequest.path + "?saved=1&" + session_navigation(post) + "#attendance-feedback"
-                        )
-                    )
-                except (ValueError, ValidationError) as exc:
-                    error = (
-                        str(exc) if isinstance(exc, ValidationError) else request.env._("Choose a valid participant.")
-                    )
-            enrollments = session.delivery_id.enrollment_ids.filtered(lambda e: e.state == "confirmed")
-            rows = self._all_rows(session, enrollments)
-            if error:
-                self._draft(rows, post, trainer=True)
+            session = request.env["training.attendance.service"]._session(session_id)
         except (AccessError, MissingError):
             raise request.not_found() from None
         return TrainingParticipantPortal._private(
-            request.render(
-                "training_management.portal_attendance",
-                {
-                    **self._table_values(rows, trainer=True, enrollments=enrollments),
-                    "matrix_url": f"/my/training-dashboard/{session.delivery_id.id}/attendance",
-                    "rows": rows,
-                    "error": error,
-                    "saved": post.get("saved") == "1",
-                    "trainer": True,
-                    "name": session.name,
-                    "attendance_back": f"/my/training-sessions/{session.id}?{session_navigation(post)}",
-                },
-            )
+            request.redirect(f"/my/training-dashboard/{session.delivery_id.id}/attendance#attendance-grid")
         )
 
     @staticmethod
     def _check_choice(post):
         if post.get("attendance") not in ("present", "absent"):
             raise ValidationError(request.env._("Choose present or absent for this half-day."))
-
-    @staticmethod
-    def _review_interval(session, enrollment_id, key):
-        if key != "legacy":
-            return 0, 0  # the server derives the complete planned half-day
-        presence = (
-            request.env["training.attendance"]
-            .sudo()
-            .search(
-                [
-                    ("session_id", "=", session.id),
-                    ("enrollment_id", "=", enrollment_id),
-                    ("period_key", "=", "legacy"),
-                ],
-                limit=1,
-            )
-        )
-        last = presence.event_ids.filtered(lambda e: e.start_at and e.end_at).sorted("id")[-1:]
-        if not last:
-            raise ValidationError(request.env._("There is no historical declaration to validate."))
-        return (
-            (last.start_at - session.start_at).total_seconds() / 60,
-            (last.end_at - session.start_at).total_seconds() / 60,
-        )
 
     def _draft(self, rows, post, *, trainer):
         for row in rows:
@@ -358,7 +276,7 @@ class AttendancePortal(http.Controller):
                 rows.append(
                     {
                         "anchor": f"attendance-{enrollment.id}-{session.id}-{period['key']}",
-                        "review_url": f"/my/training-sessions/{session.id}/attendance#attendance-{enrollment.id}-{session.id}-{period['key']}"
+                        "review_url": f"/my/training-dashboard/{session.delivery_id.id}/attendance#attendance-grid"
                         if session._control_partner() == request.env.user.partner_id
                         else False,
                         "schedule": [
