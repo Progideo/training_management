@@ -23,15 +23,8 @@ def migrate(cr, version):
         """
     )
     cr.execute("UPDATE training_delivery SET attendance_mode = 'electronic' WHERE attendance_mode IS NULL")
-    # Sessions now follow their training.
-    cr.execute(
-        """
-        UPDATE training_session s
-           SET attendance_mode = d.attendance_mode
-          FROM training_delivery d
-         WHERE s.delivery_id = d.id AND s.attendance_mode IS DISTINCT FROM d.attendance_mode
-        """
-    )
+    # Sessions keep their stored mode: existing rows are not rewritten. A new
+    # session, or a later change of the training's mode, follows the training.
     # The session form wizard no longer carries the mode: drop it from the stored
     # inherited view before the base view is validated during the update.
     cr.execute(
