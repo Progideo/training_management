@@ -1,8 +1,15 @@
 """The attendance collection mode moves from each session to the training: a
 training takes the mode its sessions share, or « mixed » when they differ."""
 
+from odoo.tools.sql import column_exists, table_exists
+
 
 def migrate(cr, version):
+    # Upgrades from older generations may not have the tables yet: the ORM creates them.
+    if not table_exists(cr, "training_delivery") or not table_exists(cr, "training_session"):
+        return
+    if not column_exists(cr, "training_session", "attendance_mode"):
+        return
     cr.execute("ALTER TABLE training_delivery ADD COLUMN IF NOT EXISTS attendance_mode varchar")
     cr.execute(
         """
