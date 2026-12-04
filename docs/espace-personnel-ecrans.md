@@ -94,6 +94,29 @@ et prévalent sur ces pages en cas d'écart.
   ligne ne sont pas modifiées.
 - L'import d'une pièce par le coordinateur dans le back-office reste disponible.
 
+## Activités du cours en ligne (décisions du 4 décembre 2026)
+
+Pages fournies par le module eLearning (`training_elearning`), sauf le lecteur
+interactif, commun aux deux dépôts (`training_interactive`).
+
+- **Lecture, PDF, vidéo** : bandeau du cours (fil d'Ariane jusqu'au chapitre, type,
+  Obligatoire / Facultatif, état, « Chapitre X sur Y · activité k sur n · durée »),
+  activités du chapitre à gauche, encadré de fin, activité précédente et suivante.
+  En fin de chapitre, la suivante est la première activité du chapitre d'après,
+  grisée tant qu'il est fermé. Sur téléphone, barre fixe ← / J'ai terminé / →.
+- Déclarer une activité terminée laisse la personne sur l'activité, avec un
+  message et le bouton « Activité suivante ».
+- **PDF** : affiché dans la page avec le lecteur PDF.js d'Odoo, servi par la même
+  route privée ; liens « Ouvrir dans un nouvel onglet » et « Télécharger le PDF ».
+- **Vidéo** : obligatoire, « J'ai terminé cette vidéo » ; facultative, « Marquer
+  comme vue ». « Pourquoi la regarder » reprend la description de l'activité.
+- **Activité interactive** : objectif et seuil, meilleur score comparé au seuil,
+  « Reprendre le module » tant que la dernière tentative n'est pas finie (sinon
+  « Refaire le module »), « Recommencer à zéro », tentatives en pourcentage.
+- **Lecteur interactif** : une barre avec « ← Quitter le module » (retour à la
+  page de l'activité en ligne, à la formation pour TM), le titre, « Tentative N » et
+  « ✓ Enregistré à HH:MM » après chaque sauvegarde confirmée.
+
 ## Recette courte
 
 1. Examen : une question QCM avec et une sans points partiels ; cocher une bonne
@@ -108,3 +131,6 @@ et prévalent sur ces pages en cas d'écart.
    depuis le panneau d'une case.
 5. Séance mixte terminée : saisie papier par le superviseur ; les signés en ligne
    restent inchangés. Entreprise : grille en lecture avec signatures, autre lot refusé.
+6. Cours en ligne : déclarer une lecture, rester sur la page, passer à la
+   suivante ; lire un PDF dans la page ; marquer une vidéo facultative comme vue ;
+   reprendre puis recommencer une activité interactive, quitter le lecteur.
