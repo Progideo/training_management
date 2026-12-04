@@ -150,7 +150,7 @@
                 </section>
                 <section t-if="path" id="training-path" aria-labelledby="training-path-title" class="border-bottom">
                     <div class="container py-3 d-flex flex-wrap gap-3 align-items-center">
-                        <h2 id="training-path-title" class="h6 mb-0">Your path</h2>
+                        <h2 id="training-path-title" class="h6 mb-0"><a t-att-href="path['url']">Your path</a></h2>
                         <ol class="o_training_path_modules list-unstyled d-flex flex-wrap gap-2 mb-0 flex-grow-1">
                             <li t-foreach="path['modules']" t-as="module" t-attf-class="p-2 px-3 #{'o_training_page_next' if module['current'] else 'border'}" t-att-aria-current="'step' if module['current'] else None" style="flex: 1 1 12rem">
                                 <span class="small fw-bold d-block">Module <t t-out="module['number']"/> · <t t-out="module['label']"/></span>
@@ -158,7 +158,6 @@
                                 <strong t-else="" t-out="module['title']"/>
                             </li>
                         </ol>
-                        <a t-att-href="path['url']" class="fw-bold">View the path</a>
                     </div>
                 </section>
                 <div class="container py-4">
