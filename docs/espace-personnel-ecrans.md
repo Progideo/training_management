@@ -156,6 +156,25 @@ interactif, commun aux deux dépôts (`training_interactive`).
   fichier corrigé ; questions), activités et progression, fil des échanges.
   « Mes accompagnements » renvoie au bloc.
 
+## Pages secondaires du lot 5 (décisions du 4 décembre 2026)
+
+- Réclamations : liste et formulaire « Nouvelle réclamation » sur une même page,
+  étiquettes Reçue / En traitement / Répondue / Clôturée ; page d'une réclamation
+  avec la réponse de l'organisme, le texte envoyé et le suivi des étapes.
+- Avis public : note de 1 à 5 étoiles obligatoire pour un avis participant
+  (pas pour un cas client), conservée dans la version consentie ; la page publique
+  affiche la moyenne et le nombre d'avis, puis les étoiles de chaque avis.
+- Alertes de nouvelles dates, points et badges (gamification native d'Odoo),
+  synthèse de l'évaluation de la formation : mise en forme des pages existantes,
+  sans nouvelle règle.
+- Achat mandaté (eLearning) : option A, la coordination valide les bénéficiaires
+  proposés ; chaque achat apparaît dans le bloc « Mon entreprise » de « Mes
+  formations » (bouton « Gérer »).
+- Rendu de TP, historique, attestations eLearning et tentative interrompue :
+  pages mises en forme ; un dépôt refusé est expliqué sur la page du TP.
+- Redirections : tentatives d'examen, évaluations de la formation et publications
+  vers « Mes formations » ; liste des achats vers le bloc « Mon entreprise ».
+
 ## Recette courte
 
 1. Examen : une question QCM avec et une sans points partiels ; cocher une bonne
@@ -183,3 +202,9 @@ interactif, commun aux deux dépôts (`training_interactive`).
    la séance), une formation terminée ; anciennes adresses de listes redirigées.
    Tuteur : corriger une remise (À reprendre puis Validé), répondre à une question,
    vérifier « J'accompagne » et « À faire ».
+9. Lot 5 : envoyer une réclamation, la traiter côté qualité puis lire la réponse ;
+   envoyer un avis sans note (refusé) puis avec 4 étoiles, le publier et vérifier
+   la moyenne publique ; se désabonner puis se réabonner à une alerte ; ouvrir la
+   synthèse d'une évaluation clôturée ; attribuer un siège d'un achat mandaté ;
+   déposer un fichier refusé sur un TP (message sur la page) ; ouvrir un rendu
+   corrigé et une tentative interrompue.

@@ -7,54 +7,102 @@
             <ul><li t-foreach="rows" t-as="r"><a t-att-href="'/my/training-publications/%s' % r['id']" t-out="r['context']"/> — <span t-out="r['state']"/></li></ul>
         </div></t>
     </template>
+    <template id="publication_stars" name="Rating stars">
+        <span class="o_training_stars" role="img" t-attf-aria-label="#{value} / 5">
+            <t t-foreach="range(1, 6)" t-as="n"><span t-attf-class="#{'' if n &lt;= value else 'o_training_star_off'}" aria-hidden="true">★</span></t>
+        </span>
+    </template>
     <template id="publication_form" name="Exact publication authorization">
-        <t t-call="portal.frontend_layout" additional_title.translate="Publication authorization"><div class="container py-4 o_training_public_page o_not_editable" id="wrap">
-            <a t-if="row.get('back')" t-att-href="row['back']">Back to the training</a>
-            <a t-else="" href="/my/training-publications">Publication requests</a>
-            <h1>Publication authorization</h1>
-            <p t-out="row['state']"/>
-            <div t-if="error" class="alert alert-danger o_training_feedback" role="alert" t-out="error" tabindex="-1"/>
-            <h2>Public context</h2><p t-out="row['context']"/>
-            <p><span>Participation month:</span> <span t-out="row['month']"/>. <span>Verified participation may be partial; it does not certify completion or success.</span></p>
-            <p t-if="not row['can_consent']" style="white-space:pre-wrap" t-out="row['body']"/>
-            <form t-if="row['can_consent']" method="post">
-                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                <input type="hidden" name="operation" value="consent"/>
-                <input type="hidden" name="definition" t-att-value="row['definition']"/>
-                <div t-if="row['kind'] == 'review'" class="mb-3">
-                    <label for="opinion">Your exact public opinion</label>
-                    <textarea id="opinion" name="body" class="form-control" rows="7" maxlength="5000" required="required" t-out="row['body'] or ''"/>
-                    <fieldset class="mt-3"><legend>Public identity</legend>
-                        <label class="d-block"><input type="radio" name="identity" value="anonymous" checked="checked"/> Verified participant</label>
-                        <label class="d-block"><input type="radio" name="identity" value="name"/> <span>Exact name:</span> <strong t-out="row['name']"/></label>
-                    </fieldset>
-                    <label class="d-block mt-2"><input type="checkbox" name="identity_accepted" value="yes"/> I separately authorize display of this exact name if I select it.</label>
+        <t t-call="website.layout" additional_title.translate="Publication authorization">
+            <div id="wrap" class="o_training_courses o_training_page o_training_simple_page o_not_editable">
+                <section class="o_training_page_banner">
+                    <div class="container py-4 d-flex flex-column gap-2">
+                        <nav aria-label="Breadcrumb" class="small o_not_editable"><a href="/my/trainings">My courses</a> / <t t-if="row.get('back')"><a t-att-href="row['back']" t-out="row['context']"/> / </t><t t-if="row['kind'] == 'review'">Your review</t><t t-else="">Customer case</t></nav>
+                        <div class="d-flex flex-wrap gap-2"><span class="o_training_course_tag o_training_course_tag_company" t-out="row['state']"/></div>
+                        <h1 class="mb-0"><t t-if="row['kind'] == 'review'">Give your public review</t><t t-else="">Publication authorization</t></h1>
+                        <p class="mb-0">Giving an opinion or authorizing a customer case is optional. Private satisfaction surveys remain separate.</p>
+                    </div>
+                </section>
+                <div class="container py-4">
+                    <div class="row g-4">
+                        <div class="col-lg-8 d-flex flex-column gap-4">
+                            <div t-if="error" id="publication-feedback" class="alert alert-danger rounded-0 mb-0 o_training_feedback" role="alert" t-out="error" tabindex="-1" autofocus="autofocus"/>
+                            <section class="o_training_courses_block o_training_courses_block_main d-flex flex-column gap-3" aria-labelledby="publication-title">
+                                <h2 id="publication-title" class="h4"><t t-if="row['kind'] == 'review'">Your review</t><t t-else="">Exact customer case</t></h2>
+                                <p class="small mb-0"><span class="me-2" t-out="row['context']"/><span>Participation month:</span> <span t-out="row['month']"/>. <span>Verified participation may be partial; it does not certify completion or success.</span></p>
+                                <t t-if="not row['can_consent']">
+                                    <p t-if="row['rating']" class="mb-0"><t t-call="training_management.publication_stars" value="row['rating']"/></p>
+                                    <div class="o_training_quote text-break" style="white-space: pre-wrap" t-out="row['body']"/>
+                                </t>
+                                <form t-if="row['can_consent']" method="post" t-att-action="'/my/training-publications/%s#publication-feedback' % row['id']" class="d-flex flex-column gap-3">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <input type="hidden" name="operation" value="consent"/>
+                                    <input type="hidden" name="definition" t-att-value="row['definition']"/>
+                                    <t t-if="row['kind'] == 'review'">
+                                        <fieldset class="o_training_rating_input">
+                                            <legend class="h6">Your rating</legend>
+                                            <div class="d-flex flex-row-reverse justify-content-end gap-1">
+                                                <t t-foreach="[5, 4, 3, 2, 1]" t-as="n">
+                                                    <input type="radio" class="visually-hidden" name="rating" t-att-id="'rating-%s' % n" t-att-value="n" required="required" t-att-checked="row['rating'] == n"/>
+                                                    <label t-att-for="'rating-%s' % n" t-attf-title="#{n} / 5"><span aria-hidden="true">★</span><span class="visually-hidden"><t t-out="n"/> / 5</span></label>
+                                                </t>
+                                            </div>
+                                        </fieldset>
+                                        <label class="d-flex flex-column gap-1 fw-bold" for="opinion">Your exact public opinion
+                                            <textarea id="opinion" name="body" class="form-control rounded-0" rows="7" maxlength="5000" required="required" t-out="row['body'] or ''"/>
+                                        </label>
+                                        <fieldset class="d-flex flex-column gap-2"><legend class="h6">Public identity</legend>
+                                            <label class="o_training_choice"><input type="radio" name="identity" value="anonymous" checked="checked"/> Verified participant</label>
+                                            <label class="o_training_choice"><input type="radio" name="identity" value="name"/> <span>Exact name:</span> <strong t-out="row['name']"/></label>
+                                        </fieldset>
+                                        <label class="d-flex gap-2"><input type="checkbox" name="identity_accepted" value="yes"/> I separately authorize display of this exact name if I select it.</label>
+                                    </t>
+                                    <t t-else="">
+                                        <div class="o_training_quote text-break" style="white-space: pre-wrap" t-out="row['body']"/>
+                                        <input type="hidden" name="identity" t-att-value="'name' if row['identify_client'] else 'anonymous'"/>
+                                        <label t-if="row['identify_client']" class="d-flex gap-2"><input type="checkbox" name="identity_accepted" value="yes"/> <span>I separately authorize display of this exact customer name: <strong t-out="row['name']"/></span></label>
+                                    </t>
+                                    <p class="small mb-0 o_training_note" t-out="row['terms']"/>
+                                    <label class="d-flex gap-2"><input type="checkbox" name="accepted" value="yes" required="required"/> I authorize this exact version under the displayed terms.</label>
+                                    <button type="submit" class="btn btn-primary rounded-0 align-self-start">Send for moderation</button>
+                                </form>
+                            </section>
+                        </div>
+                        <aside class="col-lg-4 d-flex flex-column gap-4">
+                            <section t-if="mine" class="o_training_courses_block" aria-labelledby="publication-mine-title">
+                                <h2 id="publication-mine-title" class="h5">My requests</h2>
+                                <ul class="list-unstyled mb-0 small o_training_simple_rows">
+                                    <li t-foreach="mine" t-as="item" class="d-flex flex-wrap justify-content-between gap-2 py-2">
+                                        <a t-att-href="'/my/training-publications/%s' % item['id']" t-att-aria-current="'page' if item['current'] else None" t-out="item['context']"/>
+                                        <span><t t-if="item['rating']"><t t-out="item['rating']"/> / 5 · </t><t t-out="item['state_label']"/></span>
+                                    </li>
+                                </ul>
+                            </section>
+                            <section t-if="row['can_withdraw']" class="o_training_courses_block d-flex flex-column gap-2" aria-labelledby="publication-withdraw-title">
+                                <h2 id="publication-withdraw-title" class="h5">Withdraw my authorization</h2>
+                                <p class="small mb-0">Withdrawal removes the publication from this catalogue. Copies made by third parties cannot be recalled. Contact coordination for a deletion request.</p>
+                                <form method="post" t-att-action="'/my/training-publications/%s' % row['id']">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <input type="hidden" name="operation" value="withdraw"/>
+                                    <button type="submit" class="btn btn-outline-danger rounded-0">Withdraw my publication authorization</button>
+                                </form>
+                            </section>
+                            <a t-att-href="row.get('back') or '/my/trainings'" class="btn btn-outline-primary rounded-0 align-self-start">Back to the training</a>
+                        </aside>
+                    </div>
                 </div>
-                <div t-else="" class="mb-3">
-                    <h2>Exact customer case</h2><p style="white-space:pre-wrap" t-out="row['body']"/>
-                    <input type="hidden" name="identity" t-att-value="'name' if row['identify_client'] else 'anonymous'"/>
-                    <label t-if="row['identify_client']" class="d-block"><input type="checkbox" name="identity_accepted" value="yes"/> <span>I separately authorize display of this exact customer name:</span> <strong t-out="row['name']"/></label>
-                </div>
-                <p t-out="row['terms']"/>
-                <label class="d-block mb-3"><input type="checkbox" name="accepted" value="yes" required="required"/> I authorize this exact version under the displayed terms.</label>
-                <button type="submit" class="btn btn-primary">Authorize for moderation</button>
-            </form>
-            <form t-if="row['can_withdraw']" method="post" class="mt-4">
-                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                <input type="hidden" name="operation" value="withdraw"/>
-                <button type="submit" class="btn btn-outline-danger">Withdraw my publication authorization</button>
-            </form>
-            <p class="mt-3">Withdrawal removes the publication from this catalogue. Copies made by third parties cannot be recalled. Contact coordination for a deletion request.</p>
-        </div></t>
+            </div>
+        </t>
     </template>
     <template id="publication_public" name="Verified reviews and customer cases">
         <t t-call="portal.frontend_layout"><div class="container py-4 o_training_public_page o_not_editable" id="wrap">
             <a t-att-href="'/formations/%s' % program_id">Back to programme</a>
             <h1>Verified reviews and customer cases</h1><h2 t-out="title"/>
             <p>Participant reviews require verified participation, explicit consent and moderation. Participation may be partial; an opinion is not a certificate or a satisfaction rate.</p>
+            <p t-if="average" class="fs-5"><t t-call="training_management.publication_stars" value="int(round(average))"/> <strong t-out="average_label"/> / 5 · <t t-out="rated"/> <t t-if="rated == 1">review</t><t t-else="">reviews</t></p>
             <p t-if="not rows">No authorized publication available.</p>
             <article t-foreach="rows" t-as="r" class="border rounded p-3 mb-3">
-                <h3 t-out="r['identity']"/><p t-out="r['context']"/>
+                <h3 t-out="r['identity']"/><p t-if="r['rating']"><t t-call="training_management.publication_stars" value="r['rating']"/></p><p t-out="r['context']"/>
                 <p><span>Participation month:</span> <span t-out="r['month']"/> — <span>Authorized on:</span> <time t-att-datetime="r['date']" t-out="r['date']"/></p>
                 <p style="white-space:pre-wrap" t-out="r['body']"/>
             </article>

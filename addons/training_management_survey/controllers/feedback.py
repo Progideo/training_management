@@ -1,12 +1,11 @@
 """Account-bound feedback: no invitation tokens and no individual anonymous status."""
 
 from odoo import http, fields
-from odoo.tools.misc import format_datetime
 from odoo.http import request
-from odoo.exceptions import AccessError, MissingError, ValidationError
-from odoo.addons.portal.controllers.portal import pager as portal_pager
-from odoo.addons.training_management.controllers.material_portal import TrainingParticipantPortal
+from odoo.tools.misc import format_date, format_datetime
 from odoo.addons.training_management.controllers.courses_page import TrainingCoursesMixin
+from odoo.exceptions import AccessError, MissingError, ValidationError
+from odoo.addons.training_management.controllers.material_portal import TrainingParticipantPortal
 
 
 class FeedbackPortal(http.Controller):
@@ -18,20 +17,8 @@ class FeedbackPortal(http.Controller):
         methods=["GET"],
     )
     def feedback_list(self, page=1, **kwargs):
-        user = request.env.user
-        candidates = (
-            request.env["training.feedback.recipient"]
-            .sudo()
-            .search([("user_id", "=", user.id), ("company_id", "in", user.company_ids.ids)])
-        )
-        campaigns = candidates.filtered(lambda x: x._eligible()).campaign_id.filtered(lambda x: x.state != "draft")
-        pager = portal_pager(url="/my/training-feedback", total=len(campaigns), page=page, step=40)
-        rows = [
-            {"id": x.id, "name": x.name, "due": x.due_at} for x in campaigns[pager["offset"] : pager["offset"] + 40]
-        ]
-        return TrainingParticipantPortal._private(
-            request.render("training_management_survey.portal_feedback_list", {"rows": rows, "pager": pager})
-        )
+        # Each training page offers « Evaluate the training »: the former list leads to « My courses ».
+        return request.redirect("/my/trainings", code=303)
 
     @http.route(
         "/my/training-feedback/<int:campaign_id>", type="http", auth="user", website=True, methods=["GET", "POST"]
@@ -156,6 +143,14 @@ class FeedbackPortal(http.Controller):
                         "summary": summary,
                         "snapshot": snapshot,
                         "named_details": service._named_details(campaign),
+                        "anonymous": campaign.anonymous,
+                        "training": TrainingCoursesMixin._delivery_title(campaign.delivery_id),
+                        "period": "%s – %s"
+                        % (
+                            format_date(request.env, campaign.opens_at, date_format="d MMM y"),
+                            format_date(request.env, campaign.due_at, date_format="d MMM y"),
+                        ),
+                        "closed": campaign.state == "closed",
                     },
                 )
             )

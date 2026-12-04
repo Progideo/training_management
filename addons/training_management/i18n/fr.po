@@ -1913,6 +1913,7 @@ msgstr "Clôturer"
 #: model:ir.model.fields.selection,name:training_management.selection__training_feedback_campaign__state__closed
 #: model:ir.model.fields.selection,name:training_management.selection__training_dashboard_line__state__closed
 #: code:addons/training_management/models/training_path_portal.py:0
+#: model_terms:ir.ui.view,arch_db:training_management.complaint_state
 msgid "Closed"
 msgstr "Clôturée"
 
@@ -8264,6 +8265,7 @@ msgstr ""
 #. module: training_management
 #: model:ir.actions.act_window,name:training_management.action_complaint
 #: model:ir.ui.menu,name:training_management.menu_complaint
+#: model_terms:ir.ui.view,arch_db:training_management.portal_complaint
 msgid "Complaints"
 msgstr "Réclamations"
 
@@ -8464,6 +8466,7 @@ msgstr "En traitement"
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.portal_complaint
+#: model_terms:ir.ui.view,arch_db:training_management.complaint_state
 msgid "In treatment"
 msgstr "En traitement"
 
@@ -8735,6 +8738,7 @@ msgstr "La génération du PDF de synthèse qualité a échoué."
 #. module: training_management
 #: model:ir.model.fields.selection,name:training_management.selection__training_complaint__state__received
 #: model_terms:ir.ui.view,arch_db:training_management.portal_complaint
+#: model_terms:ir.ui.view,arch_db:training_management.complaint_state
 msgid "Received"
 msgstr "Reçue"
 
@@ -8874,6 +8878,7 @@ msgstr "Choisissez une source qualité et approuvez sa synthèse minimale."
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.portal_complaint_new
+#: model_terms:ir.ui.view,arch_db:training_management.portal_complaints
 msgid "Select your training"
 msgstr "Sélectionnez votre formation"
 
@@ -8907,6 +8912,7 @@ msgstr "Commencez le traitement d’une réclamation reçue."
 #: model_terms:ir.ui.view,arch_db:training_management.portal_complaint_new
 #: model:ir.model.fields,field_description:training_management.field_training_provider_dossier__name
 #: model_terms:ir.ui.view,arch_db:training_management.view_provider_dossier_form
+#: model_terms:ir.ui.view,arch_db:training_management.portal_complaints
 msgid "Subject"
 msgstr "Sujet"
 
@@ -8985,6 +8991,7 @@ msgstr "À décider"
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.portal_complaint_new
+#: model_terms:ir.ui.view,arch_db:training_management.portal_complaints
 msgid "Training"
 msgstr "Formation"
 
@@ -9077,6 +9084,7 @@ msgstr "Retirer l’accès du participant"
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.portal_complaint
 #: model_terms:ir.ui.view,arch_db:training_management.portal_complaint_new
+#: model_terms:ir.ui.view,arch_db:training_management.portal_complaints
 msgid "Your complaint"
 msgstr "Votre réclamation"
 
@@ -9895,6 +9903,7 @@ msgstr "Questionnaire attendu"
 #: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
 #: model_terms:ir.ui.view,arch_db:training_management.portal_session_more_links
 #: code:addons/training_management/controllers/courses_page.py:0
+#: model_terms:ir.ui.view,arch_db:training_management.portal_complaint
 msgid "Follow-up"
 msgstr "Suivi"
 
@@ -12959,6 +12968,7 @@ msgstr "Version exacte autorisée par son auteur"
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.publication_home
+#: model_terms:ir.ui.view,arch_db:training_management.publication_form
 msgid ""
 "Giving an opinion or authorizing a customer case is optional. Private "
 "satisfaction surveys remain separate."
@@ -15605,6 +15615,7 @@ msgstr "Toutes mes formations"
 #. odoo-python
 #: code:addons/training_management/controllers/courses_page.py:0
 #: model_terms:ir.ui.view,arch_db:training_management.portal_learning_content
+#: model_terms:ir.ui.view,arch_db:training_management.portal_complaints
 msgid "Open page"
 msgstr "Ouvrir"
 
@@ -15771,6 +15782,10 @@ msgstr "Tous mes cours en ligne"
 #: model_terms:ir.ui.view,arch_db:training_management.portal_documents
 #: model_terms:ir.ui.view,arch_db:training_management.tutoring_home
 #: model_terms:ir.ui.view,arch_db:training_management.portal_learning_tutor
+#: model_terms:ir.ui.view,arch_db:training_management.portal_complaints
+#: model_terms:ir.ui.view,arch_db:training_management.session_date_subscriptions
+#: model_terms:ir.ui.view,arch_db:training_management.portal_complaint
+#: model_terms:ir.ui.view,arch_db:training_management.publication_form
 msgid "My courses"
 msgstr "Mes formations"
 
@@ -17632,6 +17647,10 @@ msgstr "Réservé"
 #: model_terms:ir.ui.view,arch_db:training_management.practice_portal
 #: model_terms:ir.ui.view,arch_db:training_management.tutoring_home
 #: model_terms:ir.ui.view,arch_db:training_management.portal_learning_tutor
+#: model_terms:ir.ui.view,arch_db:training_management.portal_complaints
+#: model_terms:ir.ui.view,arch_db:training_management.session_date_subscriptions
+#: model_terms:ir.ui.view,arch_db:training_management.portal_complaint
+#: model_terms:ir.ui.view,arch_db:training_management.publication_form
 msgid "Breadcrumb"
 msgstr "Fil d’Ariane"
 
@@ -17653,6 +17672,8 @@ msgstr "Confirmée · annulable sans perdre la réservation jusqu’au"
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.tutoring_slots
 #: model_terms:ir.ui.view,arch_db:training_management.portal_learning_tutor
+#: model_terms:ir.ui.view,arch_db:training_management.session_date_subscriptions
+#: model_terms:ir.ui.view,arch_db:training_management.portal_complaint
 msgid "Good to know"
 msgstr "Bon à savoir"
 
@@ -18134,6 +18155,7 @@ msgstr "Un échange avec un formateur pour débloquer un point du cours ou de vo
 #. module: training_management
 #. odoo-javascript
 #: code:addons/training_management/static/src/evaluation.js:0
+#: model_terms:ir.ui.view,arch_db:training_management.complaint_state
 msgid "Answered"
 msgstr "Répondue"
 
@@ -18543,6 +18565,7 @@ msgstr "<span class=\"o_training_course_tag o_training_course_tag_trainer\">J'ac
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.portal_learning_tutor
+#: model_terms:ir.ui.view,arch_db:training_management.portal_complaints
 msgid "Back to my courses"
 msgstr "Retour à mes formations"
 
@@ -18625,3 +18648,229 @@ msgstr "Fichier corrigé (facultatif)"
 #: model_terms:ir.ui.view,arch_db:training_management.portal_learning_work_form
 msgid "Your feedback <span class=\"small fw-normal\">visible to the participant</span>"
 msgstr "Votre retour <span class=\"small fw-normal\">visible par le participant</span>"
+
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_complaints
+msgid "/ Complaints"
+msgstr "/ Réclamations"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_complaints
+msgid "<strong>Answered</strong>: the answer appears on its page."
+msgstr "<strong>Répondue</strong> : la réponse apparaît sur sa page."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_complaints
+msgid "<strong>Closed</strong>: the file is archived."
+msgstr "<strong>Clôturée</strong> : le dossier est archivé."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_complaints
+msgid "<strong>In treatment</strong>: the quality team examines it."
+msgstr "<strong>En traitement</strong> : l’équipe qualité l’examine."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_complaints
+msgid "<strong>Received</strong>: acknowledged at once."
+msgstr "<strong>Reçue</strong> : accusé de réception immédiat."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_complaints
+msgid "A complaint is read only by the authorized quality team, confidentially."
+msgstr "Une réclamation n’est lue que par l’équipe qualité habilitée, en toute confidentialité."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_complaints
+msgid "Avoid information about other people that is not necessary for treatment."
+msgstr "Évitez les informations sur d’autres personnes qui ne sont pas nécessaires au traitement."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_complaints
+msgid "How is it handled?"
+msgstr "Comment est-elle traitée ?"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_complaints
+msgid "My complaints"
+msgstr "Mes réclamations"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_complaints
+msgid "No complaint so far."
+msgstr "Aucune réclamation pour le moment."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_complaints
+msgid "No training is open to a complaint at the moment."
+msgstr "Aucune formation n’est ouverte à une réclamation pour le moment."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_complaints
+msgid "Send the complaint"
+msgstr "Envoyer la réclamation"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_complaints
+#: model_terms:ir.ui.view,arch_db:training_management.portal_complaint
+msgid "· received on"
+msgstr "· reçue le"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.session_date_subscriptions
+msgid "/ New date alerts"
+msgstr "/ Alertes de nouvelles dates"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.session_date_subscriptions
+msgid "Browse the catalogue"
+msgstr "Parcourir le catalogue"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.session_date_subscriptions
+msgid "My alerts"
+msgstr "Mes alertes"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.session_date_subscriptions
+msgid "My new date alerts"
+msgstr "Mes alertes de nouvelles dates"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.session_date_subscriptions
+msgid "Subscribe again"
+msgstr "Me réabonner"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.session_date_subscriptions
+msgid "These alerts are separate from your enrollments and notices. Unsubscribing also applies to emails still waiting to be sent."
+msgstr "Ces alertes sont distinctes de vos inscriptions et de vos avis. Le désabonnement s’applique aussi aux emails encore en attente d’envoi."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.session_date_subscriptions
+#: model:ir.model.fields.selection,name:training_management.selection__training_session_alert_event__operation__unsubscribe
+msgid "Unsubscribe"
+msgstr "Me désabonner"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.session_date_subscriptions
+msgid "Unsubscribed"
+msgstr "Désabonné"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.session_date_subscriptions
+msgid "You have no new date alert."
+msgstr "Vous n’avez aucune alerte de nouvelles dates."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.session_date_subscriptions
+msgid "You receive an email when a new session opens for these trainings."
+msgstr "Vous recevez un email quand une nouvelle session ouvre pour ces formations."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_complaint
+msgid "<strong>Answered</strong>"
+msgstr "<strong>Répondue</strong>"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_complaint
+msgid "<strong>Closed</strong>"
+msgstr "<strong>Clôturée</strong>"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_complaint
+msgid "<strong>In treatment</strong>"
+msgstr "<strong>En traitement</strong>"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_complaint
+msgid "<strong>Received</strong>"
+msgstr "<strong>Reçue</strong>"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_complaint
+msgid "Back to my complaints"
+msgstr "Retour à mes réclamations"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_complaint
+msgid "Only the authorized quality team reads your complaint. To add something, send a new complaint that refers to this one."
+msgstr "Seule l’équipe qualité habilitée lit votre réclamation. Pour ajouter un élément, envoyez une nouvelle réclamation qui fait référence à celle-ci."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_complaint
+msgid "Quality team ·"
+msgstr "Équipe qualité ·"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_complaint
+msgid "Reply of the organization"
+msgstr "Réponse de l’organisme"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.publication_form
+msgid "Customer case"
+msgstr "Cas client"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.publication_form
+msgid "Give your public review"
+msgstr "Donner mon avis public"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.publication_form
+msgid "I separately authorize display of this exact customer name:"
+msgstr "J’autorise séparément l’affichage de ce nom de client exact :"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.publication_form
+msgid "My requests"
+msgstr "Mes demandes"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.publication_form
+msgid "Send for moderation"
+msgstr "Envoyer pour modération"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.publication_form
+msgid "Withdraw my authorization"
+msgstr "Retirer mon autorisation"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.publication_form
+msgid "Your rating"
+msgstr "Votre note"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.publication_form
+msgid "Your review"
+msgstr "Votre avis"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/controllers/publication_portal.py:0
+#: code:addons/training_management/models/training_testimonial.py:0
+msgid "Give a rating from 1 to 5 stars."
+msgstr "Donnez une note de 1 à 5 étoiles."
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_testimonial.py:0
+msgid "Use a draft and a currently public programme."
+msgstr "Utilisez un brouillon et un programme actuellement public."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.publication_public
+msgid "review"
+msgstr "avis"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.publication_public
+msgid "reviews"
+msgstr "avis"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.session_date_subscriptions
+msgid "Active alert"
+msgstr "Active"

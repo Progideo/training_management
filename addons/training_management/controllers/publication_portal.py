@@ -3,6 +3,7 @@
 from odoo import http
 from odoo.exceptions import AccessError, MissingError, ValidationError
 from odoo.http import request
+from odoo.tools.misc import formatLang
 
 from .material_portal import TrainingParticipantPortal
 from .public_catalogue import TrainingPublicCatalogue
@@ -17,11 +18,11 @@ class PublicationPortal(http.Controller):
         row._owner()
         return row
 
-    @http.route("/my/training-publications", type="http", auth="user", website=True, methods=["GET"])
-    def home(self, **kwargs):
+    @staticmethod
+    def _mine():
         user = request.env.user
         # Exact current owner; no commercial-partner inheritance or follower grant.
-        rows = (
+        return (
             request.env["training.publication"]
             .sudo()
             .search(
@@ -33,26 +34,20 @@ class PublicationPortal(http.Controller):
                 limit=200,
             )
         )
-        return TrainingParticipantPortal._private(
-            request.render(
-                "training_management.publication_home",
-                {
-                    "rows": [
-                        {
-                            "id": r.id,
-                            "context": r.public_context,
-                            "state": dict(r._fields["state"]._description_selection(request.env))[r.state],
-                        }
-                        for r in rows
-                    ],
-                },
-            )
-        )
+
+    @http.route("/my/training-publications", type="http", auth="user", website=True, methods=["GET"])
+    def home(self, **kwargs):
+        # Each request page lists the others (« My requests »): open the one waiting first.
+        rows = self._mine()
+        waiting = rows.filtered(lambda r: r.state in ("invited", "submitted"))[:1] or rows[:1]
+        if not waiting:
+            return request.redirect("/my/trainings", code=303)
+        return request.redirect("/my/training-publications/%s" % waiting.id, code=303)
 
     @http.route(
         "/my/training-publications/<int:publication_id>", type="http", auth="user", website=True, methods=["GET"]
     )
-    def detail(self, publication_id, error=False, form_body=None, **kwargs):
+    def detail(self, publication_id, error=False, form_body=None, form_rating=None, **kwargs):
         try:
             row = self._owned(publication_id)
             can_consent = row.state == ("invited" if row.kind == "review" else "submitted")
@@ -65,9 +60,25 @@ class PublicationPortal(http.Controller):
                 request.render(
                     "training_management.publication_form",
                     {
+                        "mine": [
+                            {
+                                "id": other.id,
+                                "context": other.public_context,
+                                "state": other.state,
+                                "state_label": dict(other._fields["state"]._description_selection(request.env))[
+                                    other.state
+                                ],
+                                "rating": other.rating,
+                                "current": other == row,
+                            }
+                            for other in self._mine()
+                            if other.state != "draft"
+                        ],
                         "row": {
                             "id": row.id,
                             "kind": row.kind,
+                            "state_code": row.state,
+                            "rating": form_rating if form_rating is not None else row.rating,
                             "body": row.body if form_body is None else form_body,
                             "context": row.public_context,
                             "month": row.participation_month,
@@ -112,7 +123,11 @@ class PublicationPortal(http.Controller):
                 if values.get("operation") == "withdraw":
                     row._withdraw()
                 elif values.get("operation") == "consent":
+                    rating = values.get("rating") or ""
+                    if row.kind == "review" and rating not in ("1", "2", "3", "4", "5"):
+                        raise ValidationError(request.env._("Give a rating from 1 to 5 stars."))
                     row._consent(
+                        rating=int(rating) if row.kind == "review" else None,
                         definition=values.get("definition"),
                         body=values.get("body", ""),
                         identity=values.get("identity", "anonymous"),
@@ -124,7 +139,13 @@ class PublicationPortal(http.Controller):
         except (AccessError, MissingError):
             raise request.not_found() from None
         except ValidationError as exc:
-            response = self.detail(publication_id, error=str(exc), form_body=values.get("body"))
+            given = values.get("rating")
+            response = self.detail(
+                publication_id,
+                error=str(exc),
+                form_body=values.get("body"),
+                form_rating=int(given) if given in ("1", "2", "3", "4", "5") else 0,
+            )
             response.status_code = 400
             return response
         return request.redirect("/my/training-publications/%s" % publication_id, code=303)
@@ -148,12 +169,17 @@ class PublicationPortal(http.Controller):
                 limit=200,
             )
         )
+        public = [value for row in rows if (value := row._public_row())]
+        rated = [value["rating"] for value in public if value["rating"]]
         response = request.render(
             "training_management.publication_public",
             {
                 "title": program.title,
                 "program_id": program.id,
-                "rows": [value for row in rows if (value := row._public_row())],
+                "rows": public,
+                "average": sum(rated) / len(rated) if rated else False,
+                "rated": len(rated),
+                "average_label": formatLang(request.env, sum(rated) / len(rated), digits=1) if rated else "",
             },
         )
         response.headers["Cache-Control"] = "no-store, max-age=0"

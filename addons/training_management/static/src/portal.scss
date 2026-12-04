@@ -406,3 +406,36 @@ body[class*="o_training_management"] {
     .o_training_tutor_history > li { padding-top: .5rem; }
     details > summary { display: none; }
 }
+
+// Less frequent personal pages (complaints, alerts, publications…): plain rows and steps.
+.o_training_simple_page {
+    .o_training_simple_rows > li + li { border-top: 1px solid #e3e8ef; }
+    .o_training_quote { padding: .65rem .9rem; border-left: 4px solid #d5deea; background: #f7f9fc; }
+    .o_training_steps > li { position: relative; padding-left: 1.6rem; }
+    .o_training_steps > li::before {
+        content: ""; position: absolute; left: 0; top: .3rem; width: .9rem; height: .9rem; border-radius: 50%;
+        border: 2px solid var(--dark, #0b2545); background: #fff;
+    }
+    .o_training_steps > li.o_training_step_done::before { background: var(--dark, #0b2545); }
+    .o_training_choice { display: flex; gap: .5rem; align-items: center; padding: .55rem .9rem; border: 2px solid #d5deea; }
+    .o_training_choice:has(input:checked) { border-color: var(--dark, #0b2545); background: #eaf0f7; }
+    .o_training_note { background: #f7f9fc; padding: .65rem .9rem; }
+    .o_training_rating_input label { font-size: 2rem; line-height: 1; color: #c9d2de; cursor: pointer; padding: .25rem; }
+    .o_training_rating_input input:checked ~ label, .o_training_rating_input label:hover, .o_training_rating_input label:hover ~ label { color: #d9a400; }
+    .o_training_rating_input input:focus-visible + label { outline: 3px solid var(--primary, #0d6efd); }
+}
+.o_training_stars { display: inline-flex; gap: .15rem; color: #b07d00; font-size: 1.15rem; line-height: 1; .o_training_star_off { color: #c9d2de; } }
+.o_training_simple_page {
+    .o_training_progress_bar { height: .6rem; background: #e3e8ef; > div { height: 100%; background: var(--dark, #0b2545); } }
+    .o_training_badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: .75rem; > li { border: 1px solid #d5deea; } }
+}
+.o_training_simple_page {
+    .o_training_tiles {
+        display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .75rem;
+        > div { display: flex; flex-direction: column; padding: .8rem 1rem; border: 1px solid #d5deea; }
+        strong { font-size: 1.9rem; line-height: 1.1; color: var(--dark, #0b2545); }
+        .o_training_tile_main { border: 2px solid var(--dark, #0b2545); strong { color: #1e6b34; } }
+    }
+    .o_training_summary_question + .o_training_summary_question { border-top: 1px solid #e3e8ef; }
+    .o_training_summary_choice { display: grid; grid-template-columns: minmax(8rem, 12rem) minmax(0, 1fr) 2.5rem; gap: .75rem; align-items: center; font-size: .9rem; }
+}

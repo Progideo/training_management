@@ -39,6 +39,9 @@ class Testimonial(models.Model):
     _order = "id desc"
 
     name = fields.Char(required=True)
+    rating = fields.Integer(
+        string="Rating", readonly=True, copy=False, help="Stars given by the participant with a review, from 1 to 5."
+    )
     kind = fields.Selection(
         [("review", "Participant Review"), ("case", "Customer Case")], required=True, default="review"
     )
@@ -203,6 +206,7 @@ class Testimonial(models.Model):
                         "consent_wording",
                         "identity_consented",
                         "request_digest",
+                        "rating",
                     )
                 },
             }
@@ -424,8 +428,9 @@ class Testimonial(models.Model):
                 "public_context": enrollment.program_id.course_id.name or enrollment.program_id.title,
                 "participation_month": facts["month"],
                 "participation_snapshot": facts,
-                # A modification starts from the text of the previous version.
+                # A modification starts from the text and rating of the previous version.
                 "body": previous.body or False,
+                "rating": previous.rating or False,
                 "confidential": False,
                 "consent_wording": review.with_context(lang=owner.partner_id.lang or self.env.lang)._terms(),
             },
@@ -450,13 +455,18 @@ class Testimonial(models.Model):
                 row._store({"state": "withdrawn"}, reason)
 
     @api.private
-    def _consent(self, *, definition, body="", identity="anonymous", accepted=False, identity_accepted=False):
+    def _consent(
+        self, *, definition, body="", identity="anonymous", accepted=False, identity_accepted=False, rating=None
+    ):
         self._owner(grant=True)
         self._lock()
         self._owner(grant=True, lock_grant=True)
         body = (body or "").strip()
         request_digest = hashlib.sha256(
-            json.dumps([definition, body, identity, bool(accepted), bool(identity_accepted)]).encode()
+            json.dumps(
+                [definition, body, identity, bool(accepted), bool(identity_accepted)]
+                + ([rating] if rating is not None else [])
+            ).encode()
         ).hexdigest()
         if self.state in ("submitted", "authorized", "published") and self.request_digest == request_digest:
             return self
@@ -478,8 +488,11 @@ class Testimonial(models.Model):
                 raise ValidationError(
                     self.env._("Provide an opinion of at most 5000 characters with currently verified participation.")
                 )
+            if rating is not None and (type(rating) is not int or not 1 <= rating <= 5):
+                raise ValidationError(self.env._("Give a rating from 1 to 5 stars."))
             values.update(
                 state="submitted",
+                rating=rating or False,
                 body=body,
                 identity_mode=identity,
                 public_identity=self.owner_partner_id.name if identity == "name" else False,
@@ -579,6 +592,7 @@ class Testimonial(models.Model):
                 return False
         return {
             "kind": self.kind,
+            "rating": self.rating if self.kind == "review" else False,
             "body": self.body,
             "context": self.public_context,
             "month": self.participation_month,

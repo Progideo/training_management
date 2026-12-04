@@ -123,27 +123,63 @@
         </t>
     </template>
     <template id="portal_feedback_summary" name="Feedback Summary">
-        <t t-call="portal.portal_layout" additional_title.translate="Feedback Summary">
-            <t t-call="training_management.portal_training_navigation"/>
-            <div class="text-break">
-                <h1 t-out="name"/>
-                <p t-out="summary"/>
-                <t t-if="snapshot">
-                    <p>Version <t t-out="snapshot['version']"/> — <t t-out="snapshot['opens_at']"/> — <t t-out="snapshot['due_at']"/></p>
-                    <p t-out="snapshot['population']"/>
-                    <p t-if="'valid' in snapshot">Favorable / valid: <t t-out="snapshot['favorable']"/> / <t t-out="snapshot['valid']"/> — <span t-if="snapshot['rate'] is not None"><t t-out="round(snapshot['rate'], 2)"/> %</span><span t-else="">Not calculable</span></p>
-                    <section t-foreach="snapshot['questions']" t-as="q">
-                        <h2 t-out="q['title']"/>
-                        <p>Valid responses: <t t-out="q['valid']"/></p>
-                        <ul>
-                            <li t-foreach="q['choices']" t-as="choice"><span t-out="choice['label']"/> : <t t-out="choice['count']"/></li>
-                        </ul>
-                    </section>
-                </t>
-                <section t-foreach="named_details" t-as="detail">
-                    <h2 t-out="detail['name']"/>
-                    <p t-foreach="detail['answers']" t-as="answer"><strong t-out="answer['question']"/> : <span style="white-space: pre-wrap" t-out="answer['value']"/></p>
+        <t t-call="website.layout" additional_title.translate="Feedback Summary">
+            <div id="wrap" class="o_training_courses o_training_page o_training_simple_page o_training_feedback_summary">
+                <section class="o_training_page_banner">
+                    <div class="container py-4 d-flex flex-column gap-2">
+                        <nav aria-label="Breadcrumb" class="small o_not_editable"><a href="/my/trainings">My courses</a> / Evaluation of the training</nav>
+                        <div class="d-flex flex-wrap gap-2">
+                            <span class="o_training_course_tag o_training_course_tag_trainer">Evaluation of the training</span>
+                            <span t-if="closed" class="o_training_course_tag o_training_course_tag_company">Closed</span>
+                            <span t-if="anonymous" class="o_training_course_tag o_training_course_tag_company">Anonymous</span>
+                        </div>
+                        <h1 class="mb-0 text-break" t-out="name"/>
+                        <p class="mb-0"><t t-out="training"/> · <t t-out="period"/></p>
+                    </div>
                 </section>
+                <div class="container py-4 text-break">
+                    <div class="row g-4">
+                        <div class="col-lg-8 d-flex flex-column gap-4">
+                            <p t-if="summary" class="mb-0 o_training_note" t-out="summary"/>
+                            <t t-if="snapshot">
+                                <div class="o_training_tiles">
+                                    <div><strong t-out="snapshot['expected']"/><span>invited</span></div>
+                                    <div><strong t-out="snapshot['received']"/><span>answers received</span></div>
+                                    <div t-if="'valid' in snapshot"><strong t-out="snapshot['valid']"/><span>valid answers</span></div>
+                                    <div t-if="'valid' in snapshot" class="o_training_tile_main">
+                                        <strong><t t-if="snapshot['rate'] is not None"><t t-out="round(snapshot['rate'])"/> %</t><t t-else="">—</t></strong>
+                                        <span><t t-if="snapshot['rate'] is not None">favorable (<t t-out="snapshot['favorable']"/> / <t t-out="snapshot['valid']"/>)</t><t t-else="">not calculable</t></span>
+                                    </div>
+                                </div>
+                                <section class="o_training_courses_block" aria-labelledby="summary-questions-title">
+                                    <h2 id="summary-questions-title" class="h4">Results by question</h2>
+                                    <div t-foreach="snapshot['questions']" t-as="q" class="d-flex flex-column gap-2 py-2 o_training_summary_question">
+                                        <strong t-out="q['title']"/>
+                                        <t t-set="q_total" t-value="sum(c['count'] for c in q['choices'])"/>
+                                        <div t-foreach="q['choices']" t-as="choice" class="o_training_summary_choice">
+                                            <span t-out="choice['label']"/>
+                                            <div class="o_training_progress_bar" role="img" t-attf-aria-label="#{choice['count']}"><div t-attf-style="width: #{int(100 * choice['count'] / q_total) if q_total else 0}%"/></div>
+                                            <strong class="text-end" t-out="choice['count']"/>
+                                        </div>
+                                        <span class="small">Valid responses: <t t-out="q['valid']"/></span>
+                                    </div>
+                                </section>
+                            </t>
+                            <section t-foreach="named_details" t-as="detail" class="o_training_courses_block" t-attf-aria-label="#{detail['name']}">
+                                <h2 class="h5" t-out="detail['name']"/>
+                                <p t-foreach="detail['answers']" t-as="answer" class="mb-1"><strong t-out="answer['question']"/> : <span style="white-space: pre-wrap" t-out="answer['value']"/></p>
+                            </section>
+                        </div>
+                        <aside class="col-lg-4 d-flex flex-column gap-4">
+                            <section class="o_training_courses_block" aria-labelledby="summary-read-title">
+                                <h2 id="summary-read-title" class="h5">Reading these figures</h2>
+                                <p class="small">The rate compares favorable answers with valid answers. A missing answer is never counted as favorable.</p>
+                                <p class="small mb-0">In anonymous mode, the summary appears from three answers only; free texts are not shown one by one.</p>
+                            </section>
+                            <a href="/my/trainings" class="btn btn-outline-primary rounded-0 align-self-start">Back to my courses</a>
+                        </aside>
+                    </div>
+                </div>
             </div>
         </t>
     </template>

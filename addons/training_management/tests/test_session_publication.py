@@ -557,8 +557,8 @@ class TestSessionDatesHttp(SessionAlertCase, HttpCase):
         self.assertEqual(response.status_code, 400)
         response = self.url_open(consent_url, data={"csrf_token": token, "definition": definition, "accepted": "yes"})
         self.assertEqual(response.status_code, 200)
-        self.assertIn("Alerte active", response.text)
         tree = html.fromstring(response.content)
+        # The active alert offers to unsubscribe.
         form = tree.xpath("//form[contains(@action, '/unsubscribe')]")[0]
         unsubscribe = form.get("action")
         token = form.xpath(".//input[@name='csrf_token']/@value")[0]
@@ -570,7 +570,7 @@ class TestSessionDatesHttp(SessionAlertCase, HttpCase):
         self.assertFalse(sub.active_consent)
         response = self.url_open("/my/training-date-alerts")
         tree = html.fromstring(response.content)
-        self.assertEqual(tree.xpath("//a[normalize-space()='Me réabonner']/@href"), [consent_url])
+        self.assertEqual(tree.xpath("//a[contains(@class, 'btn')][@href='%s']/@href" % consent_url), [consent_url])
         revision = sub.revision
         response = self.url_open(consent_url)
         tree = html.fromstring(response.content)
@@ -582,7 +582,7 @@ class TestSessionDatesHttp(SessionAlertCase, HttpCase):
         self.assertEqual(self.url_open(consent_url, data=values).status_code, 400)
         response = self.url_open(consent_url, data=dict(values, accepted="yes"))
         self.assertEqual(response.status_code, 200)
-        self.assertNotIn("Me réabonner", response.text)
+        self.assertFalse(html.fromstring(response.content).xpath("//a[@href='%s']" % consent_url))
         sub.invalidate_recordset()
         self.assertTrue(sub.active_consent)
         self.assertEqual(sub.revision, revision + 1)
@@ -594,7 +594,7 @@ class TestSessionDatesHttp(SessionAlertCase, HttpCase):
         self.public_program.action_retire()
         self.assertEqual(self.url_open(url).status_code, 404)
         self.authenticate(self.portal.login, self.portal.login)
-        self.assertNotIn("Me réabonner", self.url_open("/my/training-date-alerts").text)
+        self.assertNotIn(consent_url, self.url_open("/my/training-date-alerts").text)
         self.assertEqual(self.url_open(consent_url).status_code, 404)
 
     def test_french_consent_and_notice_are_translated(self):
