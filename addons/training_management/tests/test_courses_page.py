@@ -88,12 +88,13 @@ class TestCoursesPage(AttendanceCase, HttpCase):
         delivery, session, _enrollment = self.scheduled()
         tree = self.page(self.portal_b)
         self.assertTrue(tree.xpath(f"//section[@id='courses_sessions']//a[@href='/my/training-sessions/{session.id}']"))
-        self.assertTrue(tree.xpath("//section[@id='courses_sessions']//a[@href='/my/training-sessions']"))
+        # No separate session list any more: the block holds every session and finished training.
+        self.assertFalse(tree.xpath("//section[@id='courses_sessions']//a[@href='/my/training-sessions']"))
         self.assertFalse(tree.xpath("//section[contains(@class, 'o_training_courses_links')]"), "no « Other pages »")
         # The session page leads to the single trainer screen of the training (follow-up dashboard).
         self.authenticate(self.portal_b.login, self.portal_b.login)
         response = self.url_open(f"/my/training-sessions/{session.id}")
-        self.assertTrue(response.url.endswith(f"/my/training-dashboard/{delivery.id}"))
+        self.assertTrue(response.url.split("#")[0].endswith(f"/my/training-dashboard/{delivery.id}"))
         page = html.fromstring(response.content)
         self.assertEqual(
             page.xpath("string(//section[contains(@class, 'o_training_page_banner')]//h1)").strip(),

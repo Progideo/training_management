@@ -1469,6 +1469,8 @@ msgstr "Valider"
 #: model:ir.model.fields.selection,name:training_management.selection__training_path__state__validated
 #: code:addons/training_management/controllers/attendance_portal.py:0
 #: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
+#: model_terms:ir.ui.view,arch_db:training_management.portal_learning_tutor
+#: model_terms:ir.ui.view,arch_db:training_management.portal_learning_work_form
 msgid "Validated"
 msgstr "Validé"
 
@@ -3279,6 +3281,7 @@ msgstr "Créez entre 1 et 100 séances avec un intervalle positif."
 #: model:ir.model.fields,field_description:training_management.field_training_adaptation__decision
 #: model:ir.model.fields,field_description:training_management.field_training_learning_entry__decision
 #: model:ir.model.fields,field_description:training_management.field_training_provider_dossier__decision
+#: model_terms:ir.ui.view,arch_db:training_management.portal_learning_work_form
 msgid "Decision"
 msgstr "Décision"
 
@@ -3489,11 +3492,6 @@ msgstr "Mes séances de formation"
 #: model_terms:ir.ui.view,arch_db:training_management.view_training_delivery_preparation
 msgid "Needs"
 msgstr "Besoins"
-
-#. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.portal_trainer_sessions
-msgid "No assigned sessions."
-msgstr "Aucune séance affectée."
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.view_training_invitation_send_form
@@ -4570,7 +4568,6 @@ msgstr "Affectation de support"
 #. odoo-python
 #: model_terms:ir.ui.view,arch_db:training_management.portal_participant_home
 #: model_terms:ir.ui.view,arch_db:training_management.portal_training
-#: model_terms:ir.ui.view,arch_db:training_management.portal_trainings
 #: model_terms:ir.ui.view,arch_db:training_management.portal_path_home
 #: model_terms:ir.ui.view,arch_db:training_management.portal_paths_from_trainings
 #: model_terms:ir.ui.view,arch_db:training_management.portal_training_paths
@@ -4823,12 +4820,12 @@ msgstr "Un message ne peut pas être réaffecté à un travail pédagogique priv
 #. module: training_management
 #: model:ir.model.fields.selection,name:training_management.selection__training_learning_entry__decision__accepted
 #: model_terms:ir.ui.view,arch_db:training_management.portal_learning_content
-#: model_terms:ir.ui.view,arch_db:training_management.portal_learning_work_form
 msgid "Accepted"
 msgstr "Accepté"
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.portal_learning_content
+#: model_terms:ir.ui.view,arch_db:training_management.portal_learning_tutor
 msgid "Activities and progress"
 msgstr "Activités et progression"
 
@@ -4886,6 +4883,7 @@ msgstr "Affectez un tuteur actif autorisé pour cette société exploitante."
 #: model:ir.model.fields.selection,name:training_management.selection__training_learning_progress__state__changes
 #: model_terms:ir.ui.view,arch_db:training_management.portal_learning_content
 #: model_terms:ir.ui.view,arch_db:training_management.portal_learning_work_form
+#: model_terms:ir.ui.view,arch_db:training_management.portal_learning_tutor
 msgid "Changes Requested"
 msgstr "À reprendre"
 
@@ -4908,7 +4906,6 @@ msgstr "Choisissez une référence PDF de cette réalisation."
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.portal_learning_content
-#: model_terms:ir.ui.view,arch_db:training_management.portal_learning_work_form
 msgid "Choose a status"
 msgstr "Choisir un statut"
 
@@ -5181,8 +5178,6 @@ msgstr "Message"
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.portal_learning_home
-#: model_terms:ir.ui.view,arch_db:training_management.portal_learning_tutor
-#: model_terms:ir.ui.view,arch_db:training_management.portal_learning_tutoring
 msgid "My tutoring assignments"
 msgstr "Mes accompagnements"
 
@@ -5192,11 +5187,6 @@ msgstr "Mes accompagnements"
 msgid "New work was recorded. Reload before continuing."
 msgstr ""
 "Un nouveau travail a été enregistré. Rechargez la page avant de continuer."
-
-#. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.portal_learning_tutoring
-msgid "No current tutoring assignment."
-msgstr "Aucun accompagnement en cours."
 
 #. module: training_management
 #. odoo-python
@@ -5252,6 +5242,7 @@ msgstr "Ouvrir un PDF ne valide ni un acquis ni une présence."
 #: model:ir.model.fields,field_description:training_management.field_training_learning_activity__optional
 #: model_terms:ir.ui.view,arch_db:training_management.portal_learning_content
 #: model:ir.model.fields,field_description:training_management.field_training_course_activity__optional
+#: model_terms:ir.ui.view,arch_db:training_management.portal_learning_tutor
 msgid "Optional"
 msgstr "Facultatif"
 
@@ -5300,6 +5291,7 @@ msgstr "Réponse privée"
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.portal_learning_content
 #: model_terms:ir.ui.view,arch_db:training_management.portal_learning_work_form
+#: model_terms:ir.ui.view,arch_db:training_management.portal_learning_tutor
 msgid "Private file (optional)"
 msgstr "Fichier privé (facultatif)"
 
@@ -5407,17 +5399,18 @@ msgstr "Référence de soumission"
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.portal_learning_content
+#: model_terms:ir.ui.view,arch_db:training_management.portal_learning_tutor
 msgid "Required"
 msgstr "Obligatoire"
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.portal_learning_content
+#: model_terms:ir.ui.view,arch_db:training_management.portal_learning_tutor
 msgid "Required activities completed"
 msgstr "Activités obligatoires réalisées"
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.portal_learning_content
-#: model_terms:ir.ui.view,arch_db:training_management.portal_learning_work_form
 msgid "Review status"
 msgstr "Statut de la correction"
 
@@ -6664,8 +6657,6 @@ msgstr "Seul le responsable qualité affecté à ce dossier peut l’approuver."
 #. module: training_management
 #: model:ir.model.fields.selection,name:training_management.selection__training_closure__state__open
 #: model:ir.model.fields.selection,name:training_management.selection__training_feedback_campaign__state__open
-#. odoo-python
-#: code:addons/training_management/models/training_path_portal.py:0
 msgid "Open"
 msgstr "Ouvert"
 
@@ -9639,11 +9630,6 @@ msgid "Apply filters"
 msgstr "Appliquer les filtres"
 
 #. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
-msgid "Assigned deliveries"
-msgstr "Réalisations affectées"
-
-#. module: training_management
 #. odoo-python
 #: code:addons/training_management/models/training_dashboard_audit.py:0
 msgid "Attach the programme PDF before reviewing it."
@@ -10568,12 +10554,6 @@ msgstr "Contrôle PDF — %(pdf_name)s"
 #: code:addons/training_management/models/training_dashboard_audit.py:0
 msgid "New PDF review"
 msgstr "Nouveau contrôle PDF"
-
-#. module: training_management
-#. odoo-python
-#: code:addons/training_management/controllers/dashboard_portal.py:0
-msgid "Choose a valid scheduled session."
-msgstr "Choisissez une séance planifiée valide."
 
 #. module: training_management
 #. odoo-python
@@ -14259,11 +14239,6 @@ msgstr ""
 " pour sa durée prévue au planning."
 
 #. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.portal_trainings
-msgid "Current training"
-msgstr "Formations en cours"
-
-#. module: training_management
 #: model:ir.model.fields,field_description:training_management.field_training_attendance_edit__period_date
 #: model_terms:ir.ui.view,arch_db:training_management.company_training
 msgid "Date"
@@ -14318,16 +14293,6 @@ msgstr ""
 #: code:addons/training_management/controllers/attendance_portal.py:0
 msgid "Morning"
 msgstr "Matin"
-
-#. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.portal_trainings
-msgid "My actions and history"
-msgstr "Mes actions et historiques"
-
-#. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.portal_trainings
-msgid "My responsibilities"
-msgstr "Mes responsabilités"
 
 #. module: training_management
 #: model:ir.model.constraint,message:training_management.constraint_training_attendance_one_presence
@@ -14481,6 +14446,7 @@ msgstr "Créer une preuve de clôture"
 #. odoo-python
 #: code:addons/training_management/controllers/attendance_portal.py:0
 #: code:addons/training_management/controllers/attendance_matrix.py:0
+#: code:addons/training_management/controllers/courses_page.py:0
 msgid "Declaration invalidated"
 msgstr "Déclaration invalidée"
 
@@ -14502,11 +14468,6 @@ msgstr "Je confirme ma présence pour cette demi-journée."
 #: model:ir.ui.menu,name:training_management.menu_training_export_audit
 msgid "My Export History"
 msgstr "Historique de mes exports"
-
-#. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.portal_trainings
-msgid "My enrollments"
-msgstr "Mes inscriptions"
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
@@ -14630,6 +14591,7 @@ msgstr ""
 #. module: training_management
 #. odoo-python
 #: code:addons/training_management/controllers/attendance_portal.py:0
+#: code:addons/training_management/controllers/courses_page.py:0
 msgid "To declare"
 msgstr "À déclarer"
 
@@ -15102,16 +15064,6 @@ msgstr "Dossiers de formation de l’entreprise"
 #: model_terms:ir.ui.view,arch_db:training_management.company_training
 msgid "Company training dossier"
 msgstr "Dossier de formation de l’entreprise"
-
-#. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.portal_learning_tutoring
-msgid "My Tutoring Assignments"
-msgstr "Mes accompagnements pédagogiques"
-
-#. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.portal_learning_tutor
-msgid "Private Tutoring Details"
-msgstr "Accompagnement pédagogique privé"
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.portal_trainer_sessions
@@ -15651,7 +15603,6 @@ msgstr "Toutes mes formations"
 
 #. module: training_management
 #. odoo-python
-#: model_terms:ir.ui.view,arch_db:training_management.portal_trainings
 #: code:addons/training_management/controllers/courses_page.py:0
 #: model_terms:ir.ui.view,arch_db:training_management.portal_learning_content
 msgid "Open page"
@@ -15659,7 +15610,6 @@ msgstr "Ouvrir"
 
 #. module: training_management
 #. odoo-python
-#: model_terms:ir.ui.view,arch_db:training_management.portal_trainings
 #: code:addons/training_management/controllers/courses_page.py:0
 msgid "Manage"
 msgstr "Gérer"
@@ -15685,14 +15635,10 @@ msgid "See the training catalogue"
 msgstr "Voir le catalogue des formations"
 
 #. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.portal_trainings
-msgid "Other pages"
-msgstr "Autres pages"
-
-#. module: training_management
 #. odoo-python
 #: code:addons/training_management/controllers/courses_page.py:0
 #: code:addons/training_management/models/training_company_view.py:0
+#: model_terms:ir.ui.view,arch_db:training_management.portal_learning_tutor
 msgid "Finished"
 msgstr "Terminée"
 
@@ -15824,6 +15770,7 @@ msgstr "Tous mes cours en ligne"
 #: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
 #: model_terms:ir.ui.view,arch_db:training_management.portal_documents
 #: model_terms:ir.ui.view,arch_db:training_management.tutoring_home
+#: model_terms:ir.ui.view,arch_db:training_management.portal_learning_tutor
 msgid "My courses"
 msgstr "Mes formations"
 
@@ -15844,6 +15791,7 @@ msgstr "Tableau de suivi de la formation"
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.portal_trainings
+#: model_terms:ir.ui.view,arch_db:training_management.portal_learning_tutor
 msgid "I am tutoring"
 msgstr "J'accompagne"
 
@@ -15853,17 +15801,9 @@ msgid "All my tutoring"
 msgstr "Tous mes accompagnements"
 
 #. module: training_management
-#. odoo-python
-#: code:addons/training_management/controllers/courses_page.py:0
 #: model_terms:ir.ui.view,arch_db:training_management.portal_training
 msgid "Tutoring"
 msgstr "Tutorat"
-
-#. module: training_management
-#. odoo-python
-#: code:addons/training_management/controllers/courses_page.py:0
-msgid "Participants I follow"
-msgstr "Participants que j'accompagne"
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.portal_trainings
@@ -16831,6 +16771,7 @@ msgstr "/ Parcours"
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.portal_training_path
+#: model_terms:ir.ui.view,arch_db:training_management.portal_learning_tutor
 msgid "<strong>Progress</strong>"
 msgstr "<strong>Progression</strong>"
 
@@ -17690,6 +17631,7 @@ msgstr "Réservé"
 #: model_terms:ir.ui.view,arch_db:training_management.portal_documents
 #: model_terms:ir.ui.view,arch_db:training_management.practice_portal
 #: model_terms:ir.ui.view,arch_db:training_management.tutoring_home
+#: model_terms:ir.ui.view,arch_db:training_management.portal_learning_tutor
 msgid "Breadcrumb"
 msgstr "Fil d’Ariane"
 
@@ -17710,6 +17652,7 @@ msgstr "Confirmée · annulable sans perdre la réservation jusqu’au"
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.tutoring_slots
+#: model_terms:ir.ui.view,arch_db:training_management.portal_learning_tutor
 msgid "Good to know"
 msgstr "Bon à savoir"
 
@@ -18361,6 +18304,9 @@ msgstr "Seuil :"
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
+#. odoo-python
+#: code:addons/training_management/controllers/courses_page.py:0
+#: model_terms:ir.ui.view,arch_db:training_management.portal_learning_tutor
 msgid "To correct"
 msgstr "À corriger"
 
@@ -18515,3 +18461,167 @@ msgstr "Points donnés par le formateur à chaque question ouverte."
 #: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
 msgid "result validated"
 msgstr "résultat validé"
+
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/controllers/courses_page.py:0
+#, python-format
+msgid "%(complete)s / %(required)s required activities"
+msgstr "%(complete)s / %(required)s activités obligatoires"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/controllers/courses_page.py:0
+#, python-format
+msgid "%(count)s question(s)"
+msgstr "%(count)s question(s)"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/controllers/courses_page.py:0
+#, python-format
+msgid "%(count)s to correct"
+msgstr "%(count)s à corriger"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/controllers/courses_page.py:0
+#: model_terms:ir.ui.view,arch_db:training_management.portal_learning_tutor
+msgid "Answer"
+msgstr "Répondre"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/controllers/courses_page.py:0
+msgid "Answer %s"
+msgstr "Répondre à %s"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/controllers/courses_page.py:0
+msgid "Correct"
+msgstr "Corriger"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/controllers/courses_page.py:0
+#, python-format
+msgid "Correct %(count)s submissions of %(name)s"
+msgstr "Corriger %(count)s remises de %(name)s"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/controllers/courses_page.py:0
+msgid "Correct the submission of %s"
+msgstr "Corriger la remise de %s"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/controllers/courses_page.py:0
+#: model_terms:ir.ui.view,arch_db:training_management.portal_learning_tutor
+msgid "Question"
+msgstr "Question"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/controllers/courses_page.py:0
+#: model_terms:ir.ui.view,arch_db:training_management.portal_learning_tutor
+msgid "Up to date"
+msgstr "À jour"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/controllers/courses_page.py:0
+msgid "last submission: %s"
+msgstr "dernière remise : %s"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_learning_tutor
+msgid "<span class=\"o_training_course_tag o_training_course_tag_trainer\">I am tutoring</span>"
+msgstr "<span class=\"o_training_course_tag o_training_course_tag_trainer\">J'accompagne</span>"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_learning_tutor
+msgid "Back to my courses"
+msgstr "Retour à mes formations"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_learning_tutor
+msgid "Exchanges"
+msgstr "Échanges"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_learning_tutor
+msgid "No exchange yet."
+msgstr "Aucun échange pour le moment."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_learning_tutor
+msgid "No learning activity is configured."
+msgstr "Aucune activité n’est configurée."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_learning_tutor
+msgid "Not started"
+msgstr "Non commencée"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_learning_tutor
+msgid "Only the participant and the tutor read these exchanges. Each correction is kept; a new submission creates a new version."
+msgstr "Seuls le participant et son tuteur lisent ces échanges. Chaque correction est conservée ; une nouvelle remise crée une nouvelle version."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_learning_tutor
+msgid "Send the answer"
+msgstr "Envoyer la réponse"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_learning_tutor
+msgid "Submission"
+msgstr "Remise"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_learning_tutor
+msgid "Submitted on"
+msgstr "Remise le"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_learning_tutor
+msgid "To correct ·"
+msgstr "À corriger ·"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_learning_tutor
+msgid "To handle"
+msgstr "À traiter"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_learning_tutor
+msgid "Your answer"
+msgstr "Votre réponse"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_learning_tutor
+msgid "question(s)"
+msgstr "question(s)"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_learning_tutor
+msgid "required activities completed"
+msgstr "activités obligatoires terminées"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_learning_tutor
+msgid "to correct"
+msgstr "à corriger"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_learning_work_form
+msgid "Corrected file (optional)"
+msgstr "Fichier corrigé (facultatif)"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_learning_work_form
+msgid "Your feedback <span class=\"small fw-normal\">visible to the participant</span>"
+msgstr "Votre retour <span class=\"small fw-normal\">visible par le participant</span>"

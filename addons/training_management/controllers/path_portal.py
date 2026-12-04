@@ -1,7 +1,6 @@
 """Read-only path navigation in the native authenticated participant portal."""
 
 from odoo import http
-from odoo.addons.portal.controllers.portal import pager as portal_pager
 from odoo.http import request
 
 from .material_portal import TrainingParticipantPortal
@@ -16,14 +15,8 @@ class TrainingPathPortal(http.Controller):
         methods=["GET"],
     )
     def paths(self, page=1, **kwargs):
-        rows = request.env["training.path.portal"]._rows()
-        pager = portal_pager(url="/my/training-paths", total=len(rows), page=page, step=20)
-        return TrainingParticipantPortal._private(
-            request.render(
-                "training_management.portal_training_paths",
-                {"paths": rows[pager["offset"] : pager["offset"] + 20], "pager": pager},
-            )
-        )
+        # « My courses » lists every path in its « My learning paths » block.
+        return request.redirect("/my/trainings#courses_paths", code=303)
 
     @http.route("/my/training-paths/<int:path_id>", type="http", auth="user", website=True, methods=["GET"])
     def path(self, path_id, **kwargs):

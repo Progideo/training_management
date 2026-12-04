@@ -1,7 +1,6 @@
 from urllib.parse import urlencode
 
-from odoo import fields, http
-from odoo.addons.portal.controllers.portal import pager as portal_pager
+from odoo import http
 from odoo.http import request
 from odoo.tools.misc import format_datetime
 
@@ -18,27 +17,8 @@ class TrainingTrainerPortal(http.Controller):
         methods=["GET"],
     )
     def sessions(self, page=1, filterby="upcoming", **kwargs):
-        filterby = filterby if filterby in ("upcoming", "past", "all") else "upcoming"
-        domain = self._session_domain()
-        if filterby != "all":
-            domain.append(("end_at", ">=" if filterby == "upcoming" else "<", fields.Datetime.now()))
-        # Both count and page use the same narrow, server-built authorization
-        # domain. No unrestricted recordset is returned to the template.
-        sessions = request.env["training.session"].sudo()
-        pager = portal_pager(
-            url="/my/training-sessions",
-            total=sessions.search_count(domain),
-            page=page,
-            step=40,
-            url_args={"filterby": filterby, "page": page},
-        )
-        records = sessions.search(domain, limit=40, offset=pager["offset"])
-        return TrainingParticipantPortal._private(
-            request.render(
-                "training_management.portal_trainer_sessions",
-                {"sessions": self._session_rows(records), "pager": pager, "filterby": filterby, "page": page},
-            )
-        )
+        # « My courses » lists the sessions led and, below, the finished trainings.
+        return request.redirect("/my/trainings#courses_sessions", code=303)
 
     @http.route("/my/training-sessions/<int:session_id>", type="http", auth="user", website=True, methods=["GET"])
     def session(self, session_id, filterby="upcoming", page=1, **kwargs):
@@ -53,12 +33,9 @@ class TrainingTrainerPortal(http.Controller):
         if not records:
             raise request.not_found()
         # One screen per training for the trainer: the follow-up dashboard, when it is authorized.
-        # Opened from the session list (its filter in the address), the session detail stays.
-        if "filterby" not in request.httprequest.args and any(
-            d["id"] == records.delivery_id.id for d in request.env["training.dashboard.service"]._deliveries()
-        ):
+        if any(d["id"] == records.delivery_id.id for d in request.env["training.dashboard.service"]._deliveries()):
             return TrainingParticipantPortal._private(
-                request.redirect(f"/my/training-dashboard/{records.delivery_id.id}")
+                request.redirect(f"/my/training-dashboard/{records.delivery_id.id}#session-{records.id}")
             )
         return TrainingParticipantPortal._private(
             request.render(

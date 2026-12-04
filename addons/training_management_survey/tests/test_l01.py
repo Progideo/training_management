@@ -51,7 +51,8 @@ class TestLaunchAcceptance(EvaluationCase, ExamCase, HttpCase):
             ("/formations/orientation", "Diagnostic d’orientation"),
             (f"/formations/orientation/{survey.id}", "Diagnostic d’orientation"),
             ("/my/trainings", "Mes formations"),
-            ("/my/training-paths", "Mes parcours"),
+            # The former list of paths leads to « My courses ».
+            ("/my/training-paths", "Mes formations"),
             ("/my/training-practice", "Mes plans de mise en pratique"),
             ("/my/training-bookings", "Réservations de tutorat"),
             ("/my/training-publications", "Demandes de publication"),

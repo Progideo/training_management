@@ -62,7 +62,7 @@
                 <!-- One screen per training for the people who run or follow it. -->
                 <section class="o_training_page_banner">
                     <div class="container py-4">
-                        <nav aria-label="Training navigation" class="mb-2 o_not_editable small"><a href="/my/trainings">My courses</a> / <a href="/my/training-dashboard">Assigned deliveries</a></nav>
+                        <nav aria-label="Training navigation" class="mb-2 o_not_editable small"><a href="/my/trainings">My courses</a></nav>
                         <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
                             <span t-if="view['instructor'] or (view['trainer'] and not view['supervisor'])" class="o_training_course_tag o_training_course_tag_trainer">I lead</span>
                             <span t-elif="view['supervisor']" class="o_training_course_tag o_training_course_tag_trainer">I supervise</span>
@@ -158,7 +158,7 @@
                                     <table class="table align-middle o_training_agenda">
                                         <thead><tr><th scope="col">Session</th><th scope="col">Place</th><th scope="col">Half-days</th></tr></thead>
                                         <tbody>
-                                            <tr t-foreach="view['agenda']" t-as="session">
+                                            <tr t-foreach="view['agenda']" t-as="session" t-att-id="'session-%s' % session['id']">
                                                 <td><strong t-out="session['name']"/><div class="small"><t t-out="session['day']"/> · <t t-out="session['hours']"/></div></td>
                                                 <td t-out="session['location']"/>
                                                 <td>
@@ -293,7 +293,7 @@
                             <section t-if="view['trainer'] and view['meeting_url']" id="training-classroom" class="o_training_courses_block">
                                 <h2 class="h5">Virtual classroom</h2>
                                 <p class="small mb-2">Available to the trainer at any time.</p>
-                                <a t-att-href="view['meeting_url']" rel="noopener noreferrer" class="btn btn-primary rounded-0">Join the virtual classroom</a>
+                                <a t-att-href="view['meeting_url']" target="_blank" rel="noopener noreferrer" class="btn btn-primary rounded-0">Join the virtual classroom</a>
                             </section>
                             <section t-if="not view['trainer'] and view['trainer_names']" id="training-trainer" class="o_training_courses_block">
                                 <h2 class="h5">Trainer</h2>

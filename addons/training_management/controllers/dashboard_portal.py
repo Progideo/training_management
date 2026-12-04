@@ -15,12 +15,8 @@ PAGE_STEP = 20
 class DashboardPortal(http.Controller):
     @http.route("/my/training-dashboard", type="http", auth="user", website=True, methods=["GET"])
     def deliveries(self, **kwargs):
-        return TrainingParticipantPortal._private(
-            request.render(
-                "training_management.portal_dashboard_deliveries",
-                {"deliveries": request.env["training.dashboard.service"]._deliveries()},
-            )
-        )
+        # « My courses » lists the trainings led and supervised, each opening its dashboard.
+        return request.redirect("/my/trainings", code=303)
 
     @http.route(
         ["/my/training-dashboard/<int:delivery_id>", "/my/training-dashboard/<int:delivery_id>/page/<int:page>"],

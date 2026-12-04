@@ -178,7 +178,11 @@ class TestTrainingNavigation(AttendanceCase, HttpCase):
         self.assertTrue(home.xpath("//a[@href='/my/trainings']"))
         self.assertFalse(home.xpath("//a[@href='/my/training-tutoring']"))
         hub = html.fromstring(self.url_open("/my/trainings").content)
-        self.assertTrue(hub.xpath("//a[@href='/my/training-tutoring']"))
+        # « I am tutoring » lists each participant followed, each opening the tutoring page.
+        self.assertTrue(hub.xpath("//section[@id='courses_tutoring']//a[starts-with(@href, '/my/training-tutoring/')]"))
+        response = self.url_open("/my/training-tutoring", allow_redirects=False)
+        self.assertEqual(response.status_code, 303)
+        self.assertTrue(response.headers["Location"].endswith("/my/trainings#courses_tutoring"))
         self.assertTrue(hub.xpath("//a[@href='/my/company-trainings']"))
         self.assertFalse(hub.xpath("//a[@href='/my/training-sessions']"))
         # Participant pages are linked from each training page, no longer from « My courses ».

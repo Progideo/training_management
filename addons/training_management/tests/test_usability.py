@@ -23,16 +23,14 @@ class TestUsability(AttendanceCase, HttpCase):
         self.assertTrue(self.env["training.portal.navigation"].with_user(self.portal_b)._links()["sessions"])
         self.assertEqual(self.service(self.portal_b)._session(session.id), session)
         self.authenticate(self.portal_b.login, self.portal_b.login)
-        home = html.fromstring(self.url_open("/my/trainings").content)
-        self.assertTrue(home.xpath("//a[@href='/my/training-sessions']"))
         with patch("odoo.fields.Datetime.now", return_value=session.end_at + timedelta(hours=1)):
-            response = self.url_open("/my/training-sessions?filterby=past")
-            self.assertEqual(response.status_code, 200)
-            tree = html.fromstring(response.content)
-            links = tree.xpath(f"//a[starts-with(@href, '/my/training-sessions/{session.id}?')]/@href")
-            self.assertEqual(len(links), 1)
-            detail = html.fromstring(self.url_open(links[0]).content)
-            self.assertTrue(detail.xpath("//a[contains(@href, 'filterby=past') and contains(@href, '/attendance?')]"))
+            # Once its sessions are over, the training stays in « I am teaching », towards its dashboard.
+            home = html.fromstring(self.url_open("/my/trainings").content)
+            links = home.xpath(f"//section[@id='courses_sessions']//a[@href='/my/training-dashboard/{delivery.id}']")
+            self.assertTrue(links)
+            dashboard = html.fromstring(self.url_open(f"/my/training-dashboard/{delivery.id}").content)
+            self.assertTrue(dashboard.xpath(f"//tr[@id='session-{session.id}']"))
+            self.assertTrue(dashboard.xpath(f"//a[@href='/my/training-dashboard/{delivery.id}/attendance']"))
         with self.assertRaises(AccessError):
             self.service(self.portal)._session(session.id)
         delivery.action_close(reason="Fictional completed review")
