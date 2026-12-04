@@ -143,6 +143,19 @@ interactif, commun aux deux dépôts (`training_interactive`).
 - **Mise en pratique** : actions à faire d'abord, puis réalisées, puis closes ;
   états « en attente du retour du formateur » / « retour reçu ».
 
+## Formateur et tuteur, pages en doublon (décisions du 4 décembre 2026)
+
+- Les listes « Mes séances », « Tableaux de suivi », « Mes parcours » (TM et
+  eLearning) et « Mes cours autonomes » renvoient au bloc correspondant de
+  « Mes formations » (côté eLearning, seulement si Training Management est installé).
+- « J'anime » : séances à venir, puis formations terminées vers leur tableau de
+  suivi. Une séance ouvre le tableau de suivi de sa formation, sur sa ligne.
+- Tuteur : bloc « J'accompagne » (une ligne par participant : à corriger,
+  question, à jour) et éléments dans « À faire ». Page d'un participant : « À
+  traiter » (remises à corriger avec décision Validé / À reprendre, retour et
+  fichier corrigé ; questions), activités et progression, fil des échanges.
+  « Mes accompagnements » renvoie au bloc.
+
 ## Recette courte
 
 1. Examen : une question QCM avec et une sans points partiels ; cocher une bonne
@@ -166,3 +179,7 @@ interactif, commun aux deux dépôts (`training_interactive`).
    non noté, réviser avec motif ; ouvrir un positionnement remis (« Vu »). Réserver puis
    annuler un tutorat ; déclarer une action de mise en pratique ; télécharger
    une attestation.
+8. Formateur : ouvrir une séance de « J'anime » (tableau de suivi sur la ligne de
+   la séance), une formation terminée ; anciennes adresses de listes redirigées.
+   Tuteur : corriger une remise (À reprendre puis Validé), répondre à une question,
+   vérifier « J'accompagne » et « À faire ».

@@ -6,6 +6,8 @@ Modules add their own sections or actions by overriding ``_courses_todo`` or
 ``_courses_values`` in a subclass of the participant portal controller.
 """
 
+import re
+
 from odoo import fields
 from odoo.exceptions import AccessError
 from odoo.http import request
@@ -74,22 +76,7 @@ class TrainingCoursesMixin:
         paths = [self._course_path_row(path) for path in env["training.path.portal"]._rows()]
         paths += contributions._path_rows()
         links = env["training.portal.navigation"]._links()
-        tutoring = (
-            [
-                {
-                    "label": env._("Tutoring"),
-                    "kind": "upcoming",
-                    "name": env._("Participants I follow"),
-                    "detail": "",
-                    "url": "/my/training-tutoring",
-                    "button": env._("Open page"),
-                    "primary": False,
-                    "progress": False,
-                }
-            ]
-            if links.get("tutoring")
-            else []
-        )
+        tutoring = self._course_tutoring_rows() if links.get("tutoring") else []
         upcoming = [row for row in trainings if row["next_at"]]
         return {
             "todo": todo,
@@ -329,6 +316,106 @@ class TrainingCoursesMixin:
             )
         return rows + self._course_led_done_rows(now)
 
+    def _tutoring_overviews(self):
+        """Participants followed as tutor, with what waits for the tutor (cached for the request)."""
+        cache = getattr(request, "_training_tutoring_overviews", None)
+        if cache is not None:
+            return cache
+        from .learning_portal import learning_values, tutor_overview  # noqa: PLC0415
+
+        rows = []
+        for enrollment in request.env["training.learning.service"]._tutored_enrollments()[:50]:
+            learning = learning_values(enrollment, dt_format="d MMM")
+            overview = tutor_overview(learning)
+            submissions = [e for e in learning["entries"] if e["kind"] == "submission"]
+            rows.append(
+                {
+                    "enrollment": enrollment,
+                    "learning": learning,
+                    "to_review": len(overview["to_review"]),
+                    "questions": overview["questions"],
+                    "last_submission": submissions[0]["date"] if submissions else False,
+                }
+            )
+        request._training_tutoring_overviews = rows
+        return rows
+
+    def _course_tutoring_rows(self):
+        env = request.env
+        rows = []
+        for item in self._tutoring_overviews():
+            enrollment, learning = item["enrollment"], item["learning"]
+            if item["to_review"]:
+                label, kind = env._("%(count)s to correct", count=item["to_review"]), "regularize"
+            elif item["questions"]:
+                label, kind = env._("%(count)s question(s)", count=len(item["questions"])), "upcoming"
+            else:
+                label, kind = env._("Up to date"), "done"
+            detail = [self._delivery_title(enrollment.delivery_id)]
+            if learning["required"]:
+                detail.append(
+                    env._(
+                        "%(complete)s / %(required)s required activities",
+                        complete=learning["complete"],
+                        required=learning["required"],
+                    )
+                )
+            if item["last_submission"]:
+                detail.append(env._("last submission: %s", item["last_submission"]))
+            rows.append(
+                {
+                    "label": label,
+                    "kind": kind,
+                    "name": enrollment.participant_id.name,
+                    "detail": " · ".join(detail),
+                    "url": f"/my/training-tutoring/{enrollment.id}",
+                    "button": env._("Open page"),
+                    "primary": bool(item["to_review"] or item["questions"]),
+                    "progress": False,
+                    "order": 0 if item["to_review"] else 1 if item["questions"] else 2,
+                }
+            )
+        return sorted(rows, key=lambda row: (row["order"], row["name"]))
+
+    def _todo_tutoring(self, now):
+        env = request.env
+        items = []
+        for item in self._tutoring_overviews():
+            enrollment = item["enrollment"]
+            url = f"/my/training-tutoring/{enrollment.id}"
+            name = enrollment.participant_id.name
+            if item["to_review"]:
+                items.append(
+                    {
+                        "role": "trainer",
+                        "tag": env._("To correct"),
+                        "urgent": False,
+                        "title": env._("Correct %(count)s submissions of %(name)s", count=item["to_review"], name=name)
+                        if item["to_review"] > 1
+                        else env._("Correct the submission of %s", name),
+                        "detail": self._delivery_title(enrollment.delivery_id),
+                        "url": url,
+                        "button": env._("Correct"),
+                        "sort": now,
+                    }
+                )
+            if item["questions"]:
+                question = item["questions"][-1]
+                body = re.sub(r"<[^>]+>", " ", str(question["body"] or "")).strip()
+                items.append(
+                    {
+                        "role": "trainer",
+                        "tag": env._("Question"),
+                        "urgent": False,
+                        "title": env._("Answer %s", name),
+                        "detail": "« %s »" % (body[:117] + "…" if len(body) > 120 else body),
+                        "url": f"{url}#learning-entry-{question['id']}",
+                        "button": env._("Answer"),
+                        "sort": now,
+                    }
+                )
+        return items
+
     def _course_led_done_rows(self, now):
         """Trainings whose sessions are all over: the way back to their follow-up dashboard."""
         from .trainer_portal import TrainingTrainerPortal  # noqa: PLC0415
@@ -384,6 +471,7 @@ class TrainingCoursesMixin:
             + self._todo_attendance_review(now)
             + self._todo_evaluations(enrollments, now)
             + self._todo_practice(now)
+            + self._todo_tutoring(now)
         )
 
     def _todo_attendance(self, enrollments, now):

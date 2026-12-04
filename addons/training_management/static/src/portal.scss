@@ -392,3 +392,17 @@ body[class*="o_training_management"] {
 
 // Headings that receive focus by script (recap, feedback) need no focus ring.
 .o_tm_eval [tabindex="-1"]:focus { outline: none; }
+
+// Tutor: one participant followed, what to handle first.
+.o_training_tutor_page {
+    .o_training_tutor_kicker { letter-spacing: .08em; color: var(--dark, #0b2545); font-weight: 800; }
+    .o_training_tutor_quote { padding: .65rem .9rem; border-left: 4px solid #d5deea; background: #f7f9fc; }
+    .o_training_tutor_quote > :last-child { margin-bottom: 0; }
+    .o_training_tutor_choice {
+        display: flex; gap: .5rem; align-items: center; padding: .5rem .9rem; border: 2px solid #d5deea; font-weight: 600;
+        &:has(input:checked) { border-color: var(--dark, #0b2545); background: #eaf0f7; }
+    }
+    .o_training_tutor_activities > li + li, .o_training_tutor_history > li + li { border-top: 1px solid #e3e8ef; }
+    .o_training_tutor_history > li { padding-top: .5rem; }
+    details > summary { display: none; }
+}

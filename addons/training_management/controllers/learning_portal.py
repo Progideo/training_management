@@ -3,16 +3,16 @@
 from uuid import uuid4
 
 from odoo import http
-from odoo.addons.portal.controllers.portal import pager as portal_pager
 from odoo.exceptions import AccessError, MissingError, ValidationError
 from odoo.http import request
 from odoo.tools.misc import format_datetime
 
+from .courses_page import TrainingCoursesMixin
 from .material_portal import TrainingParticipantPortal
 from ..models.training_learning_service import MAX_LEARNING_UPLOAD_SIZE
 
 
-def learning_values(enrollment):
+def learning_values(enrollment, dt_format="medium"):
     service = request.env["training.learning.service"]
     rows = service._rows(enrollment)
     for row in rows:
@@ -41,7 +41,7 @@ def learning_values(enrollment):
             else False
         )
         entry["date"] = format_datetime(
-            request.env, entry["date"], tz=request.env.user.tz or enrollment.delivery_id.timezone
+            request.env, entry["date"], tz=request.env.user.tz or enrollment.delivery_id.timezone, dt_format=dt_format
         )
     return {
         "id": enrollment.id,
@@ -59,6 +59,21 @@ def learning_values(enrollment):
     }
 
 
+def tutor_overview(learning):
+    """What waits for the tutor: submissions to correct and questions without answer."""
+    answered = {entry["parent"] for entry in learning["entries"] if entry["kind"] == "answer"}
+    return {
+        "to_review": [
+            entry
+            for entry in learning["entries"]
+            if entry["review_activity"] and entry["review_activity"]["state"] == "submitted"
+        ],
+        "questions": [
+            entry for entry in learning["entries"] if entry["kind"] == "question" and entry["id"] not in answered
+        ],
+    }
+
+
 class LearningPortal(http.Controller):
     @http.route(
         ["/my/training-tutoring", "/my/training-tutoring/page/<int:page>"],
@@ -68,15 +83,8 @@ class LearningPortal(http.Controller):
         methods=["GET"],
     )
     def tutoring(self, page=1, **kwargs):
-        enrollments = request.env["training.learning.service"]._tutored_enrollments()
-        pager = portal_pager(url="/my/training-tutoring", total=len(enrollments), page=page, step=40)
-        rows = [
-            {"id": e.id, "participant": e.participant_id.name, "name": e.delivery_id.name}
-            for e in enrollments[pager["offset"] : pager["offset"] + 40]
-        ]
-        return TrainingParticipantPortal._private(
-            request.render("training_management.portal_learning_tutoring", {"enrollments": rows, "pager": pager})
-        )
+        # « My courses » lists each participant followed in its « I am tutoring » block.
+        return request.redirect("/my/trainings#courses_tutoring", code=303)
 
     @http.route("/my/training-tutoring/<int:enrollment_id>", type="http", auth="user", website=True, methods=["GET"])
     def tutoring_detail(self, enrollment_id, **kwargs):
@@ -84,15 +92,18 @@ class LearningPortal(http.Controller):
             enrollment = request.env["training.learning.service"]._enrollment(enrollment_id, tutor=True)
         except (AccessError, MissingError):
             raise request.not_found() from None
+        learning = learning_values(enrollment, dt_format="d MMM, HH:mm")
         return TrainingParticipantPortal._private(
             request.render(
                 "training_management.portal_learning_tutor",
-                {
-                    "participant": enrollment.participant_id.name,
-                    "name": enrollment.delivery_id.name,
-                    "learning": learning_values(enrollment),
-                    "is_tutor": True,
-                },
+                dict(
+                    tutor_overview(learning),
+                    participant=enrollment.participant_id.name,
+                    name=enrollment.delivery_id.name,
+                    training_title=TrainingCoursesMixin._delivery_title(enrollment.delivery_id),
+                    learning=learning,
+                    is_tutor=True,
+                ),
             )
         )
 

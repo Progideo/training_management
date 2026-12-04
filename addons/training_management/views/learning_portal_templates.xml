@@ -11,19 +11,103 @@
         <xpath expr="//t[@t-call='training_management.portal_materials']" position="after"><t/></xpath>
     </template>
     <template id="portal_learning_tutoring" name="My Tutoring Assignments">
-        <t t-call="portal.portal_layout" additional_title.translate="My Tutoring Assignments">
-            <t t-call="training_management.portal_training_navigation"/>
-            <h1>My tutoring assignments</h1>
-            <p t-if="not enrollments">No current tutoring assignment.</p>
-            <ul class="list-group">
-                <li class="list-group-item" t-foreach="enrollments" t-as="e"><a t-att-href="'/my/training-tutoring/%s' % e['id']"><t t-out="e['participant']"/> — <t t-out="e['name']"/></a></li>
-            </ul>
-            <t t-call="portal.pager"/>
-        </t>
+        <!-- Kept for updates: « My courses » lists the participants followed (I am tutoring). -->
+        <t t-call="website.layout"/>
     </template>
     <template id="portal_learning_tutor" name="Private Tutoring Details">
-        <t t-call="portal.portal_layout" additional_title.translate="Private Tutoring Details"><t t-call="training_management.portal_training_navigation"/><a href="/my/training-tutoring">My tutoring assignments</a>
-            <h1 t-out="participant"/><p t-out="name"/><t t-call="training_management.portal_learning_content"/>
+        <t t-call="website.layout" additional_title="participant">
+            <div id="wrap" class="o_training_courses o_training_page o_training_tutor_page">
+                <section class="o_training_page_banner">
+                    <div class="container py-4 d-flex flex-wrap gap-4 align-items-end">
+                        <div class="d-flex flex-column gap-2" style="flex: 1 1 32rem">
+                            <nav aria-label="Breadcrumb" class="small o_not_editable"><a href="/my/trainings">My courses</a> / <a href="/my/trainings#courses_tutoring">I am tutoring</a> / <t t-out="participant"/></nav>
+                            <div class="d-flex flex-wrap gap-2">
+                                <span class="o_training_course_tag o_training_course_tag_trainer">I am tutoring</span>
+                                <span t-if="to_review" class="o_training_course_tag o_training_course_tag_regularize"><t t-out="len(to_review)"/> to correct</span>
+                                <span t-if="questions" class="o_training_course_tag o_training_course_tag_upcoming"><t t-out="len(questions)"/> question(s)</span>
+                                <span t-if="not to_review and not questions" class="o_training_course_tag o_training_course_tag_done">Up to date</span>
+                            </div>
+                            <h1 class="mb-0" t-out="participant"/>
+                            <p class="mb-0"><t t-out="training_title"/><t t-if="name and name != training_title"> · <t t-out="name"/></t></p>
+                        </div>
+                        <div t-if="learning['required']" class="o_training_tutor_progress bg-white p-3 d-flex flex-column gap-2" style="flex: 0 1 18rem">
+                            <strong>Progress</strong>
+                            <progress t-attf-value="#{learning['complete']}" t-att-max="learning['required']" class="w-100" aria-label="Required activities completed"/>
+                            <span class="small"><t t-out="learning['complete']"/> / <t t-out="learning['required']"/> required activities completed</span>
+                        </div>
+                    </div>
+                </section>
+                <div class="container py-4">
+                    <div class="row g-4">
+                        <div class="col-lg-8 d-flex flex-column gap-4">
+                            <div t-if="learning['error']" id="learning-feedback" class="alert alert-danger rounded-0 mb-0" role="alert" tabindex="-1" autofocus="autofocus" t-out="learning['error']"/>
+                            <h2 t-if="to_review or questions" class="h6 text-uppercase mb-0 o_training_tutor_kicker">To handle</h2>
+                            <section t-foreach="to_review" t-as="entry" t-att-id="'learning-entry-%s' % entry['id']" class="o_training_courses_block o_training_courses_block_main d-flex flex-column gap-3" t-attf-aria-labelledby="review-#{entry['id']}" style="scroll-margin-top:5rem">
+                                <h2 t-attf-id="review-#{entry['id']}" class="h4">To correct · <t t-out="entry['activity']"/></h2>
+                                <p class="small mb-0">Submitted on <t t-out="entry['date']"/></p>
+                                <div class="o_training_tutor_quote text-break" t-out="entry['body']"/>
+                                <a t-if="entry['file_url']" t-att-href="entry['file_url']" class="align-self-start" t-out="entry['filename']"/>
+                                <t t-call="training_management.portal_learning_work_form" a="entry['review_activity']" learning="learning" learning_action="'/my/training-tutoring/%s/learning' % learning['id']" is_tutor="True"/>
+                            </section>
+                            <section t-foreach="questions" t-as="entry" t-att-id="'learning-entry-%s' % entry['id']" class="o_training_courses_block d-flex flex-column gap-3" t-attf-aria-labelledby="question-#{entry['id']}" style="scroll-margin-top:5rem">
+                                <h2 t-attf-id="question-#{entry['id']}" class="h4">Question<t t-if="entry['activity']"> · <t t-out="entry['activity']"/></t></h2>
+                                <p class="small mb-0"><t t-out="entry['author']"/> · <t t-out="entry['date']"/></p>
+                                <div class="o_training_tutor_quote text-break" t-out="entry['body']"/>
+                                <a t-if="entry['file_url']" t-att-href="entry['file_url']" class="align-self-start" t-out="entry['filename']"/>
+                                <form t-att-action="'/my/training-tutoring/%s/learning' % learning['id']" method="post" enctype="multipart/form-data" class="d-flex flex-column gap-2">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/><input type="hidden" name="kind" value="answer"/>
+                                    <input type="hidden" name="activity_id" t-att-value="entry['activity_id'] or ''"/><input type="hidden" name="parent_id" t-att-value="entry['id']"/><input type="hidden" name="request_key" t-att-value="entry['key']"/>
+                                    <label class="form-label fw-bold mb-0" t-att-for="'reply-%s' % entry['id']">Your answer</label>
+                                    <textarea required="required" name="body" class="form-control rounded-0" rows="3" t-att-id="'reply-%s' % entry['id']"/>
+                                    <label class="form-label mb-0" t-att-for="'reply-file-%s' % entry['id']">Private file (optional)</label>
+                                    <input type="file" class="form-control rounded-0" name="file" t-att-id="'reply-file-%s' % entry['id']"/>
+                                    <button class="btn btn-primary rounded-0 align-self-start" type="submit">Send the answer</button>
+                                </form>
+                            </section>
+                            <section id="training-activities" class="o_training_courses_block" aria-labelledby="tutor-activities-title">
+                                <h2 id="tutor-activities-title" class="h4">Activities and progress</h2>
+                                <p t-if="not learning['activities']" class="mb-0">No learning activity is configured.</p>
+                                <ul class="list-unstyled mb-0 o_training_tutor_activities">
+                                    <li t-foreach="learning['activities']" t-as="a" t-att-id="'learning-activity-%s' % a['id']" class="d-flex flex-wrap justify-content-between align-items-center gap-2 py-2">
+                                        <div>
+                                            <strong t-out="a['name']"/>
+                                            <div class="small"><t t-out="a['criterion_label']"/> · <t t-if="a['optional']">Optional</t><t t-else="">Required</t></div>
+                                        </div>
+                                        <span t-if="a['state'] == 'submitted'" class="o_training_course_tag o_training_course_tag_regularize">To correct</span>
+                                        <span t-elif="a['state'] == 'changes'" class="o_training_course_tag o_training_course_tag_regularize">Changes Requested</span>
+                                        <span t-elif="a['complete']" class="o_training_course_tag o_training_course_tag_done">Finished</span>
+                                        <span t-else="" class="o_training_course_tag o_training_course_tag_upcoming">Not started</span>
+                                    </li>
+                                </ul>
+                            </section>
+                        </div>
+                        <aside class="col-lg-4 d-flex flex-column gap-4">
+                            <section class="o_training_courses_block" aria-labelledby="tutor-history-title">
+                                <h2 id="tutor-history-title" class="h5">Exchanges</h2>
+                                <p t-if="not learning['entries']" class="small mb-0">No exchange yet.</p>
+                                <ol class="list-unstyled mb-0 d-flex flex-column gap-2 small o_training_tutor_history">
+                                    <li t-foreach="learning['entries']" t-as="entry" t-att-id="None if entry in to_review or entry in questions else 'learning-entry-%s' % entry['id']" style="scroll-margin-top:5rem">
+                                        <strong t-out="entry['date']"/> · <t t-out="entry['author']"/>
+                                        <div>
+                                            <t t-if="entry['kind'] == 'submission'">Submission</t>
+                                            <t t-elif="entry['kind'] == 'correction'"><t t-if="entry['decision'] == 'accepted'">Validated</t><t t-else="">Changes Requested</t></t>
+                                            <t t-elif="entry['kind'] == 'question'">Question</t>
+                                            <t t-else="">Answer</t>
+                                            <t t-if="entry['activity']"> · <t t-out="entry['activity']"/></t>
+                                        </div>
+                                        <a t-if="entry['file_url'] and entry not in to_review and entry not in questions" t-att-href="entry['file_url']" t-out="entry['filename']"/>
+                                    </li>
+                                </ol>
+                            </section>
+                            <section class="o_training_courses_block" aria-labelledby="tutor-good-title">
+                                <h2 id="tutor-good-title" class="h5">Good to know</h2>
+                                <p class="small mb-0">Only the participant and the tutor read these exchanges. Each correction is kept; a new submission creates a new version.</p>
+                            </section>
+                            <a href="/my/trainings#courses_tutoring" class="btn btn-outline-primary rounded-0 align-self-start">Back to my courses</a>
+                        </aside>
+                    </div>
+                </div>
+            </div>
         </t>
     </template>
     <template id="portal_learning_content" name="Learning and Private Help">
@@ -98,10 +182,14 @@
             <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/><input type="hidden" name="kind" t-att-value="'correction' if is_tutor else 'submission'"/>
             <input type="hidden" name="activity_id" t-att-value="a['id']"/><input type="hidden" name="parent_id" t-att-value="a['latest_submission'] or ''"/>
             <input type="hidden" name="revision" t-att-value="a['revision']"/><input type="hidden" name="request_key" t-att-value="a['key']"/>
-            <label class="form-label" t-att-for="'work-%s' % a['id']"><t t-if="is_tutor">Correction or validation</t><t t-else="">Exercise submission</t></label>
+            <fieldset t-if="is_tutor" class="d-flex flex-wrap gap-2 mb-3">
+                <legend class="h6">Decision</legend>
+                <label class="o_training_tutor_choice"><input type="radio" name="decision" value="accepted" required="required"/> Validated</label>
+                <label class="o_training_tutor_choice"><input type="radio" name="decision" value="changes"/> Changes Requested</label>
+            </fieldset>
+            <label class="form-label" t-att-for="'work-%s' % a['id']"><t t-if="is_tutor">Your feedback <span class="small fw-normal">visible to the participant</span></t><t t-else="">Exercise submission</t></label>
             <textarea class="form-control" name="body" t-att-id="'work-%s' % a['id']" rows="3"><t t-out="learning['draft'] if learning['draft_activity'] == a['id'] else ''"/></textarea>
-            <label class="form-label mt-2" t-att-for="'file-%s' % a['id']">Private file (optional)</label><input type="file" name="file" class="form-control" t-att-id="'file-%s' % a['id']"/>
-            <t t-if="is_tutor"><label class="form-label mt-2" t-att-for="'decision-%s' % a['id']">Review status</label><select required="required" class="form-select" name="decision" t-att-id="'decision-%s' % a['id']"><option value="">Choose a status</option><option value="accepted">Accepted</option><option value="changes">Changes Requested</option></select></t>
+            <label class="form-label mt-2" t-att-for="'file-%s' % a['id']"><t t-if="is_tutor">Corrected file (optional)</t><t t-else="">Private file (optional)</t></label><input type="file" name="file" class="form-control" t-att-id="'file-%s' % a['id']"/>
             <button class="btn btn-primary mt-2" type="submit"><t t-if="is_tutor">Save correction</t><t t-elif="a['latest_submission']">Submit a new version</t><t t-else="">Exercise submission</t></button>
             </details>
         </form>

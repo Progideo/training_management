@@ -8,9 +8,10 @@ interne pour consulter ses missions autorisées.
 Préparer une séance
 -------------------
 
-#. Ouvrir l'espace formateur depuis **Mon compte**.
-#. Consulter les séances affectées à venir ; utiliser les entrées des séances
-   passées ou de la liste complète si nécessaire.
+#. Ouvrir **Mes formations** : le bloc **J'anime** liste les séances à venir,
+   puis les formations terminées.
+#. Ouvrir une séance : elle mène au tableau de suivi de sa formation, sur la
+   ligne de la séance. Le tableau liste toutes les séances, passées comprises.
 #. Vérifier programme, dates, fuseau, modalité, salle et lien distant.
 #. Consulter les participants confirmés, la synthèse de positionnement et
    les seules consignes utiles à l'animation.
@@ -40,12 +41,18 @@ se motive et garde son historique.
 Accompagner les travaux
 -----------------------
 
-#. Ouvrir **Mes accompagnements** avec sa mission de tuteur.
-#. Choisir le participant et l'activité affectés ; lire la dernière remise.
-#. Lire les fichiers autorisés et répondre dans l'échange privé prévu.
-#. Pour une validation simple, appliquer le critère annoncé par l'activité.
-#. Pour un projet avec grille, évaluer sous la dernière réponse : un niveau par
-   critère, un retour motivé, puis révision demandée ou acceptation.
+#. Dans **Mes formations**, le bloc **J'accompagne** liste chaque participant
+   suivi avec ce qui l'attend (« à corriger », « question », « à jour ») ; les
+   remises à corriger et les questions remontent aussi dans **À faire maintenant**.
+#. Ouvrir le participant : **À traiter** présente d'abord chaque remise à
+   corriger (texte, fichier), puis les questions sans réponse.
+#. Pour une remise, choisir **Validé** ou **À reprendre**, écrire le retour
+   (visible par le participant), joindre au besoin un fichier corrigé, puis
+   **Enregistrer la correction**. Pour un projet avec grille : un niveau par
+   critère et un retour motivé.
+#. Pour une question, écrire la réponse puis **Envoyer la réponse**. Le fil
+   **Échanges** garde l'historique ; **Activités et progression** donne l'état
+   de chaque activité.
 #. Vérifier le message de confirmation et la progression courante.
 
 La seule affectation à une séance ne donne pas tous les droits de tutorat.
