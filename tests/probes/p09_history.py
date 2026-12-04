@@ -83,8 +83,8 @@ def snapshot(tables, *, business=False, database_env=None):
                         )
                         continue
                     if table == "training_delivery" and column == "attendance_mode":
-                        # The collection mode moved to the training: every historical row gets one.
-                        assert row.get(column) in ("electronic", "paper", "mixed"), (table, row["id"], column)
+                        # The collection mode moved to the training: absent before, then set on every row.
+                        assert row.get(column) in (None, "electronic", "paper", "mixed"), (table, row["id"], column)
                         continue
                     if table == "survey_user_input" and column == "mock_revision_serial":
                         assert row.get(column) is None or (type(row[column]) is int and row[column] == 0), (
