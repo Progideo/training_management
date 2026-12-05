@@ -44,22 +44,44 @@
         </t>
     </template>
     <template id="session_date_subscriptions" name="My new date subscriptions">
-        <t t-call="portal.frontend_layout">
-            <div class="container py-4 o_training_public_page o_not_editable" id="wrap">
-            <h1>Mes alertes de nouvelles dates</h1>
-            <p>Ces alertes sont indépendantes de vos inscriptions et convocations. Le désabonnement prend effet aussi sur les courriels encore en attente d’envoi.</p>
-            <p t-if="not rows">Vous n’avez aucun abonnement aux nouvelles dates.</p>
-            <ul class="list-group">
-                    <li t-foreach="rows" t-as="row" class="list-group-item">
-                <p><strong t-out="row['title']"/> · <t t-out="row['operator']"/> · <t t-if="row['active']">Alerte active</t><t t-else="">Désabonné</t></p>
-                <form t-if="row['active']" method="post" t-att-action="'/my/training-date-alerts/%s/unsubscribe' % row['id']">
-                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/><button class="btn btn-outline-secondary">Me désabonner</button>
-                </form>
-                <a t-if="not row['active'] and row['subscribe_url']" t-att-href="row['subscribe_url']" class="btn btn-outline-primary">Me réabonner</a>
-            </li>
-                </ul>
-            <a class="d-inline-block mt-3" href="/formations">Catalogue</a>
-        </div>
+        <t t-call="website.layout" additional_title.translate="My new date alerts">
+            <div id="wrap" class="o_training_courses o_training_page o_training_simple_page o_not_editable">
+                <section class="o_training_page_banner">
+                    <div class="container py-4 d-flex flex-column gap-2">
+                        <nav aria-label="Breadcrumb" class="small o_not_editable"><a href="/my/trainings">My courses</a> / New date alerts</nav>
+                        <h1 class="mb-0">My new date alerts</h1>
+                        <p class="mb-0">You receive an email when a new session opens for these trainings.</p>
+                    </div>
+                </section>
+                <div class="container py-4">
+                    <div class="row g-4">
+                        <div class="col-lg-8">
+                            <section class="o_training_courses_block" aria-labelledby="alerts-title">
+                                <h2 id="alerts-title" class="h4">My alerts</h2>
+                                <p t-if="not rows" class="mb-0">You have no new date alert.</p>
+                                <ul class="list-unstyled mb-0 o_training_simple_rows">
+                                    <li t-foreach="rows" t-as="row" class="d-flex flex-wrap align-items-center gap-3 py-2">
+                                        <span t-if="row['active']" class="o_training_course_tag o_training_course_tag_done">Active alert</span>
+                                        <span t-else="" class="o_training_course_tag o_training_course_tag_company">Unsubscribed</span>
+                                        <div class="flex-grow-1 text-break" style="flex-basis: 16rem"><strong t-out="row['title']"/><div class="small" t-out="row['operator']"/></div>
+                                        <form t-if="row['active']" method="post" t-att-action="'/my/training-date-alerts/%s/unsubscribe' % row['id']">
+                                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/><button class="btn btn-outline-primary rounded-0">Unsubscribe</button>
+                                        </form>
+                                        <a t-if="not row['active'] and row['subscribe_url']" t-att-href="row['subscribe_url']" class="btn btn-outline-primary rounded-0">Subscribe again</a>
+                                    </li>
+                                </ul>
+                            </section>
+                        </div>
+                        <aside class="col-lg-4 d-flex flex-column gap-4">
+                            <section class="o_training_courses_block" aria-labelledby="alerts-good-title">
+                                <h2 id="alerts-good-title" class="h5">Good to know</h2>
+                                <p class="small mb-0">These alerts are separate from your enrollments and notices. Unsubscribing also applies to emails still waiting to be sent.</p>
+                            </section>
+                            <a href="/formations" class="btn btn-outline-primary rounded-0 align-self-start">Browse the catalogue</a>
+                        </aside>
+                    </div>
+                </div>
+            </div>
         </t>
     </template>
 

@@ -1847,6 +1847,7 @@ msgstr "Tentatives d’examen blanc"
 #. module: training_management_survey
 #: model_terms:ir.ui.view,arch_db:training_management_survey.exam_start
 #: model_terms:ir.ui.view,arch_db:training_management_survey.portal_feedback
+#: model_terms:ir.ui.view,arch_db:training_management_survey.portal_feedback_summary
 msgid "My courses"
 msgstr "Mes formations"
 
@@ -2115,3 +2116,79 @@ msgstr "Barème (points)"
 #: model:ir.model.fields,field_description:training_management_survey.field_survey_question__training_graded
 msgid "Training Graded"
 msgstr "Question ouverte notée"
+
+
+#. module: training_management_survey
+#: model_terms:ir.ui.view,arch_db:training_management_survey.portal_feedback_summary
+msgid "/ Evaluation of the training"
+msgstr "/ Évaluation de la formation"
+
+#. module: training_management_survey
+#: model_terms:ir.ui.view,arch_db:training_management_survey.portal_feedback_summary
+msgid "<span class=\"o_training_course_tag o_training_course_tag_trainer\">Evaluation of the training</span>"
+msgstr "<span class=\"o_training_course_tag o_training_course_tag_trainer\">Évaluation de la formation</span>"
+
+#. module: training_management_survey
+#: model_terms:ir.ui.view,arch_db:training_management_survey.portal_feedback_summary
+msgid "<span>answers received</span>"
+msgstr "<span>réponses reçues</span>"
+
+#. module: training_management_survey
+#: model_terms:ir.ui.view,arch_db:training_management_survey.portal_feedback_summary
+msgid "<span>invited</span>"
+msgstr "<span>invités</span>"
+
+#. module: training_management_survey
+#: model_terms:ir.ui.view,arch_db:training_management_survey.portal_feedback_summary
+msgid "<span>valid answers</span>"
+msgstr "<span>réponses valides</span>"
+
+#. module: training_management_survey
+#: model_terms:ir.ui.view,arch_db:training_management_survey.portal_feedback_summary
+msgid "Anonymous"
+msgstr "Anonyme"
+
+#. module: training_management_survey
+#: model_terms:ir.ui.view,arch_db:training_management_survey.portal_feedback_summary
+msgid "Back to my courses"
+msgstr "Retour à mes formations"
+
+#. module: training_management_survey
+#: model_terms:ir.ui.view,arch_db:training_management_survey.portal_feedback_summary
+msgid "Breadcrumb"
+msgstr "Fil d’Ariane"
+
+#. module: training_management_survey
+#: model_terms:ir.ui.view,arch_db:training_management_survey.portal_feedback_summary
+msgid "Closed"
+msgstr "Clôturée"
+
+#. module: training_management_survey
+#: model_terms:ir.ui.view,arch_db:training_management_survey.portal_feedback_summary
+msgid "In anonymous mode, the summary appears from three answers only; free texts are not shown one by one."
+msgstr "En mode anonyme, la synthèse n’apparaît qu’à partir de trois réponses ; les textes libres ne sont pas affichés un par un."
+
+#. module: training_management_survey
+#: model_terms:ir.ui.view,arch_db:training_management_survey.portal_feedback_summary
+msgid "Reading these figures"
+msgstr "Lire ces chiffres"
+
+#. module: training_management_survey
+#: model_terms:ir.ui.view,arch_db:training_management_survey.portal_feedback_summary
+msgid "Results by question"
+msgstr "Résultats par question"
+
+#. module: training_management_survey
+#: model_terms:ir.ui.view,arch_db:training_management_survey.portal_feedback_summary
+msgid "The rate compares favorable answers with valid answers. A missing answer is never counted as favorable."
+msgstr "Le taux rapporte les réponses favorables aux réponses valides. Une absence de réponse n’est jamais comptée comme favorable."
+
+#. module: training_management_survey
+#: model_terms:ir.ui.view,arch_db:training_management_survey.portal_feedback_summary
+msgid "favorable ("
+msgstr "favorables ("
+
+#. module: training_management_survey
+#: model_terms:ir.ui.view,arch_db:training_management_survey.portal_feedback_summary
+msgid "not calculable"
+msgstr "Non calculable"

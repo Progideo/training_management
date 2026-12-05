@@ -658,7 +658,7 @@ msgstr "participants ont obtenu des points d'engagement."
 #. module: training_gamification
 #: model_terms:ir.ui.view,arch_db:training_gamification.portal_training_progress
 msgid "points to reach"
-msgstr "points pour atteindre"
+msgstr "point(s) pour atteindre"
 
 #. module: training_gamification
 #: model_terms:ir.ui.view,arch_db:training_gamification.company_training_engagement
@@ -673,6 +673,7 @@ msgstr "Travail déposé pour validation"
 
 #. module: training_gamification
 #: model:portal.entry,name:training_gamification.portal_entry_progress
+#: model_terms:ir.ui.view,arch_db:training_gamification.portal_training_progress
 msgid "My points and badges"
 msgstr "Mes points et badges"
 
@@ -680,3 +681,28 @@ msgstr "Mes points et badges"
 #: model:portal.entry,description:training_gamification.portal_entry_progress
 msgid "Your training engagement, private by default"
 msgstr "Votre engagement en formation, privé par défaut"
+
+#. module: training_gamification
+#: model_terms:ir.ui.view,arch_db:training_gamification.portal_training_progress
+msgid "/ Points and badges"
+msgstr "/ Points et badges"
+
+#. module: training_gamification
+#: model_terms:ir.ui.view,arch_db:training_gamification.portal_training_progress
+msgid "Back to my courses"
+msgstr "Retour à mes formations"
+
+#. module: training_gamification
+#: model_terms:ir.ui.view,arch_db:training_gamification.portal_training_progress
+msgid "Breadcrumb"
+msgstr "Fil d’Ariane"
+
+#. module: training_gamification
+#: model_terms:ir.ui.view,arch_db:training_gamification.portal_training_progress
+msgid "My courses"
+msgstr "Mes formations"
+
+#. module: training_gamification
+#: model_terms:ir.ui.view,arch_db:training_gamification.portal_training_progress
+msgid "points"
+msgstr "points"

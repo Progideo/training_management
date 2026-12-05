@@ -265,6 +265,20 @@ class GamificationService(models.AbstractModel):
             "rank": user.rank_id.name,
             "next_rank": next_rank.name,
             "to_next_rank": max(next_rank.karma_min - user.karma, 0) if next_rank else 0,
+            # Progress from the current rank towards the next one, in percent.
+            "rank_progress": min(
+                100,
+                max(
+                    0,
+                    round(
+                        100
+                        * (user.karma - user.rank_id.karma_min)
+                        / max(next_rank.karma_min - user.rank_id.karma_min, 1)
+                    ),
+                ),
+            )
+            if next_rank
+            else 100,
             "badges": [
                 {"id": line.badge_id.id, "name": line.badge_id.name, "date": line.create_date.date()}
                 for line in user.badge_ids.sorted("create_date", reverse=True)

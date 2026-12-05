@@ -39,3 +39,8 @@ class TrainingMyCourses(models.AbstractModel):
     def _todo(self):
         """Actions of contributing modules, with the keys of « To do now » items."""
         return []
+
+    @api.private
+    def _company_rows(self):
+        """Company files of contributing modules (purchases managed for a company), with the keys of rows."""
+        return []

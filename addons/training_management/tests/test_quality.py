@@ -602,9 +602,8 @@ class TestQualityHttp(QualityCase, HttpCase):
         self.authenticate(self.portal.login, self.portal.login)
         page = self.url_open("/my/training-complaints/new")
         self.assertEqual(page.status_code, 200)
-        self.assertIn("Déposer une réclamation confidentielle", page.text)
-        self.assertIn("Sélectionnez votre formation", page.text)
         tree = html.fromstring(page.content)
+        self.assertTrue(tree.xpath('//section[@id="complaint-new"]//select[@name="enrollment_id"]'))
         key = tree.xpath('//input[@name="submission_key"]/@value')[0]
         csrf = tree.xpath('//input[@name="csrf_token"]/@value')[0]
         result = self.url_open(
@@ -619,8 +618,8 @@ class TestQualityHttp(QualityCase, HttpCase):
         )
         self.assertEqual(result.status_code, 200)
         self.assertIn("HTTP private complaint", result.text)
-        self.assertIn("Reçue le :", result.text)
-        self.assertNotIn("Received:", result.text)
+        self.assertIn("reçue le", result.text)
+        self.assertNotIn("received on", result.text)
         row = self.env["training.complaint"].sudo().search([("submission_key", "=", key)])
         self.assertEqual(len(row), 1)
         self.resolve(row.with_user(self.quality))

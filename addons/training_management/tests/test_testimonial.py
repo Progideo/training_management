@@ -164,7 +164,7 @@ class TestTestimonial(PublicationCase):
         self.assertEqual(public["body"], "Fictional public opinion")
         self.assertNotIn(self.portal.name, str(public))
         self.assertNotIn(self.customer.name, str(public))
-        self.assertEqual(set(public), {"kind", "body", "context", "month", "date", "identity"})
+        self.assertEqual(set(public), {"kind", "body", "context", "month", "date", "identity", "rating"})
         row.with_user(self.moderator).action_publish()
         self.assertEqual(len(row.event_ids), 3)
         row.enrollment_id.action_suspend_access(reason="Fictional suspension after consent")
@@ -373,6 +373,7 @@ class TestPublicationHttp(PublicationCase, HttpCase):
                 "body": "Fictional preserved unsent opinion",
                 "identity": "name",
                 "accepted": "yes",
+                "rating": "5",
             },
         )
         self.assertEqual(response.status_code, 400)
@@ -400,10 +401,12 @@ class TestPublicationHttp(PublicationCase, HttpCase):
                 "body": "Fictional <script>alert(1)</script> opinion",
                 "accepted": "yes",
                 "identity": "anonymous",
+                "rating": "4",
             },
         )
         self.assertEqual(response.status_code, 200)
         row.invalidate_recordset()
+        self.assertEqual(row.rating, 4)
         self.publish(row)
         self.authenticate(self.portal_b.login, self.portal_b.login)
         self.assertEqual(self.url_open(url).status_code, 404)

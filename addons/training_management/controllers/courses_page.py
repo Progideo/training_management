@@ -49,6 +49,7 @@ class TrainingCoursesMixin:
             for row in env["training.company.service"]._rows()
         ]
         contributions = env["training.my.courses"]
+        company += contributions._company_rows()
         online = sorted(contributions._online_rows(), key=lambda row: (not row["ongoing"], row["sort"]))
         for row in online:
             row.setdefault("kind", "ongoing" if row["ongoing"] else "upcoming")

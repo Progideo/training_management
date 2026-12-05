@@ -4,63 +4,129 @@
             <a href="/my/training-complaints" class="btn btn-outline-primary">My confidential complaints</a>
         </t></xpath>
     </template>
+    <template id="complaint_state" name="Complaint state tag">
+        <span t-if="state == 'received'" class="o_training_course_tag o_training_course_tag_upcoming">Received</span>
+        <span t-elif="state == 'processing'" class="o_training_course_tag o_training_course_tag_upcoming">In treatment</span>
+        <span t-elif="state == 'resolved'" class="o_training_course_tag o_training_course_tag_done">Answered</span>
+        <span t-else="" class="o_training_course_tag o_training_course_tag_company">Closed</span>
+    </template>
     <template id="portal_complaints" name="Own Complaints">
-        <t t-call="portal.portal_layout" additional_title.translate="Own Complaints">
-            <t t-call="training_management.portal_training_navigation"/><h1>My confidential complaints</h1>
-            <a href="/my/training-complaints/new" class="btn btn-primary">New complaint</a>
-            <p t-if="not rows">No accessible complaint.</p>
-            <ul>
-                <li t-foreach="rows" t-as="row" class="text-break">
-                    <a t-att-href="'/my/training-complaints/%s' % row['id']" t-out="row['name']"/>
-                </li>
-            </ul>
-            <t t-call="portal.pager"/>
+        <t t-call="website.layout" additional_title.translate="My complaints">
+            <div id="wrap" class="o_training_courses o_training_page o_training_simple_page">
+                <section class="o_training_page_banner">
+                    <div class="container py-4 d-flex flex-column gap-2">
+                        <nav aria-label="Breadcrumb" class="small o_not_editable"><a href="/my/trainings">My courses</a> / Complaints</nav>
+                        <h1 class="mb-0">My complaints</h1>
+                        <p class="mb-0">A complaint is read only by the authorized quality team, confidentially.</p>
+                    </div>
+                </section>
+                <div class="container py-4">
+                    <div class="row g-4">
+                        <div class="col-lg-8 d-flex flex-column gap-4">
+                            <section class="o_training_courses_block" aria-labelledby="complaints-title">
+                                <h2 id="complaints-title" class="h4">My complaints</h2>
+                                <p t-if="not rows" class="mb-0">No complaint so far.</p>
+                                <ul class="list-unstyled mb-0 o_training_simple_rows">
+                                    <li t-foreach="rows" t-as="row" class="d-flex flex-wrap align-items-center gap-3 py-2">
+                                        <t t-call="training_management.complaint_state" state="row['state']"/>
+                                        <div class="flex-grow-1 text-break" style="flex-basis: 16rem">
+                                            <strong t-out="row['name']"/>
+                                            <div class="small"><t t-out="row['training']"/> · received on <t t-out="row['received']"/></div>
+                                        </div>
+                                        <a t-att-href="'/my/training-complaints/%s' % row['id']" class="btn btn-outline-primary rounded-0">Open page</a>
+                                    </li>
+                                </ul>
+                                <t t-call="portal.pager"/>
+                            </section>
+                            <section id="complaint-new" class="o_training_courses_block o_training_courses_block_main" aria-labelledby="complaint-new-title">
+                                <h2 id="complaint-new-title" class="h4">New complaint</h2>
+                                <div t-if="error" role="alert" tabindex="-1" autofocus="autofocus" class="alert alert-danger rounded-0 o_training_feedback" t-out="error"/>
+                                <p t-if="not enrollments" class="mb-0">No training is open to a complaint at the moment.</p>
+                                <form t-else="" method="post" action="/my/training-complaints/new#complaint-new" class="d-flex flex-column gap-3">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <input type="hidden" name="submission_key" t-att-value="key"/>
+                                    <label class="d-flex flex-column gap-1 fw-bold" for="complaint-enrollment">Training
+                                        <select id="complaint-enrollment" class="form-select rounded-0" name="enrollment_id" required="required">
+                                            <option value="">Select your training</option>
+                                            <option t-foreach="enrollments" t-as="e" t-att-value="e['id']" t-att-selected="str(e['id']) == str(form_values.get('enrollment_id',''))" t-out="e['name']"/>
+                                        </select>
+                                    </label>
+                                    <label class="d-flex flex-column gap-1 fw-bold" for="complaint-subject">Subject
+                                        <input id="complaint-subject" class="form-control rounded-0" name="subject" required="required" t-att-value="form_values.get('subject','')"/>
+                                    </label>
+                                    <label class="d-flex flex-column gap-1 fw-bold" for="complaint-description">Your complaint
+                                        <textarea id="complaint-description" class="form-control rounded-0" name="description" required="required" rows="6" t-out="form_values.get('description','')"/>
+                                    </label>
+                                    <p class="small mb-0">Avoid information about other people that is not necessary for treatment.</p>
+                                    <button class="btn btn-primary rounded-0 align-self-start" type="submit">Send the complaint</button>
+                                </form>
+                            </section>
+                        </div>
+                        <aside class="col-lg-4 d-flex flex-column gap-4">
+                            <section class="o_training_courses_block" aria-labelledby="complaints-how-title">
+                                <h2 id="complaints-how-title" class="h5">How is it handled?</h2>
+                                <ol class="small mb-0 ps-3 d-flex flex-column gap-1">
+                                    <li><strong>Received</strong>: acknowledged at once.</li>
+                                    <li><strong>In treatment</strong>: the quality team examines it.</li>
+                                    <li><strong>Answered</strong>: the answer appears on its page.</li>
+                                    <li><strong>Closed</strong>: the file is archived.</li>
+                                </ol>
+                            </section>
+                            <a href="/my/trainings" class="btn btn-outline-primary rounded-0 align-self-start">Back to my courses</a>
+                        </aside>
+                    </div>
+                </div>
+            </div>
         </t>
     </template>
     <template id="portal_complaint_new" name="Submit Confidential Complaint">
-        <t t-call="portal.portal_layout" additional_title.translate="Submit Confidential Complaint">
-            <t t-call="training_management.portal_training_navigation"/><h1>Submit a confidential complaint</h1>
-            <p>Only authorized staff will process your complaint. Avoid information about other people that is not necessary for treatment.</p>
-            <div t-if="error" role="alert" tabindex="-1" autofocus="autofocus" class="alert alert-danger o_training_feedback" t-out="error"/>
-            <form method="post" action="/my/training-complaints/new">
-                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                <input type="hidden" name="submission_key" t-att-value="key"/>
-                <div class="mb-3">
-                    <label for="complaint-enrollment">Training</label>
-                    <select id="complaint-enrollment" class="form-select" name="enrollment_id" required="required">
-                        <option value="">Select your training</option>
-                        <option t-foreach="enrollments" t-as="e" t-att-value="e['id']" t-att-selected="str(e['id']) == str(form_values.get('enrollment_id',''))" t-out="e['name']"/>
-                    </select>
-                </div>
-                <div class="mb-3">
-                    <label for="complaint-subject">Subject</label>
-                    <input id="complaint-subject" class="form-control" name="subject" required="required" t-att-value="form_values.get('subject','')"/>
-                </div>
-                <div class="mb-3">
-                    <label for="complaint-description">Your complaint</label>
-                    <textarea id="complaint-description" class="form-control" name="description" required="required" rows="6" t-out="form_values.get('description','')"/>
-                </div>
-                <button class="btn btn-primary" type="submit">Submit complaint</button>
-            </form>
-        </t>
+        <!-- Kept for updates: the form is on « My complaints ». -->
+        <t t-call="training_management.portal_complaints"/>
     </template>
     <template id="portal_complaint" name="Own Confidential Complaint">
-        <t t-call="portal.portal_layout" additional_title.translate="Own Confidential Complaint">
-            <t t-call="training_management.portal_training_navigation"/><a href="/my/training-complaints">My confidential complaints</a>
-            <h1 class="text-break" t-out="name"/>
-            <p>Received:
-                <span t-out="received_at" t-options="{'widget': 'datetime'}"/>
-            </p>
-            <p t-if="state == 'received'">Received</p>
-            <p t-elif="state == 'processing'">In treatment</p>
-            <p t-elif="state == 'resolved'">Resolved with reply</p>
-            <p t-else="">Closed</p>
-            <h2>Your complaint</h2>
-            <p class="text-break" style="white-space: pre-wrap" t-out="description"/>
-            <t t-if="reply">
-                <h2>Reply</h2>
-                <p class="text-break" style="white-space: pre-wrap" t-out="reply"/>
-            </t>
+        <t t-call="website.layout" additional_title="name">
+            <div id="wrap" class="o_training_courses o_training_page o_training_simple_page">
+                <section class="o_training_page_banner">
+                    <div class="container py-4 d-flex flex-column gap-2">
+                        <nav aria-label="Breadcrumb" class="small o_not_editable"><a href="/my/trainings">My courses</a> / <a href="/my/training-complaints">Complaints</a> / <t t-out="name"/></nav>
+                        <div><t t-call="training_management.complaint_state"/></div>
+                        <h1 class="mb-0 text-break" t-out="name"/>
+                        <p class="mb-0"><t t-out="training"/> · received on <t t-out="received"/></p>
+                    </div>
+                </section>
+                <div class="container py-4">
+                    <div class="row g-4">
+                        <div class="col-lg-8 d-flex flex-column gap-4">
+                            <section t-if="reply" class="o_training_courses_block o_training_courses_block_main" aria-labelledby="complaint-reply-title">
+                                <h2 id="complaint-reply-title" class="h4">Reply of the organization</h2>
+                                <p class="mb-0 text-break" style="white-space: pre-wrap" t-out="reply"/>
+                                <p t-if="resolved" class="small mb-0 mt-2">Quality team · <t t-out="resolved"/></p>
+                            </section>
+                            <section class="o_training_courses_block" aria-labelledby="complaint-text-title">
+                                <h2 id="complaint-text-title" class="h4">Your complaint</h2>
+                                <div class="o_training_quote text-break" style="white-space: pre-wrap" t-out="description"/>
+                            </section>
+                        </div>
+                        <aside class="col-lg-4 d-flex flex-column gap-4">
+                            <section class="o_training_courses_block" aria-labelledby="complaint-steps-title">
+                                <h2 id="complaint-steps-title" class="h5">Follow-up</h2>
+                                <t t-set="step" t-value="{'received': 1, 'processing': 2, 'resolved': 3}.get(state, 4)"/>
+                                <ol class="list-unstyled mb-0 d-flex flex-column gap-2 o_training_steps">
+                                    <li t-attf-class="#{'o_training_step_done' if step &gt;= 1 else ''}"><strong>Received</strong><div class="small" t-out="received"/></li>
+                                    <li t-attf-class="#{'o_training_step_done' if step &gt;= 2 else ''}"><strong>In treatment</strong></li>
+                                    <li t-attf-class="#{'o_training_step_done' if step &gt;= 3 else ''}"><strong>Answered</strong><div t-if="resolved" class="small" t-out="resolved"/></li>
+                                    <li t-attf-class="#{'o_training_step_done' if step &gt;= 4 else ''}"><strong>Closed</strong></li>
+                                </ol>
+                            </section>
+                            <section class="o_training_courses_block" aria-labelledby="complaint-good-title">
+                                <h2 id="complaint-good-title" class="h5">Good to know</h2>
+                                <p class="small mb-0">Only the authorized quality team reads your complaint. To add something, send a new complaint that refers to this one.</p>
+                            </section>
+                            <a href="/my/training-complaints" class="btn btn-outline-primary rounded-0 align-self-start">Back to my complaints</a>
+                        </aside>
+                    </div>
+                </div>
+            </div>
         </t>
     </template>
 </odoo>

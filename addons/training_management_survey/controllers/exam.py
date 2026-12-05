@@ -2,13 +2,11 @@
 
 import json
 
-from odoo.addons.training_management.controllers.portal_utils import portal_datetime
 
 from werkzeug.exceptions import BadRequest
 
 from odoo import http, fields
 from odoo.addons.training_mock_exam.controllers.native import SharedSurveyBoundary as Survey
-from odoo.addons.portal.controllers.portal import pager as portal_pager
 from odoo.addons.training_management.controllers.material_portal import TrainingParticipantPortal
 from odoo.addons.training_management.controllers.courses_page import TrainingCoursesMixin
 from odoo.exceptions import AccessError, MissingError, ValidationError
@@ -101,26 +99,8 @@ class ExamPortal(http.Controller):
         methods=["GET"],
     )
     def history(self, page=1, **kwargs):
-        enrollments = request.env["training.exam.service"]._history_enrollments()
-        domain = [
-            ("training_enrollment_id", "in", enrollments.ids),
-            ("training_evaluation_assignment_id", "=", False),
-        ]
-        model = request.env["survey.user_input"].sudo()
-        pager = portal_pager(url="/my/training-exams", total=model.search_count(domain), page=page, step=40)
-        attempts = model.search(domain, order="id desc", limit=40, offset=pager["offset"])
-        return TrainingParticipantPortal._private(
-            request.render(
-                "training_management_survey.exam_history",
-                {
-                    "attempts": [
-                        {"id": a.id, "title": a.survey_id.title, "date": portal_datetime(a.start_datetime)}
-                        for a in attempts
-                    ],
-                    "pager": pager,
-                },
-            )
-        )
+        # Each mock exam page lists its attempts: the former list leads to « My courses ».
+        return request.redirect("/my/trainings", code=303)
 
     @http.route(
         "/my/trainings/<int:enrollment_id>/exams/<int:activity_id>",

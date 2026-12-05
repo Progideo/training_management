@@ -55,7 +55,8 @@ class TestLaunchAcceptance(EvaluationCase, ExamCase, HttpCase):
             ("/my/training-paths", "Mes formations"),
             ("/my/training-practice", "Mes plans de mise en pratique"),
             ("/my/training-bookings", "Réservations de tutorat"),
-            ("/my/training-publications", "Demandes de publication"),
+            # Without a request, the former list of publication requests leads to « My courses ».
+            ("/my/training-publications", "Mes formations"),
         ):
             response = self.url_open(route)
             self.assertEqual(response.status_code, 200, route)
