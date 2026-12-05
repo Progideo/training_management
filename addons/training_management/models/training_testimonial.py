@@ -40,7 +40,7 @@ class Testimonial(models.Model):
 
     name = fields.Char(required=True)
     rating = fields.Integer(
-        string="Rating", readonly=True, copy=False, help="Stars given by the participant with a review, from 1 to 5."
+        readonly=True, copy=False, help="Stars given by the participant with a review, from 1 to 5."
     )
     kind = fields.Selection(
         [("review", "Participant Review"), ("case", "Customer Case")], required=True, default="review"
