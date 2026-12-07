@@ -2,7 +2,7 @@
 {
     "name": "Training Catalogue",
     "summary": "Shared course identities without attendance or learner progression",
-    "version": "20.0.1.19.0",
+    "version": "20.0.1.20.0",
     "category": "Services/Training",
     "author": "Training Management contributors",
     "website": "https://github.com/Progideo/training_management",
@@ -14,6 +14,7 @@
             "training_catalog/static/src/course_share.js",
             "training_catalog/static/src/course_share.xml",
             "training_catalog/static/src/catalogue.scss",
+            "training_catalog/static/src/public_pages.scss",
         ],
     },
     "data": [
@@ -22,6 +23,7 @@
         "views/catalog_views.xml",
         "views/website_menu.xml",
         "views/public_catalogue.xml",
+        "views/public_pages.xml",
         "views/rating_rating_views.xml",
         "views/res_company_views.xml",
         "data/course_review_activity.xml",

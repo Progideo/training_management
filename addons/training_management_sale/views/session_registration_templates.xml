@@ -26,84 +26,145 @@
         </xpath>
     </template>
 
+    <!-- Summary card of a public session request or registration (dates, hours, place, price). -->
+    <template id="public_session_summary" name="Public session summary">
+        <section class="o_training_public_summary" aria-labelledby="training-session-summary-title">
+            <h2 id="training-session-summary-title">Votre session</h2>
+            <p class="fw-bold mb-2" t-out="title"/>
+            <p class="mb-3">
+                <span t-if="session['confirmed']" class="o_training_public_status o_training_public_status_ok">Session confirmée</span>
+                <span t-else="" class="o_training_public_status o_training_public_status_wait">Session à confirmer</span>
+            </p>
+            <dl>
+                <div><dt>Dates</dt><dd t-out="session['dates']"/></div>
+                <div t-if="session['hours']"><dt>Horaires</dt><dd t-out="session['hours']"/></div>
+                <div><dt>Modalité</dt><dd t-out="session['mode']"/></div>
+                <div t-if="session['location']"><dt>Lieu</dt><dd t-out="session['location']"/></div>
+                <div t-if="price"><dt>Tarif</dt><dd><span class="o_training_public_price" t-out="price"/> HT <span class="fw-normal">par participant</span></dd></div>
+            </dl>
+            <a t-if="change" class="d-inline-block mt-3 small" t-att-href="'/formations/catalogue/%s?format=inter#training_course_booking' % course_id">Choisir une autre session</a>
+        </section>
+    </template>
+
     <template id="public_session_registration" name="Inter-company session request">
         <t t-call="portal.frontend_layout">
-            <main id="wrap" class="container py-4 o_training_public_page o_not_editable">
-                <p><a t-att-href="'/formations/catalogue/%s?format=inter#training_course_booking' % course_id">Retour à la fiche formation</a></p>
-                <h1>Demander une inscription inter-entreprises</h1>
-                <p class="fw-semibold" t-out="title"/>
-                <p><span t-if="session['confirmed']" class="badge text-bg-success me-2">Session confirmée</span><t t-out="session['dates']"/> · <t t-out="session['mode']"/><t t-if="session['location']"> · <t t-out="session['location']"/></t><t t-if="session['hours']"> · <t t-out="session['hours']"/></t></p>
-                <p>L’équipe vous recontactera pour confirmer les places et les conditions d’inscription.</p>
-                <div t-if="error" class="alert alert-danger" role="alert" t-out="error"/>
-                <form t-if="session['limit']" method="post" t-att-action="session['url']" class="col-md-8 col-lg-6">
-                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                    <input type="hidden" name="submission_token" t-att-value="token"/>
-                    <div class="mb-3">
-                        <label class="form-label" for="contact">Votre nom</label>
-                        <input class="form-control" id="contact" name="contact" autocomplete="name" maxlength="254" required="required" t-att-value="values['contact']"/>
+            <main id="wrap" class="o_training_public_page o_training_public_form o_not_editable">
+                <t t-call="training_catalog.public_page_banner" crumbs="[('Formations', '/formations'), (title, '/formations/catalogue/%s?format=inter#training_course_booking' % course_id), ('Inscription', False)]" kicker="'Session inter-entreprises'" title="'Demander une inscription'" lead="'%s · %s' % (title, session['dates'])"/>
+                <div class="container o_training_public_body">
+                    <div class="row g-4 g-lg-5">
+                        <div class="col-lg-7">
+                            <div t-if="error" class="alert alert-danger rounded-0" role="alert" t-out="error"/>
+                            <section class="o_training_public_block o_training_public_block_main" aria-labelledby="training-registration-title">
+                                <h2 id="training-registration-title">Vos coordonnées</h2>
+                                <form t-if="session['limit']" method="post" t-att-action="session['url']">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <input type="hidden" name="submission_token" t-att-value="token"/>
+                                    <div class="row g-3 mb-4">
+                                        <div class="col-md-6">
+                                            <label class="form-label" for="contact">Votre nom</label>
+                                            <input class="form-control" id="contact" name="contact" autocomplete="name" maxlength="254" required="required" t-att-value="values['contact']"/>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label" for="email">Votre adresse email</label>
+                                            <input class="form-control" id="email" name="email" type="email" autocomplete="email" maxlength="254" required="required" t-att-value="values['email']"/>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label" for="phone">Téléphone (facultatif)</label>
+                                            <input class="form-control" id="phone" name="phone" type="tel" autocomplete="tel" maxlength="254" t-att-value="values['phone']"/>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label" for="organisation">Entreprise (facultatif)</label>
+                                            <input class="form-control" id="organisation" name="organisation" autocomplete="organization" maxlength="254" t-att-value="values['organisation']"/>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label" for="count">Nombre de participants</label>
+                                            <select class="form-select" id="count" name="count" required="required">
+                                                <option t-foreach="range(1, session['limit'] + 1)" t-as="count" t-att-value="count" t-att-selected="str(count) == values['count']" t-out="count"/>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary btn-lg">Envoyer la demande d’inscription</button>
+                                </form>
+                                <p t-else="" class="mb-0">Il n’y a plus de place disponible pour cette session.</p>
+                            </section>
+                        </div>
+                        <aside class="col-lg-5 d-flex flex-column gap-4">
+                            <t t-call="training_management_sale.public_session_summary" change="True"/>
+                            <section class="o_training_public_note" aria-labelledby="training-registration-note-title">
+                                <h2 id="training-registration-note-title">Bon à savoir</h2>
+                                <p class="small mb-0">L’équipe vous recontactera pour confirmer les places et les conditions d’inscription. Cette demande ne réserve pas de place.</p>
+                            </section>
+                        </aside>
                     </div>
-                    <div class="mb-3">
-                        <label class="form-label" for="email">Votre adresse email</label>
-                        <input class="form-control" id="email" name="email" type="email" autocomplete="email" maxlength="254" required="required" t-att-value="values['email']"/>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label" for="phone">Téléphone (facultatif)</label>
-                        <input class="form-control" id="phone" name="phone" type="tel" autocomplete="tel" maxlength="254" t-att-value="values['phone']"/>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label" for="organisation">Entreprise (facultatif)</label>
-                        <input class="form-control" id="organisation" name="organisation" autocomplete="organization" maxlength="254" t-att-value="values['organisation']"/>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label" for="count">Nombre de participants</label>
-                        <select class="form-select" id="count" name="count" required="required">
-                            <option t-foreach="range(1, session['limit'] + 1)" t-as="count" t-att-value="count" t-att-selected="str(count) == values['count']" t-out="count"/>
-                        </select>
-                    </div>
-                    <button type="submit" class="btn btn-primary">Envoyer la demande d’inscription</button>
-                </form>
+                </div>
             </main>
         </t>
     </template>
 
     <template id="public_session_paid_registration" name="Inter-company session registration">
         <t t-call="portal.frontend_layout">
-            <main id="wrap" class="container py-4 o_training_public_page o_not_editable">
-                <p><a t-att-href="'/formations/catalogue/%s?format=inter#training_course_booking' % course_id">Retour à la fiche formation</a></p>
-                <h1>S’inscrire à une session inter-entreprises</h1>
-                <p class="fw-semibold" t-out="title"/>
-                <p><span t-if="session['confirmed']" class="badge text-bg-success me-2">Session confirmée</span><t t-out="session['dates']"/> · <t t-out="session['mode']"/><t t-if="session['location']"> · <t t-out="session['location']"/></t><t t-if="session['hours']"> · <t t-out="session['hours']"/></t></p>
-                <p><strong><t t-out="price"/> HT</strong> par participant</p>
-                <p t-if="session['confirmed']" id="training_registration_payment_now">Cette session est confirmée : vous réglez votre inscription à l’étape suivante pour confirmer votre participation.</p>
-                <p t-else="" id="training_registration_payment_later">Cette session n’est pas encore confirmée. Votre inscription est enregistrée sans paiement : dès la confirmation de la session, vous recevrez une demande de paiement pour confirmer votre participation.</p>
-                <div t-if="error" class="alert alert-danger" role="alert" t-out="error"/>
-                <form t-if="session['limit']" method="post" t-att-action="session['url']" class="col-md-8 col-lg-6">
-                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                    <input type="hidden" name="submission_token" t-att-value="token"/>
-                    <p>Inscription au nom de <strong t-out="partner.name"/> (<t t-out="partner.email"/>).</p>
-                    <div class="mb-3">
-                        <label class="form-label" for="count">Nombre de participants</label>
-                        <select class="form-select" id="count" name="count" required="required">
-                            <option t-foreach="range(1, session['limit'] + 1)" t-as="number" t-att-value="number" t-att-selected="str(number) == count" t-out="number"/>
-                        </select>
+            <main id="wrap" class="o_training_public_page o_training_public_form o_not_editable">
+                <t t-call="training_catalog.public_page_banner" crumbs="[('Formations', '/formations'), (title, '/formations/catalogue/%s?format=inter#training_course_booking' % course_id), ('Inscription', False)]" kicker="'Session inter-entreprises'" title="'S’inscrire à une session'" lead="'%s · %s' % (title, session['dates'])"/>
+                <div class="container o_training_public_body">
+                    <div class="row g-4 g-lg-5">
+                        <div class="col-lg-7">
+                            <div t-if="error" class="alert alert-danger rounded-0" role="alert" t-out="error"/>
+                            <section class="o_training_public_block o_training_public_block_main" aria-labelledby="training-registration-title">
+                                <h2 id="training-registration-title">Votre inscription</h2>
+                                <p t-if="session['confirmed']" id="training_registration_payment_now">Cette session est confirmée : vous réglez votre inscription à l’étape suivante pour confirmer votre participation.</p>
+                                <p t-else="" id="training_registration_payment_later">Cette session n’est pas encore confirmée. Votre inscription est enregistrée sans paiement : dès la confirmation de la session, vous recevrez une demande de paiement pour confirmer votre participation.</p>
+                                <form t-if="session['limit']" method="post" t-att-action="session['url']">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <input type="hidden" name="submission_token" t-att-value="token"/>
+                                    <p>Inscription au nom de <strong t-out="partner.name"/> (<t t-out="partner.email"/>).</p>
+                                    <div class="row g-3 mb-4">
+                                        <div class="col-md-6">
+                                            <label class="form-label" for="count">Nombre de participants</label>
+                                            <select class="form-select" id="count" name="count" required="required">
+                                                <option t-foreach="range(1, session['limit'] + 1)" t-as="number" t-att-value="number" t-att-selected="str(number) == count" t-out="number"/>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary btn-lg"><t t-if="session['confirmed']">Continuer vers le paiement</t><t t-else="">Confirmer mon inscription</t></button>
+                                </form>
+                                <p t-else="" class="mb-0">Il n’y a plus de place disponible pour cette session.</p>
+                            </section>
+                        </div>
+                        <aside class="col-lg-5 d-flex flex-column gap-4">
+                            <t t-call="training_management_sale.public_session_summary" change="True"/>
+                            <section class="o_training_public_note" aria-labelledby="training-registration-note-title">
+                                <h2 id="training-registration-note-title">Pour votre entreprise</h2>
+                                <p class="small">Vous inscrivez des collaborateurs et souhaitez un devis ou une facture au nom de l’entreprise ?</p>
+                                <a class="btn btn-outline-primary" t-att-href="'/formations/demande?kind=individual&amp;program=%s' % program_id">Besoin d’un devis pour votre entreprise ?</a>
+                            </section>
+                        </aside>
                     </div>
-                    <div class="d-grid gap-2 d-sm-block">
-                        <button type="submit" class="btn btn-primary"><t t-if="session['confirmed']">Continuer vers le paiement</t><t t-else="">Confirmer mon inscription</t></button>
-                    </div>
-                </form>
-                <p class="mt-3 mb-0"><a t-att-href="'/formations/demande?kind=individual&amp;program=%s' % program_id">Besoin d’un devis pour votre entreprise ?</a></p>
+                </div>
             </main>
         </t>
     </template>
 
     <template id="public_session_registration_waiting" name="Inter-company registration recorded">
         <t t-call="portal.frontend_layout">
-            <main id="wrap" class="container py-4 o_training_public_page o_not_editable">
-                <h1>Inscription enregistrée</h1>
-                <p class="fw-semibold" t-out="title"/>
-                <p><t t-out="session['dates']"/> · <t t-out="session['mode']"/><t t-if="session['location']"> · <t t-out="session['location']"/></t></p>
-                <p>Votre place est réservée. Cette session n’est pas encore confirmée : n’effectuez aucun paiement pour le moment. Dès sa confirmation, nous vous enverrons une demande de paiement pour confirmer votre participation.</p>
-                <a t-att-href="'/formations/catalogue/%s' % course_id">Retour à la fiche formation</a>
+            <main id="wrap" class="o_training_public_page o_training_public_form o_not_editable">
+                <t t-call="training_catalog.public_page_banner" crumbs="[('Formations', '/formations'), (title, '/formations/catalogue/%s' % course_id), ('Inscription', False)]" kicker="'Session inter-entreprises'" title="'Inscription enregistrée'" lead="'%s · %s' % (title, session['dates'])"/>
+                <div class="container o_training_public_body">
+                    <div class="row g-4 g-lg-5">
+                        <div class="col-lg-7">
+                            <section class="o_training_public_block o_training_public_block_main" aria-labelledby="training-registration-title">
+                                <h2 id="training-registration-title">Votre place est réservée</h2>
+                                <p>Cette session n’est pas encore confirmée : n’effectuez aucun paiement pour le moment. Dès sa confirmation, nous vous enverrons une demande de paiement pour confirmer votre participation.</p>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <a class="btn btn-primary" href="/my/trainings">Mes formations</a>
+                                    <a class="btn btn-outline-primary" t-att-href="'/formations/catalogue/%s' % course_id">Retour à la fiche formation</a>
+                                </div>
+                            </section>
+                        </div>
+                        <aside class="col-lg-5">
+                            <t t-call="training_management_sale.public_session_summary"/>
+                        </aside>
+                    </div>
+                </div>
             </main>
         </t>
     </template>

@@ -205,6 +205,15 @@ interactif, commun aux deux dépôts (`training_interactive`).
 - Bandeaux : le pseudo-élément vide du conteneur n'ajoute plus 24 px devant le
   texte des bandeaux en flex.
 
+## Page d'une séance (7 décembre 2026)
+
+`/my/training-sessions/<id>` renvoie vers le tableau de suivi de la formation, qui couvre le
+formateur et le contrôle de présence délégué. Elle ne s'affiche que si ce tableau n'est pas
+accessible (formation d'une autre société que le site) : bandeau de la page d'une formation
+(rôle, cours, jour, horaires dans le fuseau de la séance, modalité, lieu, formateur si
+délégué), section « Présences » mise en avant, participants et consignes, supports,
+informations pratiques (heure locale si elle diffère, lien de classe virtuelle, équipements).
+
 ## Recette courte
 
 1. Examen : une question QCM avec et une sans points partiels ; cocher une bonne

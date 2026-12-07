@@ -17,6 +17,12 @@ Trouver une formation
    (**Demander un devis pour mon équipe**, ou **Demande sur mesure** pour une
    autre durée) ou **En autonomie**. **Demander un devis individuel** reste
    proposé. Le parcours et la version choisie sont repris dans le formulaire.
+#. Pour une session inter-entreprises, la page d'inscription rappelle dans un
+   encadré la session choisie : dates, horaires, modalité, lieu et, si elle est
+   payante, le tarif HT par participant. **Choisir une autre session** ramène à
+   la fiche. Une session gratuite envoie une demande d'inscription ; une session
+   payante demande d'être connecté, puis mène au paiement si la session est
+   confirmée.
 
 Chaque formation a une seule adresse, avec son nom ; les anciens liens de
 version y mènent directement.
@@ -82,11 +88,19 @@ le badge **Session confirmée**.
    **Inter-entreprises**. Sans date, utiliser **Être alerté des nouvelles dates**.
    Cet onglet n'apparaît que si la formation a un tarif inter-entreprises public
    ou une session publiée.
-#. Pour recevoir les prochaines dates, se connecter avec un compte Odoo existant.
-#. Lire les conditions et la politique de conservation, puis donner l'accord
-   volontaire demandé. Aucune case ne doit être présumée cochée.
+#. Le lien **Voir les dates** des courriels d'alerte ouvre la page des dates
+   d'un programme (``/formations/<programme>/sessions``). Chaque date y est écrite
+   dans le fuseau horaire de la session ; le décalage UTC n'est répété pour
+   chaque borne qu'en cas de changement d'heure pendant la session.
+   **Réserver** ramène à la fiche.
+#. Pour recevoir les prochaines dates, saisir son adresse de courriel, ou se
+   connecter avec un compte Odoo existant. Sans compte, l'alerte ne s'active qu'au
+   clic sur le lien de confirmation reçu par courriel, valable 7 jours.
+#. Lire la finalité indiquée, puis donner l'accord volontaire demandé. Aucune
+   case ne doit être présumée cochée.
 #. Gérer le retrait dans **Mes alertes de dates**, à l'adresse
-   ``/my/training-date-alerts``. **Me réabonner** nécessite un nouvel accord.
+   ``/my/training-date-alerts``, ou par le lien de désabonnement de chaque
+   courriel. **Me réabonner** nécessite un nouvel accord.
 
 Une première publication future postérieure à l'abonnement peut produire une
 alerte par réalisation. Modifier ou republier les mêmes dates ne crée pas une

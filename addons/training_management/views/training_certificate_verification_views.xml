@@ -53,47 +53,57 @@
             <t t-call-assets="web.assets_frontend" t-js="false"/>
         </t>
         <t t-call="web.layout" title.f="Vérification d’attestation" html_data="{'lang': 'fr'}" body_classname.f="o_training_management_certificate_verification" head="head">
-            <main id="wrap" class="container py-4 text-break">
-                <div class="row justify-content-center">
-                    <div class="col-lg-8">
-                        <h1>Vérification d’attestation</h1>
-                        <t t-if="not certificate">
-                            <p class="h4">Attestation inconnue</p>
-                            <p>Ce lien ne permet pas de confirmer l’authenticité d’un document.</p>
-                        </t>
-                        <t t-else="">
-                            <p class="h4">
-                                <t t-if="certificate['state'] == 'valid'">Attestation valide</t>
-                                <t t-elif="certificate['state'] == 'revoked'">Attestation révoquée</t>
-                                <t t-else="">Attestation remplacée</t>
-                            </p>
-                            <p t-if="certificate['state'] != 'valid'">Cette attestation n’est plus valide.</p>
-                            <dl>
-                                <dt class="fw-bold">Émetteur</dt>
-                                <dd t-out="certificate['issuer']" class="mb-3 text-break"/>
-                                <dt class="fw-bold">Bénéficiaire</dt>
-                                <dd t-out="certificate['beneficiary']" class="mb-3 text-break"/>
-                                <dt class="fw-bold">Référence</dt>
-                                <dd t-out="certificate['reference']" class="mb-3 text-break"/>
-                                <dt class="fw-bold">Type</dt>
-                                <dd class="mb-3 text-break">
-                                    <t t-if="certificate['kind'] == 'participation'">Participation</t>
-                                    <t t-elif="certificate['kind'] == 'completion'">Réalisation</t>
-                                    <t t-else="">Réussite</t>
-                                </dd>
-                                <dt class="fw-bold">Formation</dt>
-                                <dd class="mb-3 text-break"><t t-out="certificate['programme']"/> — version <t t-out="certificate['programme_version']"/></dd>
-                                <dt class="fw-bold">Émission (UTC)</dt>
-                                <dd t-out="certificate['issued_at']" class="mb-3 text-break"/>
-                                <dt class="fw-bold">Empreinte SHA-256 du fichier PDF original</dt>
-                                <dd class="mb-3 text-break">
-                                    <code t-out="certificate['sha256']"/>
-                                </dd>
-                            </dl>
-                            <p>Comparez l’empreinte du fichier PDF présenté à celle ci-dessus pour en vérifier l’intégrité. Un QR code copié sur un autre document ne prouve pas l’authenticité de ce document.</p>
-                            <p>Comparez aussi le bénéficiaire et les mentions présentées avec celles du document. L’empreinte permet de vérifier l’ensemble du fichier original.</p>
-                        </t>
-                        <p>Cette vérification ne constitue pas une certification officielle ni une certification Qualiopi.</p>
+            <main id="wrap" class="o_training_public_form text-break">
+                <t t-if="not certificate">
+                    <t t-call="training_catalog.public_page_banner" kicker="'Vérification d’attestation'" title="'Attestation inconnue'" lead="'Ce lien ne permet pas de confirmer l’authenticité d’un document.'"/>
+                </t>
+                <t t-else="">
+                    <t t-set="state_label" t-value="{'valid': 'Attestation valide', 'revoked': 'Attestation révoquée'}.get(certificate['state'], 'Attestation remplacée')"/>
+                    <t t-call="training_catalog.public_page_banner" kicker="'Vérification d’attestation'" title="state_label" lead="certificate['issuer']"/>
+                </t>
+                <div class="container o_training_public_body">
+                    <div class="row g-4 g-lg-5">
+                        <div class="col-lg-8">
+                            <section t-if="certificate" class="o_training_public_block o_training_public_block_main" aria-labelledby="verification-title">
+                                <h2 id="verification-title">Mentions de l’attestation</h2>
+                                <p t-if="certificate['state'] == 'valid'"><span class="o_training_public_status o_training_public_status_ok">Valide</span></p>
+                                <p t-else=""><span class="o_training_public_status o_training_public_status_off">Plus valide</span> Cette attestation n’est plus valide.</p>
+                                <dl class="row mb-0">
+                                    <dt class="col-sm-4">Émetteur</dt>
+                                    <dd t-out="certificate['issuer']" class="col-sm-8 mb-3"/>
+                                    <dt class="col-sm-4">Bénéficiaire</dt>
+                                    <dd t-out="certificate['beneficiary']" class="col-sm-8 mb-3"/>
+                                    <dt class="col-sm-4">Référence</dt>
+                                    <dd t-out="certificate['reference']" class="col-sm-8 mb-3"/>
+                                    <dt class="col-sm-4">Type</dt>
+                                    <dd class="col-sm-8 mb-3">
+                                        <t t-if="certificate['kind'] == 'participation'">Participation</t>
+                                        <t t-elif="certificate['kind'] == 'completion'">Réalisation</t>
+                                        <t t-else="">Réussite</t>
+                                    </dd>
+                                    <dt class="col-sm-4">Formation</dt>
+                                    <dd class="col-sm-8 mb-3"><t t-out="certificate['programme']"/> — version <t t-out="certificate['programme_version']"/></dd>
+                                    <dt class="col-sm-4">Émission (UTC)</dt>
+                                    <dd t-out="certificate['issued_at']" class="col-sm-8 mb-3"/>
+                                    <dt class="col-sm-4">Empreinte SHA-256 du fichier PDF original</dt>
+                                    <dd class="col-sm-8 mb-0"><code t-out="certificate['sha256']"/></dd>
+                                </dl>
+                            </section>
+                            <section t-else="" class="o_training_public_block" aria-labelledby="verification-title">
+                                <h2 id="verification-title">Aucune attestation trouvée</h2>
+                                <p class="mb-0">Vérifiez que le lien ou le QR code a été copié en entier. Pour toute question, contactez l’organisme qui a délivré le document.</p>
+                            </section>
+                        </div>
+                        <aside class="col-lg-4">
+                            <section class="o_training_public_note" aria-labelledby="verification-note-title">
+                                <h2 id="verification-note-title">Comment vérifier</h2>
+                                <t t-if="certificate">
+                                    <p class="small">Comparez l’empreinte du fichier PDF présenté à celle ci-dessus pour en vérifier l’intégrité. Un QR code copié sur un autre document ne prouve pas l’authenticité de ce document.</p>
+                                    <p class="small">Comparez aussi le bénéficiaire et les mentions présentées avec celles du document. L’empreinte permet de vérifier l’ensemble du fichier original.</p>
+                                </t>
+                                <p class="small mb-0">Cette vérification ne constitue pas une certification officielle ni une certification Qualiopi.</p>
+                            </section>
+                        </aside>
                     </div>
                 </div>
             </main>

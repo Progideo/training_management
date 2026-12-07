@@ -3324,6 +3324,7 @@ msgstr "Indiquez un motif pour ajouter des séances après confirmation."
 #. module: training_management
 #: model:ir.model.fields,field_description:training_management.field_training_session__equipment
 #: model:ir.model.fields,field_description:training_management.field_training_session_edit__equipment
+#: model_terms:ir.ui.view,arch_db:training_management.portal_trainer_session
 msgid "Equipment"
 msgstr "Équipements"
 
@@ -3481,6 +3482,7 @@ msgstr "Lien de connexion"
 #: model:ir.model.fields,field_description:training_management.field_training_session__mode
 #: model:ir.model.fields,field_description:training_management.field_training_session_edit__mode
 #: model:ir.model.fields,field_description:training_management.field_training_tutoring_slot__mode
+#: model_terms:ir.ui.view,arch_db:training_management.portal_trainer_session
 msgid "Mode"
 msgstr "Modalité"
 
@@ -5694,6 +5696,7 @@ msgstr "Arrivée (minutes après le début)"
 #: model_terms:ir.ui.view,arch_db:training_management.portal_attendance
 #: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
 #: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_paper
+#: model_terms:ir.ui.view,arch_db:training_management.portal_trainer_session
 msgid "Attendance"
 msgstr "Présences"
 
@@ -5964,7 +5967,7 @@ msgstr "Importer un papier ou corriger une présence"
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.portal_attendance
-#: model_terms:ir.ui.view,arch_db:training_management.portal_trainer_attendance_link
+#: model_terms:ir.ui.view,arch_db:training_management.portal_trainer_session
 #: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
 msgid "Review attendance"
 msgstr "Contrôler les présences"
@@ -14606,6 +14609,7 @@ msgstr "Catalogue des formations"
 #: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_sign
 #: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
 #: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_paper
+#: model_terms:ir.ui.view,arch_db:training_management.portal_trainer_session
 msgid "Training navigation"
 msgstr "Navigation des formations"
 
@@ -15760,6 +15764,7 @@ msgstr "Tous mes cours en ligne"
 #: model_terms:ir.ui.view,arch_db:training_management.session_date_subscriptions
 #: model_terms:ir.ui.view,arch_db:training_management.portal_complaint
 #: model_terms:ir.ui.view,arch_db:training_management.publication_form
+#: model_terms:ir.ui.view,arch_db:training_management.portal_trainer_session
 msgid "My courses"
 msgstr "Mes formations"
 
@@ -15825,6 +15830,7 @@ msgstr "Mes rôles"
 #: model_terms:ir.ui.view,arch_db:training_management.portal_training_finished
 #: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
 #: model_terms:ir.ui.view,arch_db:training_management.company_training
+#: model_terms:ir.ui.view,arch_db:training_management.portal_trainer_session
 msgid "Trainer"
 msgstr "Formateur"
 
@@ -15871,6 +15877,7 @@ msgstr "Agenda et présences"
 #: model_terms:ir.ui.view,arch_db:training_management.portal_training_finished
 #: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
 #: model_terms:ir.ui.view,arch_db:training_management.company_training
+#: model_terms:ir.ui.view,arch_db:training_management.portal_trainer_session
 msgid "Place"
 msgstr "Lieu"
 
@@ -18868,3 +18875,43 @@ msgstr "Identifiant de cette formation dans un autre système, par exemple l’a
 #: model:ir.model.constraint,message:training_management.constraint_training_delivery_unique_external_reference
 msgid "This external reference is already used by another delivery of the company."
 msgstr "Cette référence externe est déjà utilisée par une autre formation de la société."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_trainer_session
+msgid "Attendance control"
+msgstr "Contrôle des présences"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_trainer_session
+msgid "Hours"
+msgstr "Horaires"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_trainer_session
+msgid "You control attendance for this session on behalf of the trainer: participants sign each half-day, and you review the grid."
+msgstr "Vous contrôlez les présences de cette séance pour le formateur : les participants signent chaque demi-journée et vous vérifiez la grille."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_trainer_session
+msgid "Participants sign each half-day; you review the grid."
+msgstr "Les participants signent chaque demi-journée ; vous vérifiez la grille."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_trainer_session
+msgid "No confirmed participant yet."
+msgstr "Aucun participant confirmé pour le moment."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_trainer_session
+msgid "Instruction"
+msgstr "Consigne"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_trainer_session
+msgid "Practical information"
+msgstr "Informations pratiques"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.portal_trainer_session
+msgid "In your time zone"
+msgstr "Dans votre fuseau horaire"

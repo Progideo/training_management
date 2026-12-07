@@ -156,11 +156,6 @@
             <!-- The agenda of the training page links to the attendance page. -->
         </xpath>
     </template>
-    <template id="portal_trainer_attendance_link" inherit_id="portal_trainer_session" name="Trainer Attendance Link">
-        <xpath expr="//h2[1]" position="before">
-            <p><a t-att-href="'/my/training-sessions/%s/attendance?%s' % (session['id'], session_query)" class="btn btn-outline-primary">Review attendance</a></p>
-        </xpath>
-    </template>
     <template id="portal_attendance_sign" name="Sign my attendance">
         <t t-call="website.layout" additional_title.translate="Sign my attendance">
             <div id="wrap" class="o_training_attendance_page">

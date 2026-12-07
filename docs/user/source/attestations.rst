@@ -91,8 +91,11 @@ révocation. La connaissance du lien permet de consulter cette projection limit�
 Vérifier, révoquer ou remplacer
 -------------------------------
 
-Le destinataire ouvre le lien ou scanne le QR et lit **valide**, **révoquée**,
-**remplacée** ou **inconnue**. Une attestation inconnue ne confirme pas le document.
+Le destinataire ouvre le lien ou scanne le QR : le titre de la page indique
+**Attestation valide**, **révoquée**, **remplacée** ou **inconnue**, et l'encadré
+**Mentions de l'attestation** reprend émetteur, bénéficiaire, référence, type,
+formation, date d'émission et empreinte. Une attestation inconnue ne confirme
+pas le document. La page n'a ni menu ni script du site, donc aucun traceur.
 Pour vérifier le fichier complet, comparer son empreinte SHA-256 avec celle
 affichée : recopier un QR sur un autre fichier n'en prouve pas l'intégrité.
 

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Banner of the public pages around the catalogue: the course page banner, without figures.
+         Called with crumbs (list of (label, url or False)), title, and optionally kicker and lead. -->
+    <template id="public_page_banner" name="Public page banner">
+        <section class="o_training_public_banner">
+            <div class="container">
+                <nav t-if="crumbs" aria-label="Fil d’Ariane">
+                    <ol class="breadcrumb mb-3 small">
+                        <li t-foreach="crumbs" t-as="crumb" t-attf-class="breadcrumb-item #{'' if crumb[1] else 'active'}" t-att-aria-current="None if crumb[1] else 'page'">
+                            <a t-if="crumb[1]" t-att-href="crumb[1]" t-out="crumb[0]"/>
+                            <t t-else="" t-out="crumb[0]"/>
+                        </li>
+                    </ol>
+                </nav>
+                <p t-if="kicker" class="o_training_public_kicker" t-out="kicker"/>
+                <h1 t-out="title"/>
+                <div class="o_training_public_rule" aria-hidden="true"/>
+                <p t-if="lead" class="o_training_public_lead" t-out="lead"/>
+            </div>
+        </section>
+    </template>
+</odoo>

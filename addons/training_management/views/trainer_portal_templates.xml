@@ -24,25 +24,68 @@
         </t>
     </template>
     <template id="portal_trainer_session" name="Assigned Training Session">
-        <t t-call="portal.portal_layout" additional_title.translate="Assigned Training Session">
-            <t t-call="training_management.portal_training_navigation"/><a t-att-href="session_back">My training sessions</a>
-            <h1 t-out="session['name']"/>
-            <p t-out="session['delivery']"/>
-            <p><t t-out="session['start']"/> → <t t-out="session['end']"/> (<t t-out="session['timezone']"/>)</p>
-            <p>Reference timezone: <t t-out="session['reference_timezone']"/></p>
-            <p t-out="session['location']"/>
-            <a t-if="session['meeting_url']" t-att-href="session['meeting_url']" rel="noopener noreferrer">Join remote session</a>
-            <p class="text-break" t-out="session['equipment']"/>
-            <h2>Participants and useful instructions</h2>
-            <ul class="list-group">
-                <li t-foreach="session['participants']" t-as="participant" class="list-group-item">
-                    <strong t-out="participant['name']"/>
-                    <p class="text-break" t-out="participant['summary']"/>
-                    <p class="text-break" t-out="participant['instruction']"/>
-                </li>
-            </ul>
-            <p t-if="dashboard_url" class="my-3"><a t-att-href="dashboard_url" class="btn btn-outline-primary">Training follow-up dashboard</a></p>
-            <t t-call="training_management.portal_session_more_links"/>
+        <t t-call="website.layout" additional_title.translate="Assigned Training Session">
+            <div id="wrap" class="o_training_courses o_training_page o_not_editable">
+                <section class="o_training_page_banner">
+                    <div class="container py-4">
+                        <nav aria-label="Training navigation" class="mb-2 small"><a href="/my/trainings">My courses</a> / <t t-out="session['name']"/></nav>
+                        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                            <span t-if="delegated" class="o_training_course_tag o_training_course_tag_trainer">Attendance control</span>
+                            <span t-else="" class="o_training_course_tag o_training_course_tag_trainer">Trainer</span>
+                            <span class="small" t-out="session['delivery']"/>
+                        </div>
+                        <h1 class="mb-2" t-out="title"/>
+                        <p class="mb-3"><t t-out="session['name']"/> · <t t-out="session['day']"/></p>
+                        <dl class="o_training_page_facts d-flex flex-wrap gap-4 mb-0">
+                            <div><dt>Hours</dt><dd><t t-out="session['hours']"/> <span class="fw-normal">(<t t-out="session['reference_timezone']"/>)</span></dd></div>
+                            <div t-if="session['mode']"><dt>Mode</dt><dd t-out="session['mode']"/></div>
+                            <div t-if="session['location']"><dt>Place</dt><dd t-out="session['location']"/></div>
+                            <div t-if="delegated and instructor"><dt>Trainer</dt><dd t-out="instructor"/></div>
+                        </dl>
+                    </div>
+                </section>
+                <div class="container py-4">
+                    <div class="row g-4">
+                        <div class="col-lg-8 d-flex flex-column gap-4">
+                            <section id="session-attendance" class="o_training_courses_block o_training_courses_block_main">
+                                <h2 class="h4">Attendance</h2>
+                                <p t-if="delegated">You control attendance for this session on behalf of the trainer: participants sign each half-day, and you review the grid.</p>
+                                <p t-else="">Participants sign each half-day; you review the grid.</p>
+                                <a t-att-href="'/my/training-sessions/%s/attendance?%s' % (session['id'], session_query)" class="btn btn-primary rounded-0">Review attendance</a>
+                            </section>
+                            <section id="session-participants" class="o_training_courses_block">
+                                <h2 class="h4">Participants and useful instructions</h2>
+                                <p t-if="not session['participants']" class="mb-0">No confirmed participant yet.</p>
+                                <ul t-else="" class="list-unstyled mb-0 o_training_simple_rows">
+                                    <li t-foreach="session['participants']" t-as="participant" t-attf-class="py-2 #{'' if participant_first else 'border-top'}">
+                                        <strong t-out="participant['name']"/>
+                                        <p t-if="participant['summary']" class="small mb-1 text-break" t-out="participant['summary']"/>
+                                        <div t-if="participant['instruction']" class="small mb-0 text-break"><div class="fw-bold">Instruction</div><t t-out="participant['instruction']"/></div>
+                                    </li>
+                                </ul>
+                            </section>
+                            <section id="training-materials-block" class="o_training_courses_block">
+                                <t t-set="materials" t-value="session['materials']"/>
+                                <t t-call="training_management.portal_materials"/>
+                            </section>
+                        </div>
+                        <aside class="col-lg-4 d-flex flex-column gap-4">
+                            <section class="o_training_courses_block">
+                                <h2 class="h5">Practical information</h2>
+                                <p class="small mb-2"><strong t-out="session['day']"/><br/><t t-out="session['hours']"/> (<t t-out="session['reference_timezone']"/>)</p>
+                                <div t-if="session['local_hours']" class="small mb-2"><div class="fw-semibold">In your time zone</div><t t-out="session['local_hours']"/> · <t t-out="session['timezone']"/></div>
+                                <p t-if="session['location']" class="small mb-2" t-out="session['location']"/>
+                                <a t-if="session['meeting_url']" t-att-href="session['meeting_url']" rel="noopener noreferrer" class="btn btn-outline-primary rounded-0 mb-2">Join remote session</a>
+                                <t t-if="session['equipment']">
+                                    <h3 class="h6 mt-2 mb-1">Equipment</h3>
+                                    <p class="small mb-0 text-break" style="white-space: pre-wrap" t-out="session['equipment']"/>
+                                </t>
+                            </section>
+                            <t t-call="training_management.portal_session_more_links"/>
+                        </aside>
+                    </div>
+                </div>
+            </div>
         </t>
     </template>
 </odoo>
