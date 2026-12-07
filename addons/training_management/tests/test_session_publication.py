@@ -659,7 +659,7 @@ class TestSessionDatesHttp(SessionAlertCase, HttpCase):
         repeated = self.url_open(url, data={**data, "email": "visitor@example.invalid", "accepted": "yes"})
         self.assertEqual(repeated.status_code, response.status_code)
         # The website layout contains per-request tokens. Compare the public message itself.
-        pages = [html.fromstring(result.content).xpath("//div[@id='wrap']/p") for result in (response, repeated)]
+        pages = [html.fromstring(result.content).xpath("//div[@id='wrap']//section/p") for result in (response, repeated)]
         self.assertEqual([len(page) for page in pages], [1, 1])
         self.assertEqual(pages[0][0].text_content(), pages[1][0].text_content())
         self.assertEqual(sub.confirmation_mail_id, mail)

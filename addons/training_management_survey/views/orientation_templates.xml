@@ -9,72 +9,97 @@
     </record>
     <template id="orientation_list" name="Orientation diagnostics">
         <t t-call="portal.frontend_layout" additional_title.translate="Diagnostic d’orientation">
-            <div class="container py-4 o_training_public_page o_not_editable" id="wrap">
-            <a href="/formations">Catalogue</a><h1>Diagnostic d’orientation</h1>
-            <p>Ce questionnaire facultatif vous aide à choisir votre formation. Vous pouvez aussi consulter directement le catalogue.</p>
-            <p t-if="not diagnostics">Aucun questionnaire disponible. Consultez les fiches formation pour demander conseil.</p>
-            <ul>
-                    <li t-foreach="diagnostics" t-as="d"><a t-att-href="'/formations/orientation/%s' % d[0]" t-out="d[1]"/></li>
-                </ul>
-        </div>
+            <div class="o_training_public_page o_training_public_form o_not_editable" id="wrap">
+                <t t-call="training_catalog.public_page_banner" crumbs="[('Formations', '/formations'), ('Orientation', False)]" kicker="'Questionnaire facultatif'" title="'Diagnostic d’orientation'" lead="'Ce questionnaire facultatif vous aide à choisir votre formation. Vous pouvez aussi consulter directement le catalogue.'"/>
+                <div class="container o_training_public_body">
+                    <section class="o_training_public_block col-lg-8" aria-labelledby="orientation-list-title">
+                        <h2 id="orientation-list-title">Choisir un questionnaire</h2>
+                        <p t-if="not diagnostics" class="mb-0">Aucun questionnaire disponible. Consultez les fiches formation pour demander conseil.</p>
+                        <ul t-else="" class="list-unstyled mb-0 o_training_public_rows">
+                            <li t-foreach="diagnostics" t-as="d" class="d-flex flex-wrap align-items-center gap-3">
+                                <strong class="flex-grow-1" t-out="d[1]"/>
+                                <a class="btn btn-outline-primary" t-att-href="'/formations/orientation/%s' % d[0]">Commencer</a>
+                            </li>
+                        </ul>
+                    </section>
+                </div>
+            </div>
         </t>
     </template>
     <template id="orientation_form" name="Optional orientation diagnostic">
         <t t-call="portal.frontend_layout" additional_title.translate="Diagnostic d’orientation">
-            <div class="container py-4 o_training_public_page o_not_editable" id="wrap">
-            <a href="/formations">Catalogue</a><h1 t-out="diagnostic['title']"/>
-            <p t-if="not submitted">Ce questionnaire facultatif vous aide à choisir votre formation. Vos réponses sont traitées pour afficher le bilan, sans enregistrement, sans conservation ni transmission à un conseiller.</p>
-            <p>Ce diagnostic ne vaut ni positionnement pédagogique, ni validation des prérequis, ni admission, ni ouverture d’accès. Il ne garantit aucun résultat.</p>
-            <section t-if="submitted" aria-live="polite" class="card card-body my-4" id="orientation-result" tabindex="-1" autofocus="autofocus">
-                    <h2>Bilan d’orientation</h2>
-                    <t t-if="result">
-                        <h3 class="h5">Recommandation</h3>
-                        <p class="fw-semibold" t-out="result['name']"/>
-                        <h3 class="h5">Pourquoi cette recommandation ?</h3>
-                        <p t-out="result['explanation']"/>
-                        <h3 class="h5">Prochaine étape</h3>
-                        <p t-if="result['next_step']" t-out="result['next_step']"/>
-                        <ul t-if="result['programs']">
-                            <li t-foreach="result['programs']" t-as="p"><a t-att-href="'/formations/%s' % p[0]" t-out="p[1]"/></li>
-                        </ul>
-                        <p t-else=""><a t-att-href="catalogue_url" class="btn btn-primary">Explorer les formations</a></p>
-                    </t>
-                    <t t-else="">
-                        <h3 class="h5">Demandons conseil à une personne</h3>
-                        <p>Les réponses sont insuffisantes, contradictoires ou ne permettent pas de proposer une orientation disponible sans ambiguïté. Un échange humain vous aidera à choisir.</p>
-                        <h3 class="h5">Prochaine étape</h3>
-                        <p t-if="guided_request"><a href="/formations/demande?advice=1&amp;kind=individual" class="btn btn-primary">Demander conseil</a></p>
-                        <p t-else=""><t t-out="diagnostic['contact']"/></p>
-                    </t>
-                    <a class="align-self-start" t-att-href="form_url">Recommencer le diagnostic</a>
-                </section>
-            <p t-if="not submitted">Pour un conseil humain : <span t-out="diagnostic['contact']"/>.
-                <a t-if="guided_request" href="/formations/demande?advice=1&amp;kind=individual">Demander conseil</a>
-            </p>
-            <form t-if="not submitted" method="post" t-att-action="form_url" data-orientation-form="">
-                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                <p data-orientation-progress="" hidden="hidden" aria-live="polite">Question <span data-orientation-count="">1</span> sur <t t-out="len(questions)"/></p>
-                <div t-foreach="questions" t-as="q" class="my-4" data-orientation-step="" tabindex="-1">
-                    <t t-if="len(q['choices']) &gt; 8">
-                        <label class="form-label h5" t-att-for="'orientation-question-%s' % q['id']" t-out="q['title']"/>
-                        <select class="form-select" t-att-id="'orientation-question-%s' % q['id']" t-att-name="q['id']" required="required">
-                            <option value="">Choisir une réponse</option>
-                            <option t-foreach="q['choices']" t-as="choice" t-att-value="choice[0]" t-out="choice[1]"/>
-                        </select>
-                    </t>
-                    <fieldset t-else=""><legend t-out="q['title']"/>
-                        <label t-foreach="q['choices']" t-as="choice" class="d-block py-1">
-                            <input type="radio" t-att-name="q['id']" t-att-value="choice[0]" t-att-required="choice_first"/> <t t-out="choice[1]"/>
-                        </label>
-                    </fieldset>
+            <div class="o_training_public_page o_training_public_form o_not_editable" id="wrap">
+                <t t-call="training_catalog.public_page_banner" crumbs="[('Formations', '/formations'), ('Orientation', False)]" kicker="'Diagnostic d’orientation'" title="diagnostic['title']" lead="'Ce questionnaire facultatif vous aide à choisir votre formation.' if not submitted else False"/>
+                <div class="container o_training_public_body">
+                    <div class="row g-4 g-lg-5">
+                        <div class="col-lg-8">
+                            <section t-if="submitted" aria-live="polite" class="o_training_public_block o_training_public_block_main" id="orientation-result" tabindex="-1" autofocus="autofocus">
+                                <h2>Bilan d’orientation</h2>
+                                <t t-if="result">
+                                    <h3 class="h6 text-uppercase mb-1">Recommandation</h3>
+                                    <p class="fs-5 fw-bold" t-out="result['name']"/>
+                                    <h3 class="h6 text-uppercase mb-1">Pourquoi cette recommandation ?</h3>
+                                    <p t-out="result['explanation']"/>
+                                    <h3 class="h6 text-uppercase mb-1">Prochaine étape</h3>
+                                    <p t-if="result['next_step']" t-out="result['next_step']"/>
+                                    <ul t-if="result['programs']">
+                                        <li t-foreach="result['programs']" t-as="p"><a t-att-href="'/formations/%s' % p[0]" t-out="p[1]"/></li>
+                                    </ul>
+                                    <p t-else=""><a t-att-href="catalogue_url" class="btn btn-primary">Explorer les formations</a></p>
+                                </t>
+                                <t t-else="">
+                                    <h3 class="h6 text-uppercase mb-1">Demandons conseil à une personne</h3>
+                                    <p>Les réponses sont insuffisantes, contradictoires ou ne permettent pas de proposer une orientation disponible sans ambiguïté. Un échange humain vous aidera à choisir.</p>
+                                    <h3 class="h6 text-uppercase mb-1">Prochaine étape</h3>
+                                    <p t-if="guided_request"><a href="/formations/demande?advice=1&amp;kind=individual" class="btn btn-primary">Demander conseil</a></p>
+                                    <p t-else=""><t t-out="diagnostic['contact']"/></p>
+                                </t>
+                                <a t-att-href="form_url">Recommencer le diagnostic</a>
+                            </section>
+                            <section t-else="" class="o_training_public_block o_training_public_block_main" aria-labelledby="orientation-form-title">
+                                <h2 id="orientation-form-title">Vos réponses</h2>
+                                <form method="post" t-att-action="form_url" data-orientation-form="">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <p data-orientation-progress="" hidden="hidden" aria-live="polite" class="small fw-semibold">Question <span data-orientation-count="">1</span> sur <t t-out="len(questions)"/></p>
+                                    <div t-foreach="questions" t-as="q" class="mb-4" data-orientation-step="" tabindex="-1">
+                                        <t t-if="len(q['choices']) &gt; 8">
+                                            <label class="form-label fs-5 fw-bold" t-att-for="'orientation-question-%s' % q['id']" t-out="q['title']"/>
+                                            <select class="form-select" t-att-id="'orientation-question-%s' % q['id']" t-att-name="q['id']" required="required">
+                                                <option value="">Choisir une réponse</option>
+                                                <option t-foreach="q['choices']" t-as="choice" t-att-value="choice[0]" t-out="choice[1]"/>
+                                            </select>
+                                        </t>
+                                        <fieldset t-else=""><legend class="fs-5 fw-bold" t-out="q['title']"/>
+                                            <div t-foreach="q['choices']" t-as="choice" class="form-check py-1">
+                                                <input class="form-check-input" type="radio" t-att-id="'orientation-%s-%s' % (q['id'], choice[0])" t-att-name="q['id']" t-att-value="choice[0]" t-att-required="choice_first"/>
+                                                <label class="form-check-label" t-att-for="'orientation-%s-%s' % (q['id'], choice[0])" t-out="choice[1]"/>
+                                            </div>
+                                        </fieldset>
+                                    </div>
+                                    <div class="d-flex flex-wrap gap-2">
+                                        <button class="btn btn-outline-secondary" type="button" data-orientation-previous="" hidden="hidden">Précédent</button>
+                                        <button class="btn btn-primary" type="button" data-orientation-next="" hidden="hidden">Suivant</button>
+                                        <button class="btn btn-primary" type="submit">Voir mon bilan</button>
+                                    </div>
+                                </form>
+                            </section>
+                        </div>
+                        <aside class="col-lg-4 d-flex flex-column gap-4">
+                            <section class="o_training_public_summary" aria-labelledby="orientation-advice-title">
+                                <h2 id="orientation-advice-title">Besoin d’un conseil ?</h2>
+                                <p class="small" t-out="diagnostic['contact']"/>
+                                <a t-if="guided_request" class="btn btn-outline-primary w-100" href="/formations/demande?advice=1&amp;kind=individual">Demander conseil</a>
+                                <a class="d-inline-block mt-3 small" href="/formations">Consulter le catalogue</a>
+                            </section>
+                            <section class="o_training_public_note" aria-labelledby="orientation-note-title">
+                                <h2 id="orientation-note-title">Bon à savoir</h2>
+                                <p t-if="not submitted" class="small">Vos réponses sont traitées pour afficher le bilan, sans enregistrement, sans conservation ni transmission à un conseiller.</p>
+                                <p class="small mb-0">Ce diagnostic ne vaut ni positionnement pédagogique, ni validation des prérequis, ni admission, ni ouverture d’accès. Il ne garantit aucun résultat.</p>
+                            </section>
+                        </aside>
+                    </div>
                 </div>
-                <div class="d-flex flex-wrap gap-2">
-                    <button class="btn btn-outline-secondary" type="button" data-orientation-previous="" hidden="hidden">Précédent</button>
-                    <button class="btn btn-primary" type="button" data-orientation-next="" hidden="hidden">Suivant</button>
-                    <button class="btn btn-primary" type="submit">Voir mon bilan</button>
-                </div>
-            </form>
-        </div>
+            </div>
         </t>
     </template>
 </odoo>

@@ -38,15 +38,19 @@ class SessionPublicationPortal(http.Controller):
         for delivery in deliveries:
             row = delivery._session_public_row()
             if row:
+                zone = row["timezone"]
+                # Wall-clock dates of the session's own time zone, with the UTC offset of each
+                # bound: a daylight-saving change between them stays visible.
+                offsets = [
+                    format_datetime(request.env, row[key], tz=zone, dt_format="xxx") for key in ("start_at", "end_at")
+                ]
                 rows.append(
                     {
                         **row,
-                        "start": format_datetime(
-                            request.env, row["start_at"], tz=row["timezone"], dt_format="d MMMM y HH:mm XXX"
-                        ),
-                        "end": format_datetime(
-                            request.env, row["end_at"], tz=row["timezone"], dt_format="d MMMM y HH:mm XXX"
-                        ),
+                        "start": format_datetime(request.env, row["start_at"], tz=zone, dt_format="d MMMM y 'à' HH:mm"),
+                        "end": format_datetime(request.env, row["end_at"], tz=zone, dt_format="d MMMM y 'à' HH:mm"),
+                        "start_offset": "UTC%s" % offsets[0],
+                        "end_offset": "UTC%s" % offsets[1] if offsets[1] != offsets[0] else "",
                     }
                 )
         return self._private(
@@ -54,6 +58,8 @@ class SessionPublicationPortal(http.Controller):
                 "training_management.public_session_dates",
                 {
                     "program_id": program.id,
+                    "course_url": "/formations/catalogue/%s?format=inter#training_course_booking"
+                    % program.course_id.id,
                     "title": program.title,
                     "mode": program._modes_label(),
                     "rows": rows,
@@ -88,6 +94,7 @@ class SessionPublicationPortal(http.Controller):
                 "training_management.session_date_consent",
                 {
                     "program_id": program.id,
+                    "course_url": "/formations/catalogue/%s" % program.course_id.id,
                     "title": program.title,
                     "visitor": visitor,
                     "email": email,

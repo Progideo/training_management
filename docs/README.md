@@ -165,6 +165,7 @@ c5cfc7033533a76c98c1dd40ba09520014348d5766930ab57a19782ea2392068  docs/reference
 | Catalogue public — page formation (lot 3) | [catalogue-public-lot3.md](catalogue-public-lot3.md) |
 | Catalogue public — contenu et back-office (lot 4) | [catalogue-public-lot4.md](catalogue-public-lot4.md) |
 | Catalogue public — qualité (lot 5) | [catalogue-public-lot5.md](catalogue-public-lot5.md) |
+| Catalogue public — pages annexes (lot 6) | [catalogue-public-pages-annexes.md](catalogue-public-pages-annexes.md) |
 | Inscription inter avec paiement | [inscription-inter-paiement.md](inscription-inter-paiement.md) |
 | Conservation configurée hors du module | [conservation-configuree.md](conservation-configuree.md) |
 | Gamification des formations (addons optionnels) | [gamification.md](gamification.md) |

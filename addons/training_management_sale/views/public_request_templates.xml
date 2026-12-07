@@ -40,52 +40,98 @@
     </template>
     <template id="public_request" name="Training request">
         <t t-call="portal.frontend_layout">
-            <div class="container py-4 o_training_public_page o_not_editable" id="wrap">
-                <p><a href="/formations">Retour au catalogue</a><a t-if="course" class="ms-3" t-att-href="'/formations/catalogue/%s' % course['id']">Retour à la fiche</a><a t-elif="values['program']" class="ms-3" t-att-href="'/formations/%s?kind=%s' % (values['program'], values['kind'])">Retour à l’offre</a></p>
-                <h1>Votre projet de formation</h1>
-                <p>Une demande ne confirme ni disponibilité, ni commande, ni inscription. Les conditions commerciales sont précisées dans le devis.</p>
-                <p>Vous pouvez changer de parcours dans ce formulaire en conservant vos saisies. Les champs entreprise restent disponibles.</p>
-                <div t-if="error" class="alert alert-danger o_training_feedback" role="alert" t-out="error" tabindex="-1"/>
-                <form method="post" enctype="multipart/form-data">
-                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/><input type="hidden" name="submission_token" t-att-value="token"/>
-                <fieldset class="mb-4">
-                        <legend class="h4">Vos coordonnées</legend>
-                        <div class="mb-3"><label for="contact">Votre nom</label><input class="form-control" id="contact" name="contact" t-att-value="values['contact']" type="text" maxlength="5000" required="required"/></div>
-                        <div class="mb-3"><label for="email">Votre email</label><input class="form-control" id="email" name="email" t-att-value="values['email']" type="email" maxlength="5000" required="required"/></div>
-                        <div class="mb-3"><label for="organisation">Entreprise (obligatoire en intra)</label><input class="form-control" id="organisation" name="organisation" t-att-value="values['organisation']" type="text" maxlength="5000"/></div>
-                        <div class="mb-3"><label for="phone">Téléphone</label><input class="form-control" id="phone" name="phone" t-att-value="values['phone']" type="text" maxlength="5000"/></div>
-                    </fieldset><fieldset class="mb-4">
-                        <legend class="h4">Votre besoin</legend>
-                        <p t-if="course" class="fw-semibold" t-out="course['name']"/>
-                        <input t-if="course" type="hidden" name="course" t-att-value="course['id']"/>
-                        <div class="mb-3"><label for="kind">Parcours</label><select id="kind" name="kind" class="form-select"><option value="group" t-att-selected="values['kind'] == 'group'">Former mon équipe</option><option value="individual" t-att-selected="values['kind'] == 'individual'">Me former</option></select></div>
-                        <div class="mb-3"><label for="request_type">Type de besoin</label><select id="request_type" name="request_type" class="form-select"><option value="catalogue" t-att-selected="values['request_type'] == 'catalogue'">Formation du catalogue</option><option value="adaptation" t-att-selected="values['request_type'] == 'adaptation'">Adaptation du catalogue</option><option value="custom" t-att-selected="values['request_type'] == 'custom'">Sur mesure</option></select></div>
-                        <div t-if="not course or programs" class="mb-3"><label for="program"><t t-if="course">Version du programme (facultative)</t><t t-else="">Formation (facultative pour le sur mesure)</t></label><select id="program" name="program" class="form-select"><option value="">À définir</option><option t-foreach="programs" t-as="p" t-att-value="p['id']" t-att-selected="str(p['id']) == values['program']"><t t-out="p['title']"/> — <t t-out="p['version']"/></option></select></div>
-                        <div class="mb-3"><label for="level">Niveau des participants</label><input class="form-control" id="level" name="level" t-att-value="values['level']" type="text" maxlength="5000" required="required"/></div>
-                        <div class="mb-3"><label for="objectives">Objectifs attendus</label><textarea id="objectives" name="objectives" class="form-control" required="required" maxlength="5000" t-out="values['objectives']"/></div>
-                        <div class="mb-3"><label for="count">Effectif (1 pour une demande individuelle)</label><input id="count" name="count" type="number" min="1" class="form-control" required="required" t-att-value="values['count']"/></div>
-                    </fieldset><fieldset class="mb-4"><legend class="h4">Vos préférences</legend><div class="mb-3"><label for="country">Pays</label><select id="country" name="country" class="form-select" required="required"><option value="">Choisir</option><option t-foreach="countries" t-as="c" t-att-value="c[0]" t-att-selected="str(c[0]) == values['country']" t-out="c[1]"/></select></div>
-                <div class="mb-3"><label for="currency">Devise souhaitée</label><select id="currency" name="currency" class="form-select" required="required"><option value="">Choisir indépendamment du pays</option><t t-foreach="currencies" t-as="currency">
-                                    <option t-att-value="currency.name" t-att-selected="values['currency'] == currency.name" t-out="currency.name"/>
-                                </t></select></div>
-                <div class="mb-3"><label for="mode">Modalité</label><select id="mode" name="mode" class="form-select" required="required"><option value="">Choisir</option><option value="onsite" t-att-selected="values['mode'] == 'onsite'">Présentiel</option><option value="remote" t-att-selected="values['mode'] == 'remote'">Distanciel</option><option value="blended" t-att-selected="values['mode'] == 'blended'">Mixte</option><option value="elearning" t-att-selected="values['mode'] == 'elearning'">eLearning</option></select></div>
-                <div class="mb-3"><label for="date_from">Date de début souhaitée</label><input type="date" class="form-control" id="date_from" name="date_from" t-att-value="values['date_from']"/></div>
-                <div class="mb-3"><label for="date_to">Date de fin souhaitée</label><input type="date" class="form-control" id="date_to" name="date_to" t-att-value="values['date_to']"/></div>
-                <label class="d-block my-3"><input type="checkbox" name="dates_flexible" value="1" t-att-checked="values['dates_flexible']"/> Dates à discuter</label>
-                </fieldset><details class="mb-4" t-att-open="values['kind'] == 'group' or error or values['organisation'] or values['tools'] or None">
-                        <summary class="h4">Compléments facultatifs</summary>
-                        <fieldset class="mb-4"><legend class="visually-hidden">Compléments facultatifs</legend><div class="mb-3"><label for="tools">Outils disponibles</label><textarea id="tools" name="tools" class="form-control" maxlength="5000" t-out="values['tools']"/></div>
-                <div class="mb-3"><label for="specification">Cahier des charges privé (PDF, 10 Mo maximum)</label><input id="specification" name="specification" type="file" accept="application/pdf" class="form-control"/><p t-if="error">Après une erreur, sélectionnez à nouveau votre pièce jointe avant de renvoyer.</p></div>
-                <label class="d-block my-3"><input type="checkbox" name="advice" value="1" t-att-checked="values['advice']"/> Je souhaite un échange avec un conseiller</label>
-                </fieldset>
-                    </details><button class="btn btn-primary">Transmettre ma demande</button>
-            </form>
+            <div class="o_training_public_page o_training_public_form o_not_editable" id="wrap">
+                <t t-set="back" t-value="'/formations/catalogue/%s' % course['id'] if course else ('/formations/%s?kind=%s' % (values['program'], values['kind']) if values['program'] else False)"/>
+                <t t-call="training_catalog.public_page_banner" crumbs="[('Formations', '/formations')] + ([(course['name'], back)] if course else []) + [('Demande', False)]" kicker="'Demande de devis ou de conseil'" title="'Votre projet de formation'" lead="'Décrivez votre besoin : nous revenons vers vous avec une proposition adaptée.'"/>
+                <div class="container o_training_public_body">
+                    <div class="row g-4 g-lg-5">
+                        <div class="col-lg-8">
+                            <div t-if="error" class="alert alert-danger rounded-0 o_training_feedback" role="alert" t-out="error" tabindex="-1"/>
+                            <form method="post" enctype="multipart/form-data" class="d-flex flex-column gap-4">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/><input type="hidden" name="submission_token" t-att-value="token"/>
+                                <fieldset class="o_training_public_block">
+                                    <legend>Vos coordonnées</legend>
+                                    <div class="row g-3">
+                                        <div class="col-md-6"><label class="form-label" for="contact">Votre nom</label><input class="form-control" id="contact" name="contact" t-att-value="values['contact']" type="text" autocomplete="name" maxlength="5000" required="required"/></div>
+                                        <div class="col-md-6"><label class="form-label" for="email">Votre email</label><input class="form-control" id="email" name="email" t-att-value="values['email']" type="email" autocomplete="email" maxlength="5000" required="required"/></div>
+                                        <div class="col-md-6"><label class="form-label" for="organisation">Entreprise (obligatoire en intra)</label><input class="form-control" id="organisation" name="organisation" t-att-value="values['organisation']" type="text" autocomplete="organization" maxlength="5000"/></div>
+                                        <div class="col-md-6"><label class="form-label" for="phone">Téléphone</label><input class="form-control" id="phone" name="phone" t-att-value="values['phone']" type="text" autocomplete="tel" maxlength="5000"/></div>
+                                    </div>
+                                </fieldset>
+                                <fieldset class="o_training_public_block">
+                                    <legend>Votre besoin</legend>
+                                    <input t-if="course" type="hidden" name="course" t-att-value="course['id']"/>
+                                    <div class="row g-3">
+                                        <div class="col-md-6"><label class="form-label" for="kind">Parcours</label><select id="kind" name="kind" class="form-select"><option value="group" t-att-selected="values['kind'] == 'group'">Former mon équipe</option><option value="individual" t-att-selected="values['kind'] == 'individual'">Me former</option></select></div>
+                                        <div class="col-md-6"><label class="form-label" for="request_type">Type de besoin</label><select id="request_type" name="request_type" class="form-select"><option value="catalogue" t-att-selected="values['request_type'] == 'catalogue'">Formation du catalogue</option><option value="adaptation" t-att-selected="values['request_type'] == 'adaptation'">Adaptation du catalogue</option><option value="custom" t-att-selected="values['request_type'] == 'custom'">Sur mesure</option></select></div>
+                                        <div t-if="not course or programs" class="col-12"><label class="form-label" for="program"><t t-if="course">Version du programme (facultative)</t><t t-else="">Formation (facultative pour le sur mesure)</t></label><select id="program" name="program" class="form-select"><option value="">À définir</option><option t-foreach="programs" t-as="p" t-att-value="p['id']" t-att-selected="str(p['id']) == values['program']"><t t-out="p['title']"/> — <t t-out="p['version']"/></option></select></div>
+                                        <div class="col-md-8"><label class="form-label" for="level">Niveau des participants</label><input class="form-control" id="level" name="level" t-att-value="values['level']" type="text" maxlength="5000" required="required"/></div>
+                                        <div class="col-md-4"><label class="form-label" for="count">Effectif</label><input id="count" name="count" type="number" min="1" class="form-control" required="required" aria-describedby="count-help" t-att-value="values['count']"/><div id="count-help" class="form-text">1 pour une demande individuelle</div></div>
+                                        <div class="col-12"><label class="form-label" for="objectives">Objectifs attendus</label><textarea id="objectives" name="objectives" class="form-control" rows="4" required="required" maxlength="5000" t-out="values['objectives']"/></div>
+                                    </div>
+                                </fieldset>
+                                <fieldset class="o_training_public_block">
+                                    <legend>Vos préférences</legend>
+                                    <div class="row g-3">
+                                        <div class="col-md-6"><label class="form-label" for="country">Pays</label><select id="country" name="country" class="form-select" required="required"><option value="">Choisir</option><option t-foreach="countries" t-as="c" t-att-value="c[0]" t-att-selected="str(c[0]) == values['country']" t-out="c[1]"/></select></div>
+                                        <div class="col-md-6"><label class="form-label" for="currency">Devise souhaitée</label><select id="currency" name="currency" class="form-select" required="required"><option value="">Choisir indépendamment du pays</option><t t-foreach="currencies" t-as="currency">
+                                            <option t-att-value="currency.name" t-att-selected="values['currency'] == currency.name" t-out="currency.name"/>
+                                        </t></select></div>
+                                        <div class="col-md-6"><label class="form-label" for="mode">Modalité</label><select id="mode" name="mode" class="form-select" required="required"><option value="">Choisir</option><option value="onsite" t-att-selected="values['mode'] == 'onsite'">Présentiel</option><option value="remote" t-att-selected="values['mode'] == 'remote'">Distanciel</option><option value="blended" t-att-selected="values['mode'] == 'blended'">Mixte</option><option value="elearning" t-att-selected="values['mode'] == 'elearning'">eLearning</option></select></div>
+                                        <div class="col-md-6 d-none d-md-block"/>
+                                        <div class="col-md-6"><label class="form-label" for="date_from">Date de début souhaitée</label><input type="date" class="form-control" id="date_from" name="date_from" t-att-value="values['date_from']"/></div>
+                                        <div class="col-md-6"><label class="form-label" for="date_to">Date de fin souhaitée</label><input type="date" class="form-control" id="date_to" name="date_to" t-att-value="values['date_to']"/></div>
+                                        <div class="col-12"><div class="form-check"><input class="form-check-input" type="checkbox" id="dates_flexible" name="dates_flexible" value="1" t-att-checked="values['dates_flexible']"/><label class="form-check-label" for="dates_flexible">Dates à discuter</label></div></div>
+                                    </div>
+                                </fieldset>
+                                <details class="o_training_public_block" t-att-open="values['kind'] == 'group' or error or values['organisation'] or values['tools'] or None">
+                                    <summary>Compléments facultatifs</summary>
+                                    <fieldset><legend class="visually-hidden">Compléments facultatifs</legend>
+                                        <div class="row g-3">
+                                            <div class="col-12"><label class="form-label" for="tools">Outils disponibles</label><textarea id="tools" name="tools" class="form-control" rows="3" maxlength="5000" t-out="values['tools']"/></div>
+                                            <div class="col-12"><label class="form-label" for="specification">Cahier des charges privé (PDF, 10 Mo maximum)</label><input id="specification" name="specification" type="file" accept="application/pdf" class="form-control"/><p t-if="error" class="form-text">Après une erreur, sélectionnez à nouveau votre pièce jointe avant de renvoyer.</p></div>
+                                            <div class="col-12"><div class="form-check"><input class="form-check-input" type="checkbox" id="advice" name="advice" value="1" t-att-checked="values['advice']"/><label class="form-check-label" for="advice">Je souhaite un échange avec un conseiller</label></div></div>
+                                        </div>
+                                    </fieldset>
+                                </details>
+                                <div><button class="btn btn-primary btn-lg">Transmettre ma demande</button></div>
+                            </form>
+                        </div>
+                        <aside class="col-lg-4 d-flex flex-column gap-4">
+                            <section class="o_training_public_summary" aria-labelledby="training-request-summary-title">
+                                <h2 id="training-request-summary-title">Votre demande</h2>
+                                <p t-if="course" class="fw-bold mb-3" t-out="course['name']"/>
+                                <p t-else="" class="mb-3">Formation du catalogue, adaptation ou projet sur mesure.</p>
+                                <dl>
+                                    <div><dt>Réponse</dt><dd>Un conseiller vous recontacte</dd></div>
+                                    <div><dt>Engagement</dt><dd>Aucun : ni commande, ni inscription</dd></div>
+                                </dl>
+                                <a t-if="back" class="d-inline-block mt-3 small" t-att-href="back">Retour à la fiche</a>
+                                <a class="d-inline-block mt-3 ms-3 small" href="/formations">Retour au catalogue</a>
+                            </section>
+                            <section class="o_training_public_note" aria-labelledby="training-request-note-title">
+                                <h2 id="training-request-note-title">Bon à savoir</h2>
+                                <p class="small">Une demande ne confirme ni disponibilité, ni commande, ni inscription. Les conditions commerciales sont précisées dans le devis.</p>
+                                <p class="small mb-0">Vous pouvez changer de parcours dans ce formulaire en conservant vos saisies. Les champs entreprise restent disponibles.</p>
+                            </section>
+                        </aside>
+                    </div>
+                </div>
             </div>
         </t>
     </template>
     <template id="request_received" name="Request received">
         <t t-call="portal.frontend_layout">
-            <div class="container py-4 o_training_public_page o_not_editable" id="wrap"><h1>Demande reçue</h1><p>Votre demande est enregistrée. Un accusé de réception est préparé pour votre adresse email. L’équipe vous recontactera ; aucune inscription ni disponibilité n’est confirmée.</p><a href="/formations">Retour au catalogue</a></div>
+            <div class="o_training_public_page o_training_public_form o_not_editable" id="wrap">
+                <t t-call="training_catalog.public_page_banner" crumbs="[('Formations', '/formations'), ('Demande', False)]" title="'Demande reçue'"/>
+                <div class="container o_training_public_body">
+                    <section class="o_training_public_block o_training_public_block_main col-lg-8" aria-labelledby="training-request-received-title">
+                        <h2 id="training-request-received-title">Merci, votre demande est enregistrée</h2>
+                        <p>Un accusé de réception est préparé pour votre adresse email. L’équipe vous recontactera ; aucune inscription ni disponibilité n’est confirmée.</p>
+                        <a class="btn btn-primary" href="/formations">Retour au catalogue</a>
+                    </section>
+                </div>
+            </div>
         </t>
     </template>
     <!-- Client representatives ask for a new intra session or more seats through the native request form. -->
