@@ -18868,9 +18868,3 @@ msgstr "Identifiant de cette formation dans un autre système, par exemple l’a
 #: model:ir.model.constraint,message:training_management.constraint_training_delivery_unique_external_reference
 msgid "This external reference is already used by another delivery of the company."
 msgstr "Cette référence externe est déjà utilisée par une autre formation de la société."
-
-#. module: training_management
-#. odoo-python
-#: code:addons/training_management/models/training_attendance.py:0
-msgid "You were enrolled after this half-day: no signature is expected."
-msgstr "Vous avez été inscrit après cette demi-journée : aucune signature n’est attendue."

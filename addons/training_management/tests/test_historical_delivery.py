@@ -5,7 +5,6 @@ from unittest.mock import patch
 
 from psycopg2 import IntegrityError
 
-from odoo.exceptions import ValidationError
 from odoo.tests import HttpCase, tagged
 from odoo.tools import mute_logger
 
@@ -49,22 +48,12 @@ class TestHistoricalDelivery(AttendanceCase, HttpCase):
             # Not counted as incomplete attendance in the training dashboard.
             row = self.env["training.dashboard.service"].with_user(self.coordinator)._participant(enrollment.id)
             self.assertFalse(row["attendance_incomplete"])
-            # No half-day before the enrollment is offered or accepted for signature.
             key = self.service()._periods(session)[0]["key"]
-            with self.assertRaises(ValidationError):
-                self.service()._declare(
-                    enrollment.id,
-                    session.id,
-                    0,
-                    0,
-                    accepted=True,
-                    period_key=key,
-                    definition=self.service()._definition(session),
-                )
         self.authenticate(self.portal.login, self.portal.login)
         with patch("odoo.fields.Datetime.now", return_value=later):
             page = self.url_open(f"/my/trainings/{enrollment.id}/attendance")
             self.assertEqual(page.status_code, 200)
+            # No half-day before the enrollment is offered for signature.
             self.assertNotIn(f'value="{key}"', page.text)
             self.assertNotIn(f"attendance-{enrollment.id}-{session.id}-{key}", page.text)
             self.assertEqual(self.url_open(f"/my/trainings/{enrollment.id}").status_code, 200)
