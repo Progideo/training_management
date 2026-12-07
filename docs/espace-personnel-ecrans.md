@@ -175,6 +175,36 @@ interactif, commun aux deux dépôts (`training_interactive`).
 - Redirections : tentatives d'examen, évaluations de la formation et publications
   vers « Mes formations » ; liste des achats vers le bloc « Mon entreprise ».
 
+## Avis, points, attestations en ligne et rôles (décisions des 5 et 7 décembre 2026)
+
+- Fiche formation : seuls les avis vérifiés (donnés depuis l'espace personnel,
+  consentis et modérés) ; plus de formulaire ni d'adresse d'envoi d'avis sur la
+  fiche. La fiche affiche la moyenne, puis tous les avis de toutes les versions
+  et modalités, les plus récents d'abord, 10 par page ; les cas clients suivent
+  dans « Ils nous ont fait confiance », sans note et hors moyenne. L'ancienne
+  page `/formations/<programme>/avis` renvoie à la section Avis de la fiche.
+- Points : événement « Avis public publié » ; une fois par inscription, à la
+  publication par le modérateur, retiré si plus aucun avis de l'inscription n'est
+  publié ; jamais pour un cas client. Barème NeoPro : 10 points.
+- Cours en ligne : la page « Mon historique pédagogique » renvoie à la page du
+  cours ; après la fin d'accès, chaque chapitre garde les liens vers les rendus
+  et les scores. Les emails pointent vers la page du cours.
+- Attestations en ligne : « Demander mon attestation » délivre l'attestation sans
+  étape d'aperçu ni d'accord ; téléchargement et vérification publique
+  (désactiver, réactiver) sur la page du cours. Avec Training Management, la
+  liste séparée renvoie à « Mes formations » et sa tuile disparaît de « Mon
+  compte ».
+- Rôles : « Administrateur » de Training Management avec tous les droits ;
+  superviseur, modérateur, auteur de contenus interactifs et correcteur des TP en
+  ligne sur des lignes propres, cumulables avec le rôle principal.
+- Formation reprise d'un autre système : champ « Référence externe » (unique
+  dans la société) ; une demi-journée terminée avant l'inscription n'est pas
+  proposée à la signature et reste « non applicable » au tableau de suivi. Une
+  formation passée peut ainsi recevoir ses inscrits après coup, passer à
+  « Réalisée » et garder leurs accès.
+- Bandeaux : le pseudo-élément vide du conteneur n'ajoute plus 24 px devant le
+  texte des bandeaux en flex.
+
 ## Recette courte
 
 1. Examen : une question QCM avec et une sans points partiels ; cocher une bonne
@@ -208,3 +238,9 @@ interactif, commun aux deux dépôts (`training_interactive`).
    synthèse d'une évaluation clôturée ; attribuer un siège d'un achat mandaté ;
    déposer un fichier refusé sur un TP (message sur la page) ; ouvrir un rendu
    corrigé et une tentative interrompue.
+10. Publier deux avis et un cas client : fiche avec moyenne, avis paginés et cas
+    à part ; ancienne adresse des avis renvoyée vers la fiche ; points accordés
+    une fois puis retirés au retrait. Cours en ligne : demander l'attestation
+    (délivrée sans aperçu), désactiver puis réactiver la vérification publique ;
+    après la fin d'accès, rouvrir un rendu depuis son chapitre. Fiche utilisateur :
+    Coordinateur + Modérateur conservés ensemble.

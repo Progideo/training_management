@@ -54,3 +54,5 @@ from . import test_evidence_deletion
 from . import test_mail_templates
 from . import test_courses_page
 from . import test_course_activities
+from . import test_roles
+from . import test_historical_delivery

@@ -439,3 +439,12 @@ body[class*="o_training_management"] {
     .o_training_summary_question + .o_training_summary_question { border-top: 1px solid #e3e8ef; }
     .o_training_summary_choice { display: grid; grid-template-columns: minmax(8rem, 12rem) minmax(0, 1fr) 2.5rem; gap: .75rem; align-items: center; font-size: .9rem; }
 }
+
+// A website container carries an empty clearfix ::before/::after. In a row flex
+// container with a gap, that empty item adds one gap before the content (24 px
+// with gap-4): the banner text no longer lines up with the page (5 December 2026).
+#wrap:is(.o_training_page, .o_training_courses, .o_training_attendance_page),
+#wrap :is(.o_training_page, .o_training_courses, .o_training_attendance_page, .o_tm_eval) {
+    .container.d-flex::before,
+    .container.d-flex::after { content: none; }
+}

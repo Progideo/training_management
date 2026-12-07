@@ -902,3 +902,18 @@ msgstr "Repasser l'examen blanc"
 #: model_terms:ir.ui.view,arch_db:training_mock_exam.exam_result
 msgid "Back to the training"
 msgstr "Retour à la formation"
+
+#. module: training_mock_exam
+#: model:res.groups.privilege,name:training_mock_exam.privilege_mock_exam
+msgid "Mock Exam Library"
+msgstr "Bibliothèque d’examens blancs"
+
+#. module: training_mock_exam
+#: model:res.groups,name:training_mock_exam.group_mock_exam_author
+msgid "Mock Exam Author"
+msgstr "Auteur d’examens blancs"
+
+#. module: training_mock_exam
+#: model:res.groups.privilege,placeholder:training_mock_exam.privilege_mock_exam
+msgid "No"
+msgstr "Non"

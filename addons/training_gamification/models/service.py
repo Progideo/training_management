@@ -31,6 +31,7 @@ class GamificationService(models.AbstractModel):
             "feedback_received": (self.env._("Named evaluation answered"), self._events_feedback_received),
             "tutoring_attended": (self.env._("Tutoring session held"), self._events_tutoring_attended),
             "enrollment_closed": (self.env._("Training completed"), self._events_enrollment_closed),
+            "review_published": (self.env._("Public review published"), self._events_review_published),
         }
 
     @api.model
@@ -125,6 +126,25 @@ class GamificationService(models.AbstractModel):
             dates[operation.record_id] = operation.occurred_at
         for row in enrollments:
             yield row, f"{row._name},{row.id}", row.state == "closed", dates.get(row.id, row.write_date)
+
+    @api.model
+    def _events_review_published(self, enrollments):
+        # Once per enrollment, whatever the number of versions of the review:
+        # granted at publication by the moderator, never on submission, and
+        # withdrawn while no review of the enrollment remains published.
+        # Customer cases are not participant reviews and never earn points.
+        rows = (
+            self.env["training.publication"]
+            .sudo()
+            .search([("enrollment_id", "in", enrollments.ids), ("kind", "=", "review")], order="published_at, id")
+        )
+        published = {}
+        for row in rows:
+            if row.state == "published" and row.published_at:
+                published.setdefault(row.enrollment_id, row.published_at)
+        for row in enrollments:
+            date = published.get(row)
+            yield row, f"{row._name},{row.id}", bool(date), date
 
     @api.model
     def _participant_user(self, enrollment):

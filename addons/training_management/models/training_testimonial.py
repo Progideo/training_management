@@ -572,12 +572,19 @@ class Testimonial(models.Model):
         return self._store({"state": "withdrawn"}, self.moderation_reason)
 
     @api.private
-    def _public_row(self):
+    def _public_course(self):
+        """Any published or retired version of a course still offered: the reviews of earlier
+        versions and of every format count for the whole course (5 December 2026)."""
+        p = self.program_id.sudo()
+        return p.state in ("published", "retired") and p.public_catalogue and p.course_id.active
+
+    @api.private
+    def _public_row(self, whole_course=False):
         self.ensure_one()
         if (
             self.state != "published"
             or not self.consented_at
-            or not self._public_program()
+            or not (self._public_course() if whole_course else self._public_program())
             or (self.public_identity and not self.identity_consented)
         ):
             return False
@@ -602,6 +609,28 @@ class Testimonial(models.Model):
                 self.env._("Verified participant") if self.kind == "review" else self.env._("Authorized customer case")
             ),
         }
+
+    @api.model
+    @api.private
+    def _public_course_rows(self, course, company):
+        """Published reviews and customer cases of every version of a course, newest first.
+
+        Only the allowlisted scalars of ``_public_row``; cases are kept apart and never
+        enter the average of the reviews."""
+        rows = self.sudo().search(
+            [
+                ("program_id.course_id", "=", course.id),
+                ("company_id", "=", company.id),
+                ("state", "=", "published"),
+            ],
+            order="published_at desc, id desc",
+        )
+        reviews, cases = [], []
+        for row in rows:
+            value = row._public_row(whole_course=True)
+            if value:
+                (reviews if value["kind"] == "review" else cases).append(value)
+        return reviews, cases
 
 
 class PublicationEvent(models.Model):

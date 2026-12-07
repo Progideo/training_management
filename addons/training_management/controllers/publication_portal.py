@@ -3,7 +3,6 @@
 from odoo import http
 from odoo.exceptions import AccessError, MissingError, ValidationError
 from odoo.http import request
-from odoo.tools.misc import formatLang
 
 from .material_portal import TrainingParticipantPortal
 from .public_catalogue import TrainingPublicCatalogue
@@ -152,37 +151,10 @@ class PublicationPortal(http.Controller):
 
     @http.route("/formations/<int:program_id>/avis", type="http", auth="public", website=True, methods=["GET"])
     def published(self, program_id, **kwargs):
+        # Every verified review and customer case is on the course page (7 December 2026):
+        # the former separate page leads to its review section.
         program = TrainingPublicCatalogue._program(program_id)
-        # Currently public programme in the website operator's company. A fixed
-        # allowlist of scalars only; no privileged records, identities from S09,
-        # source ids, customer dossiers or private consent evidence reach QWeb.
-        rows = (
-            request.env["training.publication"]
-            .sudo()
-            .search(
-                [
-                    ("program_id", "=", program.id),
-                    ("company_id", "=", program.company_id.id),
-                    ("state", "=", "published"),
-                ],
-                order="published_at desc, id desc",
-                limit=200,
-            )
+        course = program.course_id
+        return request.redirect(
+            TrainingPublicCatalogue._course_path(course.id, course.name) + "#training_course_reviews", code=301
         )
-        public = [value for row in rows if (value := row._public_row())]
-        rated = [value["rating"] for value in public if value["rating"]]
-        response = request.render(
-            "training_management.publication_public",
-            {
-                "title": program.title,
-                "program_id": program.id,
-                "rows": public,
-                "average": sum(rated) / len(rated) if rated else False,
-                "rated": len(rated),
-                "average_label": formatLang(request.env, sum(rated) / len(rated), digits=1) if rated else "",
-            },
-        )
-        response.headers["Cache-Control"] = "no-store, max-age=0"
-        response.headers["Pragma"] = "no-cache"
-        response.headers["X-Content-Type-Options"] = "nosniff"
-        return response

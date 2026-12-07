@@ -121,6 +121,9 @@
       </ul>
     </div>
   </template>
+  <template id="public_course_stars" name="Public review stars">
+    <span class="o_training_course_stars" role="img" t-att-aria-label="label"><t t-foreach="range(1, 6)" t-as="n"><span t-att-class="None if n &lt;= value else 'o_training_course_star_off'" aria-hidden="true">★</span></t></span>
+  </template>
   <template id="public_course" name="General training presentation">
     <!-- Set before the call: the layout head is rendered before the call body. -->
     <t t-set="additional_title" t-value="course['name']"/>
@@ -153,6 +156,9 @@
             <h1 class="text-white" t-out="course['name']"/>
             <div class="o_training_course_rule" aria-hidden="true"/>
             <p t-if="tagline" class="o_training_course_tagline" style="white-space:pre-wrap" t-out="tagline"/>
+            <p t-if="general_presentation_published and verified_reviews and verified_reviews['average']" class="o_training_course_rating">
+              <a href="#training_course_reviews" class="text-white"><t t-call="training_catalog.public_course_stars" value="int(round(verified_reviews['average']))" label="'%s sur 5' % verified_reviews['average_label']"/> <strong t-out="verified_reviews['average_label']"/> / 5 · <t t-out="verified_reviews['rated']"/> <t t-if="verified_reviews['rated'] == 1">avis vérifié</t><t t-else="">avis vérifiés</t></a>
+            </p>
             <dl class="o_training_course_figures">
               <div t-if="live_duration">
                 <dt>Durée</dt>
@@ -183,7 +189,8 @@
               <li t-if="modality_sections" class="nav-item"><a class="nav-link" href="#training_course_modalities">Modalités</a></li>
               <li t-if="comparison" class="nav-item"><a class="nav-link" href="#training_course_formats">Comparer les formats</a></li>
               <li t-if="course.get('faq')" class="nav-item"><a class="nav-link" href="#training_course_faq">Questions fréquentes</a></li>
-              <li t-if="general_presentation_published and (public_reviews or review_status)" class="nav-item"><a class="nav-link" href="#training_course_reviews">Avis</a></li>
+              <li t-if="general_presentation_published and verified_reviews and verified_reviews['reviews']" class="nav-item"><a class="nav-link" href="#training_course_reviews">Avis</a></li>
+              <li t-if="general_presentation_published and verified_reviews and verified_reviews['cases']" class="nav-item"><a class="nav-link" href="#training_course_cases">Ils nous ont fait confiance</a></li>
             </ul>
           </div>
         </nav>
@@ -374,44 +381,47 @@
                   <li t-foreach="related" t-as="other"><a t-att-href="other['url']" t-out="other['name']"/></li>
                 </ul>
               </section>
-              <p t-if="publications_url" class="mt-4"><a t-att-href="publications_url">Avis vérifiés et cas clients</a></p>
-              <section t-if="general_presentation_published and (public_reviews or review_status)" id="training_course_reviews" class="o_training_course_section">
-                <h2>Avis clients</h2>
-                <div class="o_training_course_rule" aria-hidden="true"/>
-                <p t-if="review_status == 'pending'" role="status">Votre avis a été reçu. Il sera publié après validation.</p>
-                <p t-if="review_status == 'published'">Votre avis est publié.</p>
-                <p t-if="review_status == 'not_published'">Votre avis n’est pas publié.</p>
-                <form t-if="review_status == 'eligible'" method="post" t-att-action="review_route" class="border rounded p-3 mb-3">
-                  <h3 class="h5">Donner mon avis</h3>
-                  <div t-if="review_error" class="alert alert-danger" role="alert" t-out="review_error"/>
-                  <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                  <div class="mb-3">
-                    <label class="form-label" for="training_review_score">Note sur 5</label>
-                    <select id="training_review_score" name="score" class="form-select w-auto" required="required">
-                      <option value="">Choisir</option>
-                      <option t-foreach="('1', '2', '3', '4', '5')" t-as="score" t-att-value="score"
-                              t-att-selected="review_values.get('score') == score" t-out="score"/>
-                    </select>
+              <t t-if="general_presentation_published and verified_reviews">
+                <section t-if="verified_reviews['reviews']" id="training_course_reviews" class="o_training_course_section">
+                  <h2>Avis des participants</h2>
+                  <div class="o_training_course_rule" aria-hidden="true"/>
+                  <div t-if="verified_reviews['average']" class="d-flex flex-wrap align-items-center gap-3 mb-3">
+                    <span class="o_training_course_average" t-out="verified_reviews['average_label']"/>
+                    <div>
+                      <t t-call="training_catalog.public_course_stars" value="int(round(verified_reviews['average']))" label="'%s sur 5' % verified_reviews['average_label']"/>
+                      <div class="small">sur 5 · <t t-out="verified_reviews['rated']"/> <t t-if="verified_reviews['rated'] == 1">avis vérifié</t><t t-else="">avis vérifiés, les plus récents d’abord</t></div>
+                    </div>
                   </div>
-                  <div class="mb-3">
-                    <label class="form-label" for="training_review_feedback">Votre commentaire</label>
-                    <textarea id="training_review_feedback" name="feedback" class="form-control" required="required"
-                              maxlength="2000" rows="4" t-out="review_values.get('feedback', '')"/>
+                  <div class="d-flex flex-column gap-3">
+                    <article t-foreach="verified_reviews['reviews']" t-as="review" class="o_training_course_review">
+                      <div class="d-flex flex-wrap align-items-baseline gap-2">
+                        <t t-if="review['rating']" t-call="training_catalog.public_course_stars" value="review['rating']" label="'%s sur 5' % review['rating']"/>
+                        <strong t-out="review['identity']"/>
+                        <span t-if="review['month_label']" class="small">· participation en <t t-out="review['month_label']"/></span>
+                      </div>
+                      <p class="mb-0 text-break" style="white-space: pre-wrap" t-out="review['body']"/>
+                    </article>
                   </div>
-                  <label class="d-block mb-3">
-                    <input type="checkbox" name="consent" value="1" required="required"/>
-                    J’accepte la publication de ma note et de mon commentaire après validation.
-                  </label>
-                  <button type="submit" class="btn btn-primary">Envoyer mon avis</button>
-                </form>
-                <p t-if="not public_reviews" class="text-muted">Aucun avis publié pour cette formation.</p>
-                <ul t-else="" class="list-unstyled">
-                  <li t-foreach="public_reviews" t-as="review" class="border-bottom py-2">
-                    <p class="fw-semibold"><t t-out="review['rating']"/> / 5</p>
-                    <p t-if="review['feedback']" class="text-break" t-out="review['feedback']"/>
-                  </li>
-                </ul>
-              </section>
+                  <nav t-if="verified_reviews['pages'] &gt; 1" aria-label="Pages des avis" class="d-flex flex-wrap align-items-center gap-3 mt-3">
+                    <a t-if="verified_reviews['page'] &gt; 1" t-att-href="'?avis=%s#training_course_reviews' % (verified_reviews['page'] - 1)">Avis précédents</a>
+                    <strong>Page <t t-out="verified_reviews['page']"/> sur <t t-out="verified_reviews['pages']"/></strong>
+                    <a t-if="verified_reviews['page'] &lt; verified_reviews['pages']" class="ms-auto" t-att-href="'?avis=%s#training_course_reviews' % (verified_reviews['page'] + 1)">Avis suivants</a>
+                  </nav>
+                  <p class="small mt-3 mb-0">Avis publiés après vérification de la participation, accord du participant et modération. Une participation peut être partielle : un avis n’est ni une attestation ni un taux de satisfaction.</p>
+                </section>
+                <section t-if="verified_reviews['cases']" id="training_course_cases" class="o_training_course_section">
+                  <h2>Ils nous ont fait confiance</h2>
+                  <div class="o_training_course_rule" aria-hidden="true"/>
+                  <div class="d-flex flex-column gap-3">
+                  <article t-foreach="verified_reviews['cases']" t-as="case" class="o_training_course_review o_training_course_case">
+                    <strong class="d-block" t-out="case['identity']"/>
+                    <span t-if="case['context'] or case['month_label']" class="small d-block mb-1"><t t-out="case['context']"/><t t-if="case['context'] and case['month_label']">, </t><t t-out="case['month_label']"/></span>
+                    <p class="mb-0 text-break" style="white-space: pre-wrap" t-out="case['body']"/>
+                  </article>
+                  </div>
+                  <p class="small mt-3 mb-0">Publiés avec l’accord de l’entreprise ; les cas clients ne sont pas notés et ne comptent pas dans la moyenne.</p>
+                </section>
+              </t>
             </div>
           </div>
         </div>

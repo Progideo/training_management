@@ -59,7 +59,10 @@ ne reçoit pas un critère de participation inventé.
    avis n'est publié par la seule transmission.
 #. Retirer son accord depuis le parcours prévu si l'avis ne doit plus être visible.
 
-Les avis sont facultatifs et sans avantage conditionné à la réponse. Le
+Les avis sont facultatifs. Avec la gamification, un avis publié rapporte des
+points selon le barème configuré, une seule fois par participant et par formation,
+quelle que soit la note ; rien n'est attribué à l'envoi, et les points sont retirés
+si l'avis n'est plus publié. Le
 modérateur ne réécrit pas silencieusement un texte consenti : une modification
 nécessite un nouvel accord. Le nom, employeur, photo ou avatar ne sont pas
 récupérés automatiquement. Vérifier que le texte ne révèle pas l'identité d'un tiers.
@@ -76,6 +79,12 @@ Un cas client utilise un texte public distinct du dossier privé. L'autorisation
 du représentant doit viser cette version exacte ; le nom d'entreprise exige
 une autorisation distincte. Le premier périmètre n'inclut pas les logos,
 citations nominatives ou résultats individuels.
+
+Les avis publiés et les cas clients s'affichent sur la fiche publique de la
+formation, toutes versions et modalités confondues : la moyenne et tous les avis,
+les plus récents d'abord (10 par page), puis les cas clients dans la rubrique
+**Ils nous ont fait confiance**, sans note et hors moyenne. Aucun avis ne se
+saisit sur la fiche.
 
 Le retrait masque immédiatement la projection publique tout en conservant
 la preuve privée. Il ne supprime pas les copies faites par des tiers. Une

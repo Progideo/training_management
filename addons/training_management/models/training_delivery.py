@@ -22,6 +22,11 @@ class TrainingDelivery(models.Model):
 
     name = fields.Char(required=True)
     reference = fields.Char(readonly=True, copy=False, index=True)
+    external_reference = fields.Char(
+        copy=False,
+        index=True,
+        help="Identifier of this delivery in another system, for example the previous software it was taken over from.",
+    )
     company_id = fields.Many2one("res.company", required=True, default=lambda self: self.env.company, index=True)
     program_id = fields.Many2one("training.program.version", required=True, ondelete="restrict", check_company=True)
     kind = fields.Selection(
@@ -83,6 +88,10 @@ class TrainingDelivery(models.Model):
 
     _unique_reference = models.Constraint(
         "UNIQUE(company_id, reference)", "This delivery reference already exists in the company."
+    )
+    _unique_external_reference = models.UniqueIndex(
+        "(company_id, external_reference) WHERE external_reference IS NOT NULL",
+        "This external reference is already used by another delivery of the company.",
     )
     _valid_capacity = models.Constraint(
         "CHECK(capacity >= 0 AND opening_threshold >= 0 AND access_days >= 0)",

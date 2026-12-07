@@ -4,7 +4,10 @@ Déclarer et contrôler les présences
 L'émargement se fait **par demi-journée**, à partir des séances prévues.
 Le participant signe chaque demi-journée ; le formateur confirme ensuite en
 signant une fois la feuille d'émargement. Le papier reste possible selon le
-mode de collecte configuré.
+mode de collecte configuré. Une demi-journée terminée avant l'inscription du
+participant ne lui est ni présentée ni demandée (par exemple pour une formation
+passée reprise d'un autre système) ; le tableau de suivi la compte « non
+applicable ».
 
 Préparer la collecte
 --------------------
