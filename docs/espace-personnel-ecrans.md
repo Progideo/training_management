@@ -197,6 +197,11 @@ interactif, commun aux deux dépôts (`training_interactive`).
 - Rôles : « Administrateur » de Training Management avec tous les droits ;
   superviseur, modérateur, auteur de contenus interactifs et correcteur des TP en
   ligne sur des lignes propres, cumulables avec le rôle principal.
+- Formation reprise d'un autre système : champ « Référence externe » (unique
+  dans la société) ; une demi-journée terminée avant l'inscription n'est ni
+  affichée ni signable, et reste « non applicable » au tableau de suivi. Une
+  formation passée peut ainsi recevoir ses inscrits après coup, passer à
+  « Réalisée » et garder leurs accès.
 - Bandeaux : le pseudo-élément vide du conteneur n'ajoute plus 24 px devant le
   texte des bandeaux en flex.
 

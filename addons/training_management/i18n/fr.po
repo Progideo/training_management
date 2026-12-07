@@ -18853,3 +18853,24 @@ msgstr "Supervision des formations"
 #: model:res.groups.privilege,name:training_management.privilege_training_publication
 msgid "Training Publications"
 msgstr "Publications de formation"
+
+#. module: training_management
+#: model:ir.model.fields,field_description:training_management.field_training_delivery__external_reference
+msgid "External Reference"
+msgstr "Référence externe"
+
+#. module: training_management
+#: model:ir.model.fields,help:training_management.field_training_delivery__external_reference
+msgid "Identifier of this delivery in another system, for example the previous software it was taken over from."
+msgstr "Identifiant de cette formation dans un autre système, par exemple l’ancien logiciel dont elle est reprise."
+
+#. module: training_management
+#: model:ir.model.constraint,message:training_management.constraint_training_delivery_unique_external_reference
+msgid "This external reference is already used by another delivery of the company."
+msgstr "Cette référence externe est déjà utilisée par une autre formation de la société."
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_attendance.py:0
+msgid "You were enrolled after this half-day: no signature is expected."
+msgstr "Vous avez été inscrit après cette demi-journée : aucune signature n’est attendue."

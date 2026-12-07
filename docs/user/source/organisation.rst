@@ -15,6 +15,10 @@ Créer une formation organisée
    durée à partir de la première activation explicite.
 #. Documenter le besoin commun, puis préparer le planning et les moyens.
 
+La **Référence externe**, facultative et unique dans la société, note l'identifiant
+de la formation dans un autre système, par exemple l'ancien logiciel dont elle est
+reprise.
+
 La capacité nulle signifie une capacité illimitée. Après création de lots ou
 d'inscriptions, les références et paramètres protégés ne doivent pas être
 réécrits librement. Une modification des dates ne déplace pas automatiquement

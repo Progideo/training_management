@@ -249,6 +249,7 @@ class AttendancePortal(http.Controller):
                 ]
             else:
                 periods = service._periods(session)
+            requested_at = enrollment.sudo().requested_at
             for period in periods:
                 presence = (
                     mapping.get((session.id, enrollment.id, period["key"]), request.env["training.attendance"])
@@ -266,6 +267,11 @@ class AttendancePortal(http.Controller):
                         )
                     )
                 )
+                # A half-day over before the enrollment was requested is not expected from
+                # this participant (enrolled afterwards, e.g. a training taken over from
+                # another system): it is neither shown nor signed (7 December 2026).
+                if not presence and period["end"] <= requested_at:
+                    continue
                 events = presence.event_ids.sorted("id")
                 last = events[-1:]
                 invalidation = events.filtered(lambda e: e.kind == "invalidation")[-1:]
