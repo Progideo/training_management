@@ -12,6 +12,10 @@ Préparer une séance
    puis les formations terminées.
 #. Ouvrir une séance : elle mène au tableau de suivi de sa formation, sur la
    ligne de la séance. Le tableau liste toutes les séances, passées comprises.
+   C'est aussi le cas pour la personne qui contrôle les présences à la place du
+   formateur. Si ce tableau n'est pas accessible (formation d'une autre société
+   que le site), la page de la séance s'affiche : **Contrôler les présences**,
+   participants et consignes, supports et informations pratiques.
 #. Vérifier programme, dates, fuseau, modalité, salle et lien distant.
 #. Consulter les participants confirmés, la synthèse de positionnement et
    les seules consignes utiles à l'animation.

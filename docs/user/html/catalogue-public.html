@@ -238,6 +238,12 @@ et modalités. Le sommaire en haut de page mène à chaque section ; le tableau
 (<strong>Demander un devis pour mon équipe</strong>, ou <strong>Demande sur mesure</strong> pour une
 autre durée) ou <strong>En autonomie</strong>. <strong>Demander un devis individuel</strong> reste
 proposé. Le parcours et la version choisie sont repris dans le formulaire.</p></li>
+<li><p>Pour une session inter-entreprises, la page d’inscription rappelle dans un
+encadré la session choisie : dates, horaires, modalité, lieu et, si elle est
+payante, le tarif HT par participant. <strong>Choisir une autre session</strong> ramène à
+la fiche. Une session gratuite envoie une demande d’inscription ; une session
+payante demande d’être connecté, puis mène au paiement si la session est
+confirmée.</p></li>
 </ol>
 <p>Chaque formation a une seule adresse, avec son nom ; les anciens liens de
 version y mènent directement.</p>
@@ -299,11 +305,19 @@ le badge <strong>Session confirmée</strong>.</p>
 <strong>Inter-entreprises</strong>. Sans date, utiliser <strong>Être alerté des nouvelles dates</strong>.
 Cet onglet n’apparaît que si la formation a un tarif inter-entreprises public
 ou une session publiée.</p></li>
-<li><p>Pour recevoir les prochaines dates, se connecter avec un compte Odoo existant.</p></li>
-<li><p>Lire les conditions et la politique de conservation, puis donner l’accord
-volontaire demandé. Aucune case ne doit être présumée cochée.</p></li>
+<li><p>Le lien <strong>Voir les dates</strong> des courriels d’alerte ouvre la page des dates
+d’un programme (<code class="docutils literal notranslate"><span class="pre">/formations/&lt;programme&gt;/sessions</span></code>). Chaque date y est écrite
+dans le fuseau horaire de la session ; le décalage UTC n’est répété pour
+chaque borne qu’en cas de changement d’heure pendant la session.
+<strong>Réserver</strong> ramène à la fiche.</p></li>
+<li><p>Pour recevoir les prochaines dates, saisir son adresse de courriel, ou se
+connecter avec un compte Odoo existant. Sans compte, l’alerte ne s’active qu’au
+clic sur le lien de confirmation reçu par courriel, valable 7 jours.</p></li>
+<li><p>Lire la finalité indiquée, puis donner l’accord volontaire demandé. Aucune
+case ne doit être présumée cochée.</p></li>
 <li><p>Gérer le retrait dans <strong>Mes alertes de dates</strong>, à l’adresse
-<code class="docutils literal notranslate"><span class="pre">/my/training-date-alerts</span></code>. <strong>Me réabonner</strong> nécessite un nouvel accord.</p></li>
+<code class="docutils literal notranslate"><span class="pre">/my/training-date-alerts</span></code>, ou par le lien de désabonnement de chaque
+courriel. <strong>Me réabonner</strong> nécessite un nouvel accord.</p></li>
 </ol>
 <p>Une première publication future postérieure à l’abonnement peut produire une
 alerte par réalisation. Modifier ou republier les mêmes dates ne crée pas une
