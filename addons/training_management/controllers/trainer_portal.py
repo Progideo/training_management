@@ -37,11 +37,16 @@ class TrainingTrainerPortal(http.Controller):
             return TrainingParticipantPortal._private(
                 request.redirect(f"/my/training-dashboard/{records.delivery_id.id}#session-{records.id}")
             )
+        delivery = records.delivery_id
         return TrainingParticipantPortal._private(
             request.render(
                 "training_management.portal_trainer_session",
                 {
                     "session": self._session_rows(records, details=True)[0],
+                    "title": delivery.program_id.course_id.name or delivery.program_id.title or delivery.name,
+                    # Attendance control delegated to this person, who does not lead the session.
+                    "delegated": records.instructor_id != request.env.user.partner_id,
+                    "instructor": records.instructor_id.name if records.instructor_id else "",
                     "session_back": "/my/training-sessions?" + urlencode({"filterby": filterby, "page": page}),
                     "session_query": session_navigation({"filterby": filterby, "page": page}),
                     "training_links": request.env["training.portal.navigation"]._links(),
@@ -84,8 +89,24 @@ class TrainingTrainerPortal(http.Controller):
                         }
                     )
             tz = user.tz or session.timezone
+            zone = session.timezone or tz
+            mode = dict(session._fields["mode"]._description_selection(request.env)).get(session.mode, "")
+            hours = "%s – %s" % (
+                format_datetime(request.env, session.start_at, tz=zone, dt_format="HH:mm"),
+                format_datetime(request.env, session.end_at, tz=zone, dt_format="HH:mm"),
+            )
+            local = "%s – %s" % (
+                format_datetime(request.env, session.start_at, tz=tz, dt_format="HH:mm"),
+                format_datetime(request.env, session.end_at, tz=tz, dt_format="HH:mm"),
+            )
             rows.append(
                 {
+                    # Wall-clock day and hours of the session, in its own time zone.
+                    "day": format_datetime(request.env, session.start_at, tz=zone, dt_format="EEEE d MMMM y"),
+                    "hours": hours,
+                    # Only when the viewer's clock differs from the session's.
+                    "local_hours": local if local != hours else "",
+                    "mode": mode,
                     "id": session.id,
                     "name": session.name,
                     "delivery": session.delivery_id.name,

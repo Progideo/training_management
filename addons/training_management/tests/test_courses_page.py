@@ -110,6 +110,29 @@ class TestCoursesPage(AttendanceCase, HttpCase):
         if session.meeting_url:
             self.assertTrue(page.xpath(f"//section[@id='training-classroom']//a[@href='{session.meeting_url}']"))
 
+    def test_session_page_without_dashboard_shows_attendance_and_participants(self):
+        # Rare case (training of another company than the website's): no follow-up dashboard,
+        # the session page itself lists attendance, participants and practical information.
+        delivery, session, _enrollment = self.scheduled()
+        self.authenticate(self.portal_b.login, self.portal_b.login)
+        service = type(self.env["training.dashboard.service"])
+        with patch.object(service, "_deliveries", return_value=[]):
+            response = self.url_open(f"/my/training-sessions/{session.id}")
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.url.endswith(f"/my/training-sessions/{session.id}"))
+        page = html.fromstring(response.content)
+        self.assertEqual(
+            page.xpath("string(//section[contains(@class, 'o_training_page_banner')]//h1)").strip(),
+            delivery.program_id.course_id.name or delivery.program_id.title or delivery.name,
+        )
+        self.assertTrue(
+            page.xpath(
+                f"//section[@id='session-attendance']//a[starts-with(@href, '/my/training-sessions/{session.id}/attendance')]"
+            )
+        )
+        self.assertTrue(page.xpath("//section[@id='session-participants']"))
+        self.assertTrue(page.xpath("//section[@id='training-materials-block']"))
+
     def test_person_without_course(self):
         outsider = self.outsider()
         navigation = self.env["training.portal.navigation"]
