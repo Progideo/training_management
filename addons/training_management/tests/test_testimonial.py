@@ -6,6 +6,7 @@ from lxml import html
 
 from odoo import Command
 from odoo.exceptions import AccessError, UserError, ValidationError
+from odoo.addons.training_management.controllers.public_catalogue import TrainingPublicCatalogue
 from odoo.tests import Form, HttpCase, new_test_user, tagged
 from odoo.tools.translate import load_language
 
@@ -412,10 +413,14 @@ class TestPublicationHttp(PublicationCase, HttpCase):
         self.assertEqual(self.url_open(url).status_code, 404)
         self.assertIn(self.url_open(f"/web/content/training.publication/{row.id}/body").status_code, (403, 404))
         self.authenticate(None, None)
+        course = row.program_id.course_id.sudo()
+        course.public_catalogue = True
+        self.env["website"].search([]).company_id = course.company_id
+        # The former separate page leads to the reviews of the course page (7 December 2026).
         public_url = f"/formations/{row.program_id.id}/avis"
         response = self.url_open(public_url)
         self.assertEqual(response.status_code, 200)
-        self.assertIn("no-store", response.headers["Cache-Control"])
+        self.assertRegex(response.url, rf"/formations/catalogue/[^/?#]*-{course.id}#training_course_reviews$")
         self.assertIn("Fictional &lt;script&gt;", response.text)
         self.assertNotIn("<script>alert(1)</script>", response.text)
         self.assertNotIn(self.portal.name, response.text)
@@ -425,6 +430,37 @@ class TestPublicationHttp(PublicationCase, HttpCase):
         self.url_open(url, data={"csrf_token": token, "operation": "withdraw"})
         self.authenticate(None, None)
         self.assertNotIn("Fictional &lt;script&gt;", self.url_open(public_url).text)
+
+    def test_course_page_shows_latest_verified_reviews_and_cases_apart(self):
+        course = self.program.course_id.sudo()
+        course.public_catalogue = True
+        self.env["website"].search([]).company_id = course.company_id
+        for rating, body in ((4, "Fictional older opinion"), (5, "Fictional newer opinion")):
+            review, _ = self.review_request()
+            review.with_user(review.owner_id).sudo()._consent(
+                definition=review._definition(), body=body, accepted=True, rating=rating
+            )
+            self.publish(review)
+        case, _grant = self.case_request()
+        case.action_request_authorization()
+        self.consent(case)
+        self.publish(case)
+        self.assertEqual(case.state, "published")
+        path = f"/formations/catalogue/{course.id}"
+        with patch.object(TrainingPublicCatalogue, "REVIEWS_PER_PAGE", 1):
+            tree = html.fromstring(self.url_open(path).content)
+            reviews = "//section[@id='training_course_reviews']"
+            # Every review, newest first and paginated; cases apart, never in the reviews.
+            self.assertTrue(tree.xpath(f"{reviews}//*[contains(., 'Fictional newer opinion')]"))
+            self.assertFalse(tree.xpath(f"{reviews}//*[contains(., 'Fictional older opinion')]"))
+            self.assertTrue(tree.xpath(f"{reviews}//a[contains(@href, '?avis=2')]"))
+            self.assertFalse(tree.xpath(f"{reviews}//*[contains(., '{case.body}')]"))
+            self.assertTrue(tree.xpath(f"//section[@id='training_course_cases']//*[contains(., '{case.body}')]"))
+            self.assertFalse(tree.xpath("//a[contains(@href, '/avis')][not(contains(@href, '?avis='))]"))
+            second = html.fromstring(self.url_open(path + "?avis=2").content)
+            self.assertTrue(second.xpath(f"{reviews}//*[contains(., 'Fictional older opinion')]"))
+        former = self.url_open(f"/formations/{self.program.id}/avis")
+        self.assertRegex(former.url, rf"/formations/catalogue/[^/?#]*-{course.id}#training_course_reviews$")
 
 
 @tagged("post_install", "-at_install")

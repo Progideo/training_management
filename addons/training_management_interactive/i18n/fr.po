@@ -220,3 +220,13 @@ msgstr "Formation : ressource pédagogique retirée"
 #: model:mail.template,subject:training_management_interactive.mail_template_resource_withdrawal
 msgid "Your training space needs attention"
 msgstr "Votre espace formation attend votre attention"
+
+#. module: training_management_interactive
+#: model:res.groups.privilege,name:training_management_interactive.privilege_training_interactive
+msgid "Training Interactive Content"
+msgstr "Contenus interactifs de formation"
+
+#. module: training_management_interactive
+#: model:res.groups.privilege,placeholder:training_management_interactive.privilege_training_interactive
+msgid "No"
+msgstr "Non"

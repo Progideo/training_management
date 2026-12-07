@@ -18,13 +18,34 @@
         <field name="privilege_id" ref="privilege_training"/>
         <field name="implied_ids" eval="[(4, ref('group_training_reader'))]"/>
     </record>
+    <!-- Complementary roles, each on its own line of the user form so that they add up
+         with the main role instead of replacing it (5 December 2026). -->
+    <record id="privilege_training_supervision" model="res.groups.privilege">
+        <field name="name">Training Supervision</field>
+        <field name="category_id" ref="base.module_category_services"/>
+    </record>
     <record id="group_training_supervisor" model="res.groups">
         <field name="name">Training Supervisor</field>
-        <field name="privilege_id" ref="privilege_training"/>
+        <field name="privilege_id" ref="privilege_training_supervision"/>
+    </record>
+    <record id="privilege_training_publication" model="res.groups.privilege">
+        <field name="name">Training Publications</field>
+        <field name="category_id" ref="base.module_category_services"/>
     </record>
     <record id="group_training_publication_moderator" model="res.groups">
         <field name="name">Training Publication Moderator</field>
-        <field name="privilege_id" ref="privilege_training"/>
+        <field name="privilege_id" ref="privilege_training_publication"/>
         <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <!-- Every Training Management right, like the « Administrator » of other applications. -->
+    <record id="group_training_manager" model="res.groups">
+        <field name="name">Administrator</field>
+        <field name="privilege_id" ref="privilege_training"/>
+        <field name="implied_ids" eval="[
+            (4, ref('group_training_coordinator')),
+            (4, ref('group_training_quality')),
+            (4, ref('group_training_supervisor')),
+            (4, ref('group_training_publication_moderator')),
+        ]"/>
     </record>
 </odoo>

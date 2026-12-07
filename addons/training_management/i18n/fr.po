@@ -1034,6 +1034,8 @@ msgstr ""
 #. odoo-python
 #: model:res.groups.privilege,placeholder:training_management.privilege_training
 #: code:addons/training_management/models/training_controlled.py:0
+#: model:res.groups.privilege,placeholder:training_management.privilege_training_publication
+#: model:res.groups.privilege,placeholder:training_management.privilege_training_supervision
 msgid "No"
 msgstr "Non"
 
@@ -12799,7 +12801,6 @@ msgstr ""
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.publication_form
-#: model_terms:ir.ui.view,arch_db:training_management.publication_public
 msgid "<span>Participation month:</span>"
 msgstr "<span>Mois de participation :</span>"
 
@@ -12884,11 +12885,6 @@ msgstr "Cas client autorisé"
 #: model:ir.model.fields.selection,name:training_management.selection__training_publication_event__state__submitted
 msgid "Awaiting Moderation or Authorization"
 msgstr "En attente de modération ou d’autorisation"
-
-#. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.publication_public
-msgid "Back to programme"
-msgstr "Retour au programme"
 
 #. module: training_management
 #: model:ir.model.fields.selection,name:training_management.selection__training_publication__state__authorized
@@ -13050,11 +13046,6 @@ msgid "Moderation Decision Reason"
 msgstr "Motif de la décision de modération"
 
 #. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.publication_public
-msgid "No authorized publication available."
-msgstr "Aucune publication autorisée disponible."
-
-#. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.publication_home
 msgid "No publication request."
 msgstr "Aucune demande de publication."
@@ -13095,17 +13086,6 @@ msgstr "Contact auteur"
 #: model:ir.model.fields.selection,name:training_management.selection__training_publication__kind__review
 msgid "Participant Review"
 msgstr "Avis participant"
-
-#. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.publication_public
-msgid ""
-"Participant reviews require verified participation, explicit consent and "
-"moderation. Participation may be partial; an opinion is not a certificate or"
-" a satisfaction rate."
-msgstr ""
-"Les avis participants exigent une participation vérifiée, un consentement "
-"explicite et une modération. La participation peut être partielle ; un avis "
-"n’est ni une attestation ni un taux de satisfaction."
 
 #. module: training_management
 #: model:ir.model.fields,field_description:training_management.field_training_publication_inspection__certificate_count
@@ -13423,7 +13403,6 @@ msgstr "Participant vérifié"
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.public_programme_publications
-#: model_terms:ir.ui.view,arch_db:training_management.publication_public
 msgid "Verified reviews and customer cases"
 msgstr "Avis vérifiés et cas clients"
 
@@ -13451,11 +13430,6 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:training_management.publication_form
 msgid "Your exact public opinion"
 msgstr "Votre avis public exact"
-
-#. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.publication_public
-msgid "— <span>Authorized on:</span>"
-msgstr "— <span>Autorisé le (UTC) :</span>"
 
 #. module: training_management
 #: model:ir.ui.menu,name:training_management.menu_training_quality
@@ -18861,16 +18835,21 @@ msgid "Use a draft and a currently public programme."
 msgstr "Utilisez un brouillon et un programme actuellement public."
 
 #. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.publication_public
-msgid "review"
-msgstr "avis"
-
-#. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.publication_public
-msgid "reviews"
-msgstr "avis"
-
-#. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.session_date_subscriptions
 msgid "Active alert"
 msgstr "Active"
+
+#. module: training_management
+#: model:res.groups,name:training_management.group_training_manager
+msgid "Administrator"
+msgstr "Administrateur"
+
+#. module: training_management
+#: model:res.groups.privilege,name:training_management.privilege_training_supervision
+msgid "Training Supervision"
+msgstr "Supervision des formations"
+
+#. module: training_management
+#: model:res.groups.privilege,name:training_management.privilege_training_publication
+msgid "Training Publications"
+msgstr "Publications de formation"

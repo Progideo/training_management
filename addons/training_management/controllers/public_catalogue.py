@@ -1,8 +1,11 @@
+from datetime import date
 from urllib.parse import urlencode
 
 from odoo import http
 from odoo.http import request
 from odoo.http.stream import Stream
+from odoo.tools import format_date
+from odoo.tools.misc import formatLang
 from odoo.addons.training_catalog.controllers.catalogue import TrainingCatalogue
 
 
@@ -36,12 +39,57 @@ class TrainingPublicCatalogue(TrainingCatalogue):
             raise request.not_found()
         return program
 
+    @staticmethod
+    def _month_label(month):
+        """« novembre 2026 » from the public participation month « 2026-11 »."""
+        try:
+            year, number = (int(part) for part in (month or "").split("-"))
+            return format_date(request.env, date(year, number, 1), date_format="MMMM y")
+        except ValueError:
+            return ""
+
+    REVIEWS_PER_PAGE = 10
+
+    @classmethod
+    def _verified_reviews(cls, program, page=1):
+        """Every verified review of the whole course, newest first and paginated, then
+        every customer case, kept apart (shown on the course page, 7 December 2026)."""
+        reviews, cases = request.env["training.publication"]._public_course_rows(program.course_id, program.company_id)
+        if not reviews and not cases:
+            return False
+        rated = [row["rating"] for row in reviews if row["rating"]]
+        average = sum(rated) / len(rated) if rated else False
+        for row in reviews + cases:
+            row["month_label"] = cls._month_label(row["month"])
+        size = cls.REVIEWS_PER_PAGE
+        pages = max(1, -(-len(reviews) // size))
+        try:
+            page = min(max(int(page or 1), 1), pages)
+        except (TypeError, ValueError):
+            page = 1
+        return {
+            "average": average,
+            "average_label": formatLang(request.env, average, digits=1) if average else "",
+            "rated": len(rated),
+            "count": len(reviews),
+            "reviews": reviews[(page - 1) * size : page * size],
+            "page": page,
+            "pages": pages,
+            "cases": cases,
+        }
+
     @http.route()
     def course(self, course_id, **kwargs):
         response = super().course(course_id, **kwargs)
         if not getattr(response, "is_qweb", False):
             return response
         values = response.qcontext
+        # Verified reviews and customer cases of the whole course, whatever the version shown.
+        course_programs = self._programs().filtered(lambda p: p.course_id.id == course_id)
+        if course_programs:
+            values["verified_reviews"] = self._verified_reviews(
+                course_programs.sorted("id")[-1], page=kwargs.get("avis")
+            )
         offered = [offer["program_id"] for offer in values["course"]["offers"] if offer.get("program_id")]
         programs = self._programs().filtered(lambda program: program.id in offered)
         # Details of the chosen version, else of the latest version led by a trainer.
@@ -76,18 +124,6 @@ class TrainingPublicCatalogue(TrainingCatalogue):
                 "audience_sections": sections["audience"],
                 "modality_sections": sections["modalities"],
                 "programme_pdf_url": "/formations/%s/pdf" % program.id if program.pdf_attachment_id else False,
-                # Only a count: the link to verified publications is shown when one exists.
-                "publications_url": "/formations/%s/avis" % program.id
-                if request.env["training.publication"]
-                .sudo()
-                .search_count(
-                    [
-                        ("program_id", "=", program.id),
-                        ("company_id", "=", program.company_id.id),
-                        ("state", "=", "published"),
-                    ]
-                )
-                else False,
             }
         )
         if program.delivery_mode != "elearning":

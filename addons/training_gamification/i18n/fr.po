@@ -706,3 +706,9 @@ msgstr "Mes formations"
 #: model_terms:ir.ui.view,arch_db:training_gamification.portal_training_progress
 msgid "points"
 msgstr "points"
+
+#. module: training_gamification
+#. odoo-python
+#: code:addons/training_gamification/models/service.py:0
+msgid "Public review published"
+msgstr "Avis public publié"

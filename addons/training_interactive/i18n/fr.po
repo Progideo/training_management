@@ -322,3 +322,8 @@ msgstr "L’archive ou le manifeste du paquet est invalide."
 #: code:addons/training_interactive/models/version.py:0
 msgid "The interactive package could not be imported."
 msgstr "Le paquet interactif n’a pas pu être importé."
+
+#. module: training_interactive
+#: model:res.groups.privilege,placeholder:training_interactive.privilege_interactive
+msgid "No"
+msgstr "Non"

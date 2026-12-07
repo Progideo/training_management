@@ -653,3 +653,32 @@
         outline-offset: 2px;
     }
 }
+
+// Verified reviews on the course page (5 December 2026): stars as characters, framed rows.
+.o_training_course_stars {
+    display: inline-flex;
+    gap: 0.1rem;
+    color: #b07d00;
+    line-height: 1;
+    .o_training_course_star_off { color: #c9d2de; }
+}
+.o_training_course_rating {
+    margin: 0.75rem 0 0;
+    .o_training_course_stars { color: #fdc500; }
+    .o_training_course_star_off { color: rgba(255, 255, 255, 0.4); }
+    a { text-decoration: none; }
+}
+.o_training_course_average {
+    font-size: 2.5rem;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--o-training-primary, #0b2545);
+}
+.o_training_course_review {
+    border: 1px solid var(--o-training-line, #d5deea);
+    padding: 1rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+.o_training_course_case { background: var(--light, #f7f9fc); }

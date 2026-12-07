@@ -61,6 +61,8 @@ Attribuer les droits
 
    * - Profil
      - Autorité et limite principale
+   * - Administrateur
+     - Tous les droits de Training Management : coordination, qualité, supervision, modération des publications et contenus interactifs.
    * - Lecteur du catalogue
      - Lecture du catalogue ; aucun droit d'administration des inscriptions.
    * - Coordinateur des formations
@@ -75,6 +77,12 @@ Attribuer les droits
      - Groupes natifs CRM, Ventes ou comptabilité selon le besoin. Le commercial seul consulte certains états organisationnels, sans les modifier.
    * - Participant, formateur, tuteur, représentant
      - Compte personnel et affectation précise ; le groupe portail ne donne aucun accès général aux dossiers.
+
+Dans la fiche utilisateur (**Droits d'accès**), la ligne **Training Management**
+porte le rôle principal (Lecteur du catalogue, Coordinateur, Responsable qualité
+ou Administrateur). Superviseur, modérateur des publications et auteur de contenus
+interactifs ont chacun leur propre ligne : ils s'ajoutent au rôle principal sans
+le remplacer. Pour Training eLearning, le correcteur des TP a de même sa ligne propre.
 
 Pour un coordinateur qui édite les examens blancs, ajouter le rôle natif
 **Sondages / Utilisateur** nécessaire à l'éditeur. Ce rôle seul ne donne pas

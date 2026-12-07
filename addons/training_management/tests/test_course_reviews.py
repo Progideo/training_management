@@ -3,7 +3,7 @@ from unittest.mock import patch
 
 from lxml import html
 
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, ValidationError
 from odoo.tests import HttpCase, new_test_user, tagged
 
 from .test_attendance import AttendanceCase
@@ -46,20 +46,19 @@ class TestCourseReviews(AttendanceCase, HttpCase):
             with self.assertRaises(AccessError):
                 course._submit_course_review(self.portal_b, "5", "Unauthorized review", "1")
 
-            self.authenticate(self.portal_b.login, self.portal_b.login)
-            self.assertNotIn(action, self.url_open(path).text)
+            # No review is entered on the course page any more (5 December 2026): only verified
+            # reviews given from the personal space are shown. The former route is gone.
             self.authenticate(self.portal.login, self.portal.login)
             page = self.url_open(path)
             self.assertIn("no-store", page.headers["Cache-Control"])
-            (token,) = html.fromstring(page.content).xpath(
-                f"//form[@action='{action}']//input[@name='csrf_token']/@value"
-            )
-            payload = {"csrf_token": token, "score": "4", "feedback": "Fictional course review"}
-            self.assertEqual(self.url_open(action, data=payload).status_code, 422)
+            self.assertFalse(html.fromstring(page.content).xpath(f"//form[@action='{action}']"))
+            self.assertFalse(html.fromstring(page.content).xpath("//textarea[@name='feedback']"))
+            self.assertEqual(self.url_open(action, data={"score": "4"}).status_code, 404)
+            with self.assertRaises(ValidationError):
+                course._submit_course_review(self.portal, "4", "Fictional course review", "")
             self.assertFalse(ratings.sudo().search_count(domain))
-            payload["consent"] = "1"
-            self.assertEqual(self.url_open(action, data=payload).status_code, 200)
-            self.assertEqual(self.url_open(action, data=payload).status_code, 200)
+            course._submit_course_review(self.portal, "4", "Fictional course review", "1")
+            course._submit_course_review(self.portal, "4", "Fictional course review", "1")
 
             review = ratings.sudo().search(domain)
             self.assertEqual(len(review), 1)
@@ -103,7 +102,7 @@ class TestCourseReviews(AttendanceCase, HttpCase):
             self.assertFalse(review.activity_search(["training_catalog.activity_course_review"]))
             self.assertEqual(review.course_review_moderator_id, moderator)
             self.assertTrue(review.course_review_moderated_at)
-            self.assertIn("Fictional course review", self.url_open(path).text)
+            self.assertNotIn("Fictional course review", self.url_open(path).text, "only verified reviews are shown")
             review.with_user(moderator).action_reject_course_review()
             self.assertNotIn("Fictional course review", self.url_open(path).text)
 
