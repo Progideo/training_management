@@ -60,6 +60,7 @@ def snapshot(tables, *, business=False, database_env=None):
                 "session_guaranteed",
                 "public_location",
                 "attendance_mode",
+                "external_reference",
             ],
             "training_program_version": ["also_onsite", "also_remote", "also_blended"],
             "training_learning_activity": [

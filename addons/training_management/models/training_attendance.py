@@ -412,7 +412,8 @@ class AttendanceService(models.AbstractModel):
             if not accepted:
                 raise ValidationError(self.env._("Accept the session confirmation text."))
             self._check_definition(session, definition)
-            if self._period_end(session, period_key) <= enrollment.sudo().requested_at:
+            # Half-days only: a session-wide (legacy) declaration keeps its late-declaration review.
+            if period_key != "legacy" and self._period_end(session, period_key) <= enrollment.sudo().requested_at:
                 raise ValidationError(self.env._("You were enrolled after this half-day: no signature is expected."))
             first, last = self._period_interval(session, period_key, start, end, absent)
             presence = self._presence(session, enrollment_id, period_key)
