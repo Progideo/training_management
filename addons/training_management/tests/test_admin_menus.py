@@ -52,3 +52,41 @@ class TestAdminMenus(TransactionCase):
         self.assertTrue(self._visible("training_management.menu_training_deliveries"))
         self.env["res.config.settings"].create({"group_training_tutoring": True}).execute()
         self.assertTrue(self._visible(slots))
+
+
+@tagged("post_install", "-at_install")
+class TestSessionFormAndDashboard(TransactionCase):
+    """Lots 3 and 4: session form counters, Actions menu and work queues."""
+
+    def test_session_form_by_phase(self):
+        coordinator = self.env["res.users"].create(
+            {
+                "name": "Fictional form coordinator",
+                "login": "fictional-form-coordinator",
+                "group_ids": [(6, 0, [self.env.ref("training_management.group_training_coordinator").id])],
+            }
+        )
+        arch = self.env["training.delivery"].with_user(coordinator).get_view(view_type="form")["arch"]
+        for page in ("participants", "planning", "preparation", "contents", "evaluation_quality", "commercial"):
+            self.assertIn('name="%s"' % page, arch)
+        bindings = self.env["ir.actions.actions"].with_user(coordinator).get_bindings("training.delivery")["action"]
+        names = {self.env["ir.actions.server"].browse(b["id"]).get_external_id().get(b["id"]) for b in bindings}
+        for xmlid in ("action_delivery_change_dates", "action_delivery_cancel", "action_delivery_confirm_exception"):
+            self.assertIn("training_management." + xmlid, names)
+
+    def test_work_queues_count_and_open_records(self):
+        queues = self.env["training.work.queue"].search([])
+        self.assertEqual(len(queues), 11)
+        requests = self.env.ref("training_management.queue_enrollment_requests")
+        expected = self.env["training.enrollment"].search_count([("state", "=", "requested")])
+        self.assertEqual(requests.pending_count, expected)
+        action = requests.action_open()
+        self.assertEqual(action["res_model"], "training.enrollment")
+        internal = self.env["res.users"].create(
+            {
+                "name": "Fictional internal user",
+                "login": "fictional-queue-internal",
+                "group_ids": [(6, 0, [self.env.ref("base.group_user").id])],
+            }
+        )
+        self.assertFalse(self.env["training.work.queue"].with_user(internal).search([]))

@@ -7,9 +7,7 @@ from odoo.tools import file_path
 from odoo.tools.translate import TranslationImporter
 
 MODULE = "training_catalog"
-RECORDS = (
-    "view_training_course_form",
-)
+RECORDS = ("view_training_course_form",)
 
 
 def migrate(cr, version):

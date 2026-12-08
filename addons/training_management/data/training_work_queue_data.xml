@@ -1,0 +1,91 @@
+<odoo>
+    <!-- Cards of the Formations › Dashboard (UX review, 8 December 2026). -->
+    <record id="queue_enrollment_requests" model="training.work.queue">
+        <field name="key">enrollment_requests</field>
+        <field name="phase">sales</field>
+        <field name="sequence">10</field>
+        <field name="name">Enrollment requests</field>
+        <field name="description">Requests waiting for a decision</field>
+        <field name="group_ids" eval="[(5, 0, 0), (4, ref('training_management.group_training_coordinator'))]"/>
+    </record>
+    <record id="queue_expired_reservations" model="training.work.queue">
+        <field name="key">expired_reservations</field>
+        <field name="phase">sales</field>
+        <field name="sequence">20</field>
+        <field name="name">Expired reservations</field>
+        <field name="description">Proposed places whose deadline has passed</field>
+        <field name="group_ids" eval="[(5, 0, 0), (4, ref('training_management.group_training_coordinator'))]"/>
+    </record>
+    <record id="queue_below_threshold" model="training.work.queue">
+        <field name="key">below_threshold</field>
+        <field name="phase">planning</field>
+        <field name="sequence">30</field>
+        <field name="name">Sessions below threshold</field>
+        <field name="description">Upcoming sessions without enough participants</field>
+        <field name="group_ids" eval="[(5, 0, 0), (4, ref('training_management.group_training_coordinator'))]"/>
+    </record>
+    <record id="queue_sessions_without_instructor" model="training.work.queue">
+        <field name="key">sessions_without_instructor</field>
+        <field name="phase">planning</field>
+        <field name="sequence">40</field>
+        <field name="name">Session days without instructor</field>
+        <field name="description">Upcoming session days to staff</field>
+        <field name="group_ids" eval="[(5, 0, 0), (4, ref('training_management.group_training_coordinator'))]"/>
+    </record>
+    <record id="queue_access_to_open" model="training.work.queue">
+        <field name="key">access_to_open</field>
+        <field name="phase">start</field>
+        <field name="sequence">50</field>
+        <field name="name">Accesses to open</field>
+        <field name="description">Confirmed and authorized enrollments</field>
+        <field name="group_ids" eval="[(5, 0, 0), (4, ref('training_management.group_training_coordinator'))]"/>
+    </record>
+    <record id="queue_attendance_to_review" model="training.work.queue">
+        <field name="key">attendance_to_review</field>
+        <field name="phase">delivery</field>
+        <field name="sequence">60</field>
+        <field name="name">Attendance to review</field>
+        <field name="description">Pending or inconsistent attendance</field>
+        <field name="group_ids" eval="[(5, 0, 0), (4, ref('training_management.group_training_coordinator')), (4, ref('training_management.group_training_supervisor'))]"/>
+    </record>
+    <record id="queue_evaluations_to_validate" model="training.work.queue">
+        <field name="key">evaluations_to_validate</field>
+        <field name="phase">delivery</field>
+        <field name="sequence">70</field>
+        <field name="name">Evaluations to validate</field>
+        <field name="description">Completed evaluations awaiting validation</field>
+        <field name="group_ids" eval="[(5, 0, 0), (4, ref('training_management.group_training_coordinator')), (4, ref('training_management.group_training_supervisor')), (4, ref('training_management.group_training_quality'))]"/>
+    </record>
+    <record id="queue_open_closures" model="training.work.queue">
+        <field name="key">open_closures</field>
+        <field name="phase">closure</field>
+        <field name="sequence">80</field>
+        <field name="name">Open closure dossiers</field>
+        <field name="description">Delivered sessions whose dossiers are still open</field>
+        <field name="group_ids" eval="[(5, 0, 0), (4, ref('training_management.group_training_coordinator')), (4, ref('training_management.group_training_quality'))]"/>
+    </record>
+    <record id="queue_campaigns_to_close" model="training.work.queue">
+        <field name="key">campaigns_to_close</field>
+        <field name="phase">closure</field>
+        <field name="sequence">90</field>
+        <field name="name">Campaigns to close</field>
+        <field name="description">Satisfaction campaigns past their deadline</field>
+        <field name="group_ids" eval="[(5, 0, 0), (4, ref('training_management.group_training_coordinator')), (4, ref('training_management.group_training_supervisor')), (4, ref('training_management.group_training_quality'))]"/>
+    </record>
+    <record id="queue_late_complaints" model="training.work.queue">
+        <field name="key">late_complaints</field>
+        <field name="phase">quality</field>
+        <field name="sequence">100</field>
+        <field name="name">Overdue complaints</field>
+        <field name="description">Complaints past their target date</field>
+        <field name="group_ids" eval="[(5, 0, 0), (4, ref('training_management.group_training_coordinator')), (4, ref('training_management.group_training_quality'))]"/>
+    </record>
+    <record id="queue_late_improvements" model="training.work.queue">
+        <field name="key">late_improvements</field>
+        <field name="phase">quality</field>
+        <field name="sequence">110</field>
+        <field name="name">Overdue improvement actions</field>
+        <field name="description">Improvement actions past their due date</field>
+        <field name="group_ids" eval="[(5, 0, 0), (4, ref('training_management.group_training_coordinator')), (4, ref('training_management.group_training_quality'))]"/>
+    </record>
+</odoo>

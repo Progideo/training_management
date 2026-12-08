@@ -83,3 +83,5 @@ from . import training_course_activity
 from . import training_trainer_view
 from . import ir_http
 from . import res_config_settings
+from . import training_delivery_overview
+from . import training_work_queue

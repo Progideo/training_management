@@ -8,7 +8,7 @@ consulter un indicateur ne donne pas le droit de valider ses sources privées.
 Utiliser le tableau de suivi
 ----------------------------
 
-#. Ouvrir :menuselection:`Formations --> Tableau de bord` (**Tableau de suivi**) ou l'entrée de
+#. Ouvrir :menuselection:`Formations --> Suivi --> Tableau de suivi` ou l'entrée de
    suivi correspondant à son profil dans le portail.
 #. Choisir réalisation, états, séances et période utiles.
 #. Lire la population retenue et la date de situation.

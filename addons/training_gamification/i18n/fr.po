@@ -245,6 +245,7 @@ msgstr "Lancer"
 
 #. module: training_gamification
 #: model_terms:ir.ui.view,arch_db:training_gamification.view_training_delivery_form_gamification
+#: model:ir.actions.server,name:training_gamification.action_delivery_launch_challenge
 msgid "Launch a Challenge"
 msgstr "Lancer un défi"
 
@@ -712,3 +713,13 @@ msgstr "points"
 #: code:addons/training_gamification/models/service.py:0
 msgid "Public review published"
 msgstr "Avis public publié"
+
+#. module: training_gamification
+#: model_terms:ir.ui.view,arch_db:training_gamification.view_training_delivery_form_gamification
+msgid "<span class=\"o_stat_text\">Engagement</span>"
+msgstr "<span class=\"o_stat_text\">Engagement</span>"
+
+#. module: training_gamification
+#: model_terms:ir.ui.view,arch_db:training_gamification.view_training_delivery_form_gamification
+msgid "<span class=\"o_stat_text\">Engagement</span>"
+msgstr "<span class=\"o_stat_text\">Engagement</span>"

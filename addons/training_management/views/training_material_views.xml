@@ -41,11 +41,11 @@
     <record id="view_training_delivery_materials" model="ir.ui.view">
         <field name="name">training.delivery.materials</field><field name="model">training.delivery</field>
         <field name="inherit_id" ref="view_training_delivery_form"/>
-        <field name="arch" type="xml"><xpath expr="//notebook" position="inside"><page string="Private PDFs" groups="training_management.group_training_coordinator">
+        <field name="arch" type="xml"><xpath expr="//page[@name='contents']" position="inside"><separator string="Private PDFs"/>
             <button name="action_add_material" type="object" string="Add Group PDF" class="btn-primary"/>
             <button name="action_add_programme_materials" type="object" string="Add Programme PDFs"/>
             <button name="action_assign_material" type="object" string="Assign PDF Version"/>
             <field name="material_assignment_ids" readonly="1"><list create="false" delete="false"><field name="sequence"/><field name="material_id"/><field name="withdrawn"/><field name="create_date"/></list></field>
-        </page></xpath></field>
+        </xpath></field>
     </record>
 </odoo>

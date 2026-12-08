@@ -178,11 +178,11 @@
         <field name="model">training.delivery</field>
         <field name="inherit_id" ref="training_management.view_training_delivery_form" />
         <field name="arch" type="xml">
-            <xpath expr="//notebook" position="inside">
-                <page string="Client Intra Versions" groups="training_management.group_training_coordinator">
+            <xpath expr="//page[@name='commercial']" position="inside">
+                <separator string="Client Intra Versions"/>
                     <field name="intra_version_id" />
                     <field name="intra_version_ids" context="{'default_delivery_id': id}" />
-                </page>
+                
             </xpath>
         </field>
     </record>

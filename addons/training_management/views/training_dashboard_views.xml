@@ -74,7 +74,8 @@
         <field name="group_ids" eval="[(4, ref('base.group_user'))]"/>
         <field name="code">action = model.action_open_training()</field>
     </record>
-    <menuitem id="menu_training_dashboard" name="Dashboard" parent="menu_training_root" action="action_training_start" sequence="5" groups="base.group_user"/>
+    <menuitem id="menu_training_dashboard" name="Dashboard" parent="menu_training_root" action="action_training_work_queues" sequence="5" groups="base.group_user"/>
+    <menuitem id="menu_training_tracking_board" name="Tracking Board" parent="menu_training_pedagogy" action="action_training_start" sequence="5" groups="base.group_user"/>
     <record id="view_pdf_accessibility_review_list" model="ir.ui.view">
         <field name="name">training.pdf.accessibility.review.list</field>
         <field name="model">training.pdf.accessibility.review</field>

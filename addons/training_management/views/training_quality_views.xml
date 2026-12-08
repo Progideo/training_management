@@ -282,7 +282,7 @@
         <field name="model">training.delivery</field>
         <field name="inherit_id" ref="view_training_delivery_form"/>
         <field name="arch" type="xml">
-            <xpath expr="//sheet" position="inside">
+            <xpath expr="//page[@name='evaluation_quality']" position="inside">
                 <group string="Confidential Complaint Intake" groups="training_management.group_training_coordinator">
                     <field name="complaint_quality_id"/>
                     <field name="complaint_response_days"/>

@@ -8,6 +8,7 @@ from odoo.tools.translate import TranslationImporter
 
 MODULE = "training_gamification"
 RECORDS = (
+    "action_delivery_launch_challenge",
     "field_gamification_challenge__training_delivery_id",
     "field_gamification_challenge__training_template",
     "field_training_gamification_challenge_launch__delivery_id",

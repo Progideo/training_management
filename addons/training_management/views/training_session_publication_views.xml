@@ -53,8 +53,8 @@
         <field name="model">training.delivery</field>
         <field name="inherit_id" ref="view_training_delivery_form"/>
         <field name="arch" type="xml">
-            <xpath expr="//notebook" position="inside">
-                <page string="Public Session" groups="training_management.group_training_coordinator">
+            <xpath expr="//page[@name='commercial']" position="inside">
+                <separator string="Public Session"/>
             <p>Publication and commercial opening require explicit decisions. Once confirmed, the session is shown as confirmed to visitors. No private client or participant information is published.</p>
             <group>
                         <field name="session_public"/>
@@ -73,7 +73,7 @@
                             <field name="not_queued_reason"/>
                         </list>
                     </field>
-        </page>
+        
             </xpath>
         </field>
     </record>

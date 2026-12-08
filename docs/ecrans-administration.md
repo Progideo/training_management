@@ -1,4 +1,4 @@
-# Écrans d'administration : menus et options (lots 1 et 2)
+# Écrans d'administration : menus, fiche session et tableau de bord (lots 1 à 4)
 
 Revue ergonomique du 8 décembre 2026 : les menus suivent le cycle de vie d'une
 formation, au standard des applications Odoo. Décisions du même jour.
@@ -19,6 +19,34 @@ Le libellé français de l'objet `training.delivery` devient « Session » ; les
 séances (`training.session`) gardent leur nom. Avec Training Management,
 l'application « Catalogue de formations » est masquée : une seule fiche de
 formation, celle du catalogue, complétée du bouton « Versions de programme ».
+
+## Fiche d'une session (lot 3)
+
+- En-tête : un seul bouton principal par état (Confirmer, Démarrer, Marquer comme
+  réalisée, Clôturer), plus « Envoyer les convocations ». Modifier les dates,
+  Confirmer avec dérogation, Annuler la session et Lancer un défi sont dans le
+  menu Actions (actions serveur liées au formulaire, réservées au coordinateur).
+- Boutons intelligents : Inscriptions (occupées / capacité), Séances, Présences,
+  Évaluations, Satisfaction, Clôture, Réclamations, Engagement ; chacun ouvre les
+  enregistrements de la session, selon les droits de l'utilisateur.
+- Deux colonnes (programme, type, modalité, responsable / dates en un seul
+  sélecteur, fuseau, places) et sept onglets dans l'ordre du travail :
+  Participants, Planification, Préparation, Contenus, Évaluation et qualité,
+  Commercial et accès, Historique.
+- Vues liste, kanban (par état) et calendrier des sessions.
+- Les séances restent en lecture seule dans la fiche (bouton « Modifier la
+  séance » par ligne) : leur saisie en date et heure standard relève du lot 6.
+
+## Tableau de bord (lot 4)
+
+Le menu Tableau de bord affiche des cartes « à traiter » (`training.work.queue`),
+chacune avec son compteur et la phase concernée : demandes d'inscription,
+réservations expirées, sessions sous le seuil, séances sans formateur, accès à
+ouvrir, présences à contrôler, évaluations à valider, dossiers de clôture ouverts,
+campagnes à clôturer, réclamations et actions d'amélioration en retard. Une carte
+n'est visible que des rôles concernés ; son compteur ne compte que les
+enregistrements lisibles par l'utilisateur. L'ancien « Tableau de suivi » est dans
+Suivi.
 
 ## Options (Configuration › Paramètres)
 
@@ -45,3 +73,5 @@ renommés (menus, actions, libellés, vues concernées) : aucune option
 3. Ouvrir une formation depuis Catalogue : fiche du catalogue et bouton Versions de programme.
 4. Paramètres › Formations : décocher Tutorat, enregistrer ; les menus du tutorat disparaissent pour un coordinateur.
 5. Ouvrir une séance dont le formateur a un justificatif manquant : l'alerte occupe toute la largeur.
+6. Ouvrir une session : boutons intelligents, onglets et menu Actions (Modifier les dates, Annuler).
+7. Tableau de bord : les compteurs correspondent aux listes ouvertes ; un utilisateur interne sans rôle ne voit aucune carte.

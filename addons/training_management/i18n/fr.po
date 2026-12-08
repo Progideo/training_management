@@ -61,6 +61,7 @@ msgstr "Les dates d’accès ne concernent qu’une période d’accès fixe."
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.view_training_enrollment_search
+#: model:ir.model.fields.selection,name:training_management.selection__training_work_queue__key__access_to_open
 msgid "Accesses to Open"
 msgstr "Accès à ouvrir"
 
@@ -142,6 +143,7 @@ msgstr "Lecteur du catalogue"
 #: model_terms:ir.ui.view,arch_db:training_management.view_training_delivery_dates
 #: model_terms:ir.ui.view,arch_db:training_management.view_training_delivery_form
 #: code:addons/training_management/models/training_delivery.py:0
+#: model:ir.actions.server,name:training_management.action_delivery_change_dates
 msgid "Change Dates"
 msgstr "Modifier les dates"
 
@@ -361,6 +363,7 @@ msgstr "Contenu"
 #: model:ir.model.fields,field_description:training_management.field_training_session_alert_subscription__create_uid
 #: model:ir.model.fields,field_description:training_management.field_training_session_publication_inspection__create_uid
 #: model:ir.model.fields,field_description:training_management.field_training_attendance_signature__create_uid
+#: model:ir.model.fields,field_description:training_management.field_training_work_queue__create_uid
 msgid "Created by"
 msgstr "Créé par"
 
@@ -454,6 +457,7 @@ msgstr "Créé par"
 #: model:ir.model.fields,field_description:training_management.field_training_session_alert_subscription__create_date
 #: model:ir.model.fields,field_description:training_management.field_training_session_publication_inspection__create_date
 #: model:ir.model.fields,field_description:training_management.field_training_attendance_signature__create_date
+#: model:ir.model.fields,field_description:training_management.field_training_work_queue__create_date
 msgid "Created on"
 msgstr "Créé le"
 
@@ -595,6 +599,8 @@ msgstr "Modalité"
 #: model:ir.model.fields,field_description:training_management.field_training_session_publication_inspection__display_name
 #: model:ir.model.fields,field_description:training_management.field_training_session_publication_service__display_name
 #: model:ir.model.fields,field_description:training_management.field_training_attendance_signature__display_name
+#: model:ir.model.fields,field_description:training_management.field_res_config_settings__display_name
+#: model:ir.model.fields,field_description:training_management.field_training_work_queue__display_name
 msgid "Display Name"
 msgstr "Nom affiché"
 
@@ -633,6 +639,7 @@ msgstr "Critères d’évaluation"
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.view_training_enrollment_search
+#: model:ir.model.fields.selection,name:training_management.selection__training_work_queue__key__expired_reservations
 msgid "Expired Reservations"
 msgstr "Réservations expirées"
 
@@ -877,6 +884,7 @@ msgstr "Libellés"
 #: model:ir.model.fields,field_description:training_management.field_training_session_alert_subscription__write_uid
 #: model:ir.model.fields,field_description:training_management.field_training_session_publication_inspection__write_uid
 #: model:ir.model.fields,field_description:training_management.field_training_attendance_signature__write_uid
+#: model:ir.model.fields,field_description:training_management.field_training_work_queue__write_uid
 msgid "Last Updated by"
 msgstr "Dernière modification par"
 
@@ -970,6 +978,7 @@ msgstr "Dernière modification par"
 #: model:ir.model.fields,field_description:training_management.field_training_session_alert_subscription__write_date
 #: model:ir.model.fields,field_description:training_management.field_training_session_publication_inspection__write_date
 #: model:ir.model.fields,field_description:training_management.field_training_attendance_signature__write_date
+#: model:ir.model.fields,field_description:training_management.field_training_work_queue__write_date
 msgid "Last Updated on"
 msgstr "Dernière modification le"
 
@@ -1000,6 +1009,7 @@ msgstr "Modèle"
 #: model:ir.model.fields,field_description:training_management.field_training_path__name
 #: model:ir.model.fields,field_description:training_management.field_training_tutoring_slot__name
 #: model:ir.model.fields,field_description:training_management.field_training_publication__name
+#: model:ir.model.fields,field_description:training_management.field_training_work_queue__name
 msgid "Name"
 msgstr "Nom"
 
@@ -1804,6 +1814,7 @@ msgstr "Annuler le lot"
 #. odoo-python
 #: code:addons/training_management/models/training_delivery.py:0
 #: model_terms:ir.ui.view,arch_db:training_management.view_training_delivery_form
+#: model:ir.actions.server,name:training_management.action_delivery_cancel
 msgid "Cancel Delivery"
 msgstr "Annuler la session"
 
@@ -1845,6 +1856,7 @@ msgstr ""
 #: model:ir.model.fields.selection,name:training_management.selection__training_tutoring_slot__state__cancelled
 #. odoo-python
 #: code:addons/training_management/models/training_company_view.py:0
+#: model_terms:ir.ui.view,arch_db:training_management.view_training_delivery_form
 msgid "Cancelled"
 msgstr "Annulée"
 
@@ -2351,6 +2363,7 @@ msgstr "Places"
 
 #. module: training_management
 #: model:ir.model.fields.selection,name:training_management.selection__training_delivery__state__preparation
+#: model_terms:ir.ui.view,arch_db:training_management.view_training_delivery_form
 msgid "Preparation"
 msgstr "Préparation"
 
@@ -3161,6 +3174,7 @@ msgstr "Modification"
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.view_training_session_form
+#: model_terms:ir.ui.view,arch_db:training_management.view_training_delivery_preparation
 msgid "Change Session"
 msgstr "Modifier la séance"
 
@@ -3258,6 +3272,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:training_management.view_training_delivery_preparation
 #: code:addons/training_management/wizard/training_action_reason.py:0
 #: model_terms:ir.ui.view,arch_db:training_management.view_training_action_reason
+#: model:ir.actions.server,name:training_management.action_delivery_confirm_exception
 msgid "Confirm with Exception"
 msgstr "Confirmer avec dérogation"
 
@@ -3715,6 +3730,7 @@ msgstr "Les horaires calculés et l’état de séance sont gérés par le serve
 #: model:ir.actions.act_window,name:training_management.action_training_sessions
 #: model_terms:ir.ui.view,arch_db:training_management.view_training_delivery_preparation
 #: model_terms:ir.ui.view,arch_db:training_management.view_training_session_calendar
+#: model_terms:ir.ui.view,arch_db:training_management.view_training_delivery_calendar
 msgid "Sessions"
 msgstr "Séances"
 
@@ -4680,6 +4696,7 @@ msgstr "Agenda"
 #: model:ir.model.fields,field_description:training_management.field_training_learning_activity__sequence
 #: model:ir.model.fields,field_description:training_management.field_training_preview_question__sequence
 #: model:ir.model.fields,field_description:training_management.field_training_path_step__sequence
+#: model:ir.model.fields,field_description:training_management.field_training_work_queue__sequence
 msgid "Sequence"
 msgstr "Ordre"
 
@@ -5684,6 +5701,8 @@ msgstr "Arrivée (minutes après le début)"
 #: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_grid
 #: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_paper
 #: model_terms:ir.ui.view,arch_db:training_management.portal_trainer_session
+#: code:addons/training_management/models/training_delivery_overview.py:0
+#: model_terms:ir.ui.view,arch_db:training_management.view_training_delivery_form
 msgid "Attendance"
 msgstr "Présences"
 
@@ -6305,6 +6324,8 @@ msgstr "Clôturé par"
 
 #. module: training_management
 #: model:ir.model.fields,field_description:training_management.field_training_enrollment__closure_ids
+#: model_terms:ir.ui.view,arch_db:training_management.view_training_delivery_form
+#: model:ir.model.fields.selection,name:training_management.selection__training_work_queue__phase__closure
 msgid "Closure"
 msgstr "Clôture"
 
@@ -6316,6 +6337,8 @@ msgstr "Dossier de clôture"
 #. module: training_management
 #: model:ir.actions.act_window,name:training_management.action_training_closure
 #: model:ir.ui.menu,name:training_management.menu_training_closure
+#: code:addons/training_management/models/training_delivery_overview.py:0
+#: model:ir.model.fields,field_description:training_management.field_training_delivery__overview_closure_count
 msgid "Closure Dossiers"
 msgstr "Dossiers de clôture"
 
@@ -8258,6 +8281,9 @@ msgstr ""
 #: model:ir.actions.act_window,name:training_management.action_complaint
 #: model:ir.ui.menu,name:training_management.menu_complaint
 #: model_terms:ir.ui.view,arch_db:training_management.portal_complaint
+#: code:addons/training_management/models/training_delivery_overview.py:0
+#: model:ir.model.fields,field_description:training_management.field_training_delivery__overview_complaint_count
+#: model_terms:ir.ui.view,arch_db:training_management.view_training_delivery_form
 msgid "Complaints"
 msgstr "Réclamations"
 
@@ -9647,6 +9673,7 @@ msgstr "Historique de présence"
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.view_dashboard_search
+#: model:ir.model.fields.selection,name:training_management.selection__training_work_queue__key__attendance_to_review
 msgid "Attendance to Review"
 msgstr "Émargement à contrôler"
 
@@ -9654,6 +9681,7 @@ msgstr "Émargement à contrôler"
 #. odoo-python
 #: code:addons/training_management/controllers/dashboard_portal.py:0
 #: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
+#: model:training.work.queue,name:training_management.queue_attendance_to_review
 msgid "Attendance to review"
 msgstr "Émargement à contrôler"
 
@@ -9845,6 +9873,9 @@ msgstr "Évaluation à terminer / valider"
 #. module: training_management
 #: model:ir.model.fields,field_description:training_management.field_training_dashboard_line__evaluations
 #: model_terms:ir.ui.view,arch_db:training_management.portal_training
+#: code:addons/training_management/models/training_delivery_overview.py:0
+#: model:ir.model.fields,field_description:training_management.field_training_delivery__overview_evaluation_count
+#: model_terms:ir.ui.view,arch_db:training_management.view_training_delivery_form
 msgid "Evaluations"
 msgstr "Évaluations"
 
@@ -15750,6 +15781,7 @@ msgstr "Pages liées"
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.portal_session_more_links
+#: model:training.work.queue,name:training_management.queue_evaluations_to_validate
 msgid "Evaluations to validate"
 msgstr "Évaluations à valider"
 
@@ -16113,6 +16145,7 @@ msgstr "J'anime"
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
 #: model_terms:ir.ui.view,arch_db:training_management.portal_evaluation_page
+#: model_terms:ir.ui.view,arch_db:training_management.view_training_delivery_form
 msgid "Participants"
 msgstr "Participants"
 
@@ -18894,11 +18927,14 @@ msgstr "Dans votre fuseau horaire"
 
 #. module: training_management
 #: model:ir.ui.menu,name:training_management.menu_training_commercial
+#: model:ir.model.fields.selection,name:training_management.selection__training_work_queue__phase__sales
 msgid "Sales"
 msgstr "Commercial"
 
 #. module: training_management
 #: model:ir.ui.menu,name:training_management.menu_training_organisation
+#: model_terms:ir.ui.view,arch_db:training_management.view_training_delivery_form
+#: model:ir.model.fields.selection,name:training_management.selection__training_work_queue__phase__planning
 msgid "Planning"
 msgstr "Planification"
 
@@ -18915,6 +18951,7 @@ msgstr "Paramètres"
 
 #. module: training_management
 #: model:ir.ui.menu,name:training_management.menu_training_dashboard
+#: model:ir.actions.act_window,name:training_management.action_training_work_queues
 msgid "Dashboard"
 msgstr "Tableau de bord"
 
@@ -18952,3 +18989,256 @@ msgstr "Training Management : tutorat"
 #: model_terms:ir.ui.view,arch_db:training_management.view_training_delivery_form
 msgid "e.g. API Testing — Casablanca — March"
 msgstr "ex. Tests d’API — Casablanca — mars"
+
+#. module: training_management
+#: model:training.work.queue,name:training_management.queue_access_to_open
+msgid "Accesses to open"
+msgstr "Accès à ouvrir"
+
+#. module: training_management
+#: model:ir.model.fields,field_description:training_management.field_training_delivery__overview_attendance_count
+msgid "Attendance Records"
+msgstr "Présences"
+
+#. module: training_management
+#: model:ir.model.fields.selection,name:training_management.selection__training_work_queue__key__campaigns_to_close
+msgid "Campaigns to Close"
+msgstr "Campagnes à clôturer"
+
+#. module: training_management
+#: model:training.work.queue,name:training_management.queue_campaigns_to_close
+msgid "Campaigns to close"
+msgstr "Campagnes à clôturer"
+
+#. module: training_management
+#: model:training.work.queue,description:training_management.queue_late_complaints
+msgid "Complaints past their target date"
+msgstr "Réclamations au-delà de la date cible"
+
+#. module: training_management
+#: model:training.work.queue,description:training_management.queue_evaluations_to_validate
+msgid "Completed evaluations awaiting validation"
+msgstr "Évaluations terminées en attente de validation"
+
+#. module: training_management
+#: model:ir.model,name:training_management.model_res_config_settings
+msgid "Config Settings"
+msgstr "Paramètres de configuration"
+
+#. module: training_management
+#: model:training.work.queue,description:training_management.queue_access_to_open
+msgid "Confirmed and authorized enrollments"
+msgstr "Inscriptions confirmées et autorisées"
+
+#. module: training_management
+#: model:training.work.queue,description:training_management.queue_open_closures
+msgid "Delivered sessions whose dossiers are still open"
+msgstr "Sessions réalisées dont les dossiers restent ouverts"
+
+#. module: training_management
+#: model:ir.model.fields,field_description:training_management.field_training_work_queue__description
+msgid "Description"
+msgstr "Description"
+
+#. module: training_management
+#: model:ir.model.fields.selection,name:training_management.selection__training_work_queue__key__enrollment_requests
+msgid "Enrollment Requests"
+msgstr "Demandes d’inscription"
+
+#. module: training_management
+#: model:training.work.queue,name:training_management.queue_enrollment_requests
+msgid "Enrollment requests"
+msgstr "Demandes d’inscription"
+
+#. module: training_management
+#: model:ir.model.fields.selection,name:training_management.selection__training_work_queue__key__evaluations_to_validate
+msgid "Evaluations to Validate"
+msgstr "Évaluations à valider"
+
+#. module: training_management
+#: model:training.work.queue,name:training_management.queue_expired_reservations
+msgid "Expired reservations"
+msgstr "Réservations expirées"
+
+#. module: training_management
+#: model:training.work.queue,description:training_management.queue_late_improvements
+msgid "Improvement actions past their due date"
+msgstr "Actions d’amélioration au-delà de leur échéance"
+
+#. module: training_management
+#: model:ir.model.fields,field_description:training_management.field_training_work_queue__key
+msgid "Key"
+msgstr "Clé"
+
+#. module: training_management
+#: model_terms:ir.actions.act_window,help:training_management.action_training_work_queues
+msgid "Nothing is waiting for you."
+msgstr "Rien ne vous attend."
+
+#. module: training_management
+#: model:ir.model.fields.selection,name:training_management.selection__training_work_queue__key__open_closures
+msgid "Open Closure Dossiers"
+msgstr "Dossiers de clôture ouverts"
+
+#. module: training_management
+#: model:training.work.queue,name:training_management.queue_open_closures
+msgid "Open closure dossiers"
+msgstr "Dossiers de clôture ouverts"
+
+#. module: training_management
+#: model:ir.model.fields.selection,name:training_management.selection__training_work_queue__key__late_complaints
+msgid "Overdue Complaints"
+msgstr "Réclamations en retard"
+
+#. module: training_management
+#: model:ir.model.fields.selection,name:training_management.selection__training_work_queue__key__late_improvements
+msgid "Overdue Improvement Actions"
+msgstr "Actions d’amélioration en retard"
+
+#. module: training_management
+#: model:training.work.queue,name:training_management.queue_late_complaints
+msgid "Overdue complaints"
+msgstr "Réclamations en retard"
+
+#. module: training_management
+#: model:training.work.queue,name:training_management.queue_late_improvements
+msgid "Overdue improvement actions"
+msgstr "Actions d’amélioration en retard"
+
+#. module: training_management
+#: model:ir.model.fields,field_description:training_management.field_training_work_queue__pending_count
+msgid "Pending Count"
+msgstr "Nombre en attente"
+
+#. module: training_management
+#: model:training.work.queue,description:training_management.queue_attendance_to_review
+msgid "Pending or inconsistent attendance"
+msgstr "Présences en attente ou incohérentes"
+
+#. module: training_management
+#: model:ir.model.fields,field_description:training_management.field_training_work_queue__phase
+msgid "Phase"
+msgstr "Phase"
+
+#. module: training_management
+#: model:training.work.queue,description:training_management.queue_expired_reservations
+msgid "Proposed places whose deadline has passed"
+msgstr "Places proposées dont l’échéance est dépassée"
+
+#. module: training_management
+#: model:training.work.queue,description:training_management.queue_enrollment_requests
+msgid "Requests waiting for a decision"
+msgstr "Demandes en attente de décision"
+
+#. module: training_management
+#: model:ir.model.fields,field_description:training_management.field_training_delivery__overview_campaign_count
+#: model_terms:ir.ui.view,arch_db:training_management.view_training_delivery_form
+msgid "Satisfaction"
+msgstr "Satisfaction"
+
+#. module: training_management
+#: code:addons/training_management/models/training_delivery_overview.py:0
+msgid "Satisfaction Campaigns"
+msgstr "Campagnes de satisfaction"
+
+#. module: training_management
+#: model:training.work.queue,description:training_management.queue_campaigns_to_close
+msgid "Satisfaction campaigns past their deadline"
+msgstr "Campagnes de satisfaction dont l’échéance est passée"
+
+#. module: training_management
+#: code:addons/training_management/models/training_delivery_overview.py:0
+#: model:ir.model.fields,field_description:training_management.field_training_delivery__overview_session_count
+#: model_terms:ir.ui.view,arch_db:training_management.view_training_delivery_form
+msgid "Session Days"
+msgstr "Séances"
+
+#. module: training_management
+#: model:ir.model.fields.selection,name:training_management.selection__training_work_queue__key__sessions_without_instructor
+msgid "Session Days without Instructor"
+msgstr "Séances sans formateur"
+
+#. module: training_management
+#: model:training.work.queue,name:training_management.queue_sessions_without_instructor
+msgid "Session days without instructor"
+msgstr "Séances sans formateur"
+
+#. module: training_management
+#: model:ir.model.fields.selection,name:training_management.selection__training_work_queue__key__below_threshold
+msgid "Sessions below Threshold"
+msgstr "Sessions sous le seuil"
+
+#. module: training_management
+#: model:training.work.queue,name:training_management.queue_below_threshold
+msgid "Sessions below threshold"
+msgstr "Sessions sous le seuil"
+
+#. module: training_management
+#: model:ir.model.fields,field_description:training_management.field_training_work_queue__group_ids
+msgid "Shown To"
+msgstr "Visible par"
+
+#. module: training_management
+#: model:ir.ui.menu,name:training_management.menu_training_tracking_board
+msgid "Tracking Board"
+msgstr "Tableau de suivi"
+
+#. module: training_management
+#: model:ir.model,name:training_management.model_training_work_queue
+msgid "Training Work Queue"
+msgstr "File de travail de formation"
+
+#. module: training_management
+#: model:training.work.queue,description:training_management.queue_sessions_without_instructor
+msgid "Upcoming session days to staff"
+msgstr "Séances à venir à pourvoir"
+
+#. module: training_management
+#: model:training.work.queue,description:training_management.queue_below_threshold
+msgid "Upcoming sessions without enough participants"
+msgstr "Sessions à venir sans assez de participants"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.view_training_delivery_form
+msgid "<span class=\"o_stat_text\">Enrollments</span>"
+msgstr "<span class=\"o_stat_text\">Inscriptions</span>"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.view_training_delivery_form
+msgid "Contents"
+msgstr "Contenus"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.view_training_delivery_form
+msgid "Dates"
+msgstr "Dates"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.view_training_delivery_form
+msgid "Evaluation and Quality"
+msgstr "Évaluation et qualité"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.view_training_delivery_form
+msgid "Sales and Access"
+msgstr "Commercial et accès"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.view_training_delivery_form
+msgid "<span class=\"o_stat_text\">Enrollments</span>"
+msgstr "<span class=\"o_stat_text\">Inscriptions</span>"
+
+#. module: training_management
+#: model:ir.model.fields.selection,name:training_management.selection__training_work_queue__phase__delivery
+msgid "During the Session"
+msgstr "Pendant la session"
+
+#. module: training_management
+#: model:ir.model.fields.selection,name:training_management.selection__training_work_queue__phase__quality
+msgid "Quality Follow-up"
+msgstr "Suivi qualité"
+
+#. module: training_management
+#: model:ir.model.fields.selection,name:training_management.selection__training_work_queue__phase__start
+msgid "Session Start"
+msgstr "Démarrage"
