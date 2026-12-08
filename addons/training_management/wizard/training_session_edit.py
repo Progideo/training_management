@@ -30,8 +30,8 @@ class TrainingSessionEdit(models.TransientModel):
     start_occurrence = fields.Selection([("first", "First occurrence"), ("second", "Second occurrence")])
     end_occurrence = fields.Selection([("first", "First occurrence"), ("second", "Second occurrence")])
     # Odoo's date picker; the local fields above follow it in the reference timezone.
-    start_at = fields.Datetime(compute="_compute_instants", inverse="_sync_instants", readonly=False)
-    end_at = fields.Datetime(compute="_compute_instants", inverse="_sync_instants", readonly=False)
+    start_at = fields.Datetime(compute="_compute_instants", inverse="_inverse_instants", readonly=False)
+    end_at = fields.Datetime(compute="_compute_instants", inverse="_inverse_instants", readonly=False)
     repeat_count = fields.Integer(default=1, required=True)
     interval_days = fields.Integer(default=1, required=True)
     reason = fields.Text()
@@ -125,6 +125,10 @@ class TrainingSessionEdit(models.TransientModel):
     def _onchange_instants(self):
         self._sync_instants()
 
+    def _inverse_instants(self):
+        self._sync_instants()
+
+    @api.private
     def _sync_instants(self):
         """Copy the picked instants to the local schedule of the reference timezone."""
         for wizard in self:
