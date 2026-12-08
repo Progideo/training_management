@@ -6,7 +6,7 @@ COORDINATOR = "training_management.group_training_coordinator"
 class TrainingEnrollment(models.Model):
     """Next step and shortcuts of the enrollment form (UX review, 8 December 2026)."""
 
-    _inherit = "training.enrollment"
+    _inherit = "training.enrollment"  # pylint: disable=consider-merging-classes-inherited  # UX shortcuts kept apart from the business model
 
     next_step = fields.Char(compute="_compute_next_step", groups=COORDINATOR)
     overview_attendance_count = fields.Integer(

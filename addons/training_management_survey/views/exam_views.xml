@@ -70,6 +70,16 @@
     </record>
     <menuitem id="exam_menu" name="Mock Exams" parent="training_management.menu_training_catalogue" action="exam_action" sequence="40" groups="training_management.group_training_coordinator"/>
     <menuitem id="shared_exam_menu" name="Shared Mock Exams" parent="training_management.menu_training_catalogue" action="training_mock_exam.exam_action" sequence="41" groups="training_mock_exam.group_mock_exam_author,training_management.group_training_coordinator"/>
+    <!-- Replaced by the action below and kept inactive, so that an update deletes no view. -->
+    <record id="course_exam_form" model="ir.ui.view">
+        <field name="name">training.program.exam</field>
+        <field name="model">training.program.version</field>
+        <field name="active" eval="False"/>
+        <field name="inherit_id" ref="training_management.view_training_program_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside"><button name="action_training_exam" type="object" string="Create Mock Exam" groups="training_management.group_training_coordinator"/></xpath>
+        </field>
+    </record>
     <!-- In the Actions menu of the programme version form (8 December 2026). -->
     <record id="action_program_create_exam" model="ir.actions.server">
         <field name="name">Create Mock Exam</field>

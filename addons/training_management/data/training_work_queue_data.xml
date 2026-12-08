@@ -1,5 +1,7 @@
 <odoo>
-    <!-- Cards of the Formations › Dashboard (UX review, 8 December 2026). -->
+<data noupdate="1">
+    <!-- Cards of the Formations › Dashboard (UX review, 8 December 2026). Loaded once, so that
+         an update rewrites nothing; their French labels come from the translations. -->
     <record id="queue_enrollment_requests" model="training.work.queue">
         <field name="key">enrollment_requests</field>
         <field name="phase">sales</field>
@@ -88,4 +90,5 @@
         <field name="description">Improvement actions past their due date</field>
         <field name="group_ids" eval="[(5, 0, 0), (4, ref('training_management.group_training_coordinator')), (4, ref('training_management.group_training_quality'))]"/>
     </record>
+</data>
 </odoo>

@@ -4,7 +4,7 @@ from odoo import fields, models
 class TrainingProgramVersion(models.Model):
     """Shortcuts of the programme version form (UX review, 8 December 2026)."""
 
-    _inherit = "training.program.version"
+    _inherit = "training.program.version"  # pylint: disable=consider-merging-classes-inherited  # UX shortcuts kept apart from the business model
 
     overview_delivery_count = fields.Integer(string="Sessions", compute="_compute_program_counts")
     overview_material_count = fields.Integer(string="Private PDFs", compute="_compute_program_counts")

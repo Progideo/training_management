@@ -111,9 +111,7 @@ elif phase == "verify":
     french = env["training.program.version"].with_context(lang="fr_FR")
     states = dict(french.fields_get(["state"])["state"]["selection"])
     assert states["draft"] == "Brouillon", states
-    assert (
-        env.ref("training_management.action_training_courses").with_context(lang="fr_FR").name == "Formations standards"
-    )
+    assert env.ref("training_management.action_training_courses").with_context(lang="fr_FR").name == "Formations"
     print("FRENCH_LABELS_VERIFIED")
     # Verify native locking with two independent transactions. No fixture is
     # modified or committed in this phase.

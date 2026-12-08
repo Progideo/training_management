@@ -23,7 +23,7 @@ def clean_context(record):
 
 
 class EvaluationDelivery(models.Model):
-    _inherit = "training.delivery"
+    _inherit = "training.delivery"  # pylint: disable=consider-merging-classes-inherited  # evaluation roles are separate from scheduling
 
     evaluation_supervisor_ids = fields.Many2many("res.users", string="Assigned Supervisors", groups=COORDINATOR)
     evaluation_instructor_ids = fields.Many2many(
