@@ -2095,6 +2095,7 @@ msgstr "Accès effectif"
 #: model:ir.model.fields,field_description:training_management.field_training_attendance_event__end_at
 #: model:ir.model.fields,field_description:training_management.field_training_tutoring_slot__end_at
 #: model:ir.model.fields,field_description:training_management.field_training_session_publication_inspection__end_at
+#: model:ir.model.fields,field_description:training_management.field_training_session_edit__end_at
 msgid "End At"
 msgstr "Fin"
 
@@ -2602,6 +2603,7 @@ msgstr "Démarrer"
 #: model:ir.model.fields,field_description:training_management.field_training_attendance_event__start_at
 #: model:ir.model.fields,field_description:training_management.field_training_tutoring_slot__start_at
 #: model:ir.model.fields,field_description:training_management.field_training_session_publication_inspection__start_at
+#: model:ir.model.fields,field_description:training_management.field_training_session_edit__start_at
 msgid "Start At"
 msgstr "Début"
 
@@ -3539,15 +3541,6 @@ msgid "Only adaptation content can be supplied."
 msgstr "Seul le contenu de l’aménagement peut être renseigné."
 
 #. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.view_training_session_edit_form
-msgid ""
-"Only choose an occurrence when the local time occurs twice during a clock "
-"change. Nonexistent local times are refused."
-msgstr ""
-"Choisissez une occurrence uniquement si l’heure locale se produit deux fois "
-"lors d’un changement d’heure. Les heures locales inexistantes sont refusées."
-
-#. module: training_management
 #. odoo-python
 #: code:addons/training_management/models/training_schedule.py:0
 msgid "Only schedule fields may change."
@@ -3665,12 +3658,6 @@ msgstr "Erreur d’envoi du SMS"
 #: model_terms:ir.ui.view,arch_db:training_management.view_training_session_edit_form
 msgid "Save Sessions"
 msgstr "Enregistrer les séances"
-
-#. module: training_management
-#: model_terms:ir.ui.view,arch_db:training_management.view_training_session_edit_form
-#: model_terms:ir.ui.view,arch_db:training_management.view_training_session_form
-msgid "Schedule in Reference Timezone"
-msgstr "Horaires dans le fuseau de référence"
 
 #. module: training_management
 #: model:ir.model.fields.selection,name:training_management.selection__training_session__end_occurrence__second
@@ -19234,6 +19221,10 @@ msgstr "Contenus"
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.view_training_delivery_form
+#: model_terms:ir.ui.view,arch_db:training_management.view_training_delivery_preparation
+#: model_terms:ir.ui.view,arch_db:training_management.view_training_session_edit_form
+#: model_terms:ir.ui.view,arch_db:training_management.view_training_session_form
+#: model_terms:ir.ui.view,arch_db:training_management.view_training_session_list
 msgid "Dates"
 msgstr "Dates"
 
@@ -19357,3 +19348,24 @@ msgstr "Détails pédagogiques privés"
 #: model_terms:ir.ui.view,arch_db:training_management.view_training_program_form
 msgid "Informations générales publiques"
 msgstr "Informations générales publiques"
+
+#. module: training_management
+#: model:ir.model.fields,field_description:training_management.field_training_session__local_schedule
+msgid "Reference Time"
+msgstr "Heure de référence"
+
+#. module: training_management
+#: model:ir.model.fields,help:training_management.field_training_session__start_at
+msgid "Shown in your own timezone. The session keeps the wall time of its reference timezone."
+msgstr "Affichée dans votre fuseau horaire. La séance garde l'heure locale de son fuseau de référence."
+
+#. module: training_management
+#: model:ir.model.fields,help:training_management.field_training_session__local_schedule
+msgid "Start and end in the reference timezone of the session."
+msgstr "Début et fin dans le fuseau de référence de la séance."
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_preparation.py:0
+msgid "A session is cancelled with Change Session, never removed."
+msgstr "Une séance s'annule avec « Modifier la séance », elle n'est jamais supprimée."

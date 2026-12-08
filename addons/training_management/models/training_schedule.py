@@ -34,6 +34,37 @@ def local_instant(day, hour, zone, occurrence=None):
     return candidates[1 if len(candidates) > 1 and occurrence == "second" else 0].replace(tzinfo=None)
 
 
+def local_parts(instant, zone):
+    """Return the wall date, decimal hour and occurrence of a UTC instant.
+
+    The schedule is stored in the reference timezone of the delivery. An
+    instant chosen with Odoo's date picker is converted back to that wall time,
+    to the minute; the occurrence is kept only when the wall time occurs twice.
+    """
+    instant = fields.Datetime.to_datetime(instant).replace(second=0, microsecond=0, tzinfo=timezone.utc)
+    tz = ZoneInfo(zone)
+    aware = instant.astimezone(tz)
+    wall = aware.replace(tzinfo=None)
+    other = wall.replace(tzinfo=tz, fold=1 - aware.fold).astimezone(timezone.utc)
+    ambiguous = other != instant and other.astimezone(tz).replace(tzinfo=None) == wall
+    occurrence = ("second" if aware.fold else "first") if ambiguous else False
+    return wall.date(), wall.hour + wall.minute / 60, occurrence
+
+
+def instant_values(env, vals, zone):
+    """Replace ``start_at`` / ``end_at`` by the local schedule fields."""
+    vals = dict(vals)
+    for prefix in ("start", "end"):
+        key = prefix + "_at"
+        if key in vals:
+            instant = vals.pop(key)
+            if not instant:
+                raise ValidationError(env._("Set an increasing session period."))
+            day, hour, occurrence = local_parts(instant, zone)
+            vals.update({prefix + "_date": day, prefix + "_hour": hour, prefix + "_occurrence": occurrence})
+    return vals
+
+
 class ResCompany(models.Model):
     _inherit = "res.company"  # pylint: disable=consider-merging-classes-inherited  # resource locking and mail identity have separate responsibilities
 
@@ -116,13 +147,61 @@ class TrainingSession(models.Model):
     end_hour = fields.Float(required=True, default=17)
     start_occurrence = fields.Selection([("first", "First occurrence"), ("second", "Second occurrence")])
     end_occurrence = fields.Selection([("first", "First occurrence"), ("second", "Second occurrence")])
-    start_at = fields.Datetime(compute="_compute_instants", store=True)
-    end_at = fields.Datetime(compute="_compute_instants", store=True)
+    # Editable with Odoo's date picker: a chosen instant is stored back as the
+    # wall time of the reference timezone (see instant_values).
+    start_at = fields.Datetime(
+        compute="_compute_instants",
+        store=True,
+        readonly=False,
+        copy=False,
+        help="Shown in your own timezone. The session keeps the wall time of its reference timezone.",
+    )
+    end_at = fields.Datetime(compute="_compute_instants", store=True, readonly=False, copy=False)
+    local_schedule = fields.Char(
+        string="Reference Time",
+        compute="_compute_local_schedule",
+        help="Start and end in the reference timezone of the session.",
+    )
     cancelled = fields.Boolean(readonly=True, copy=False)
 
     @api.onchange("start_date")
     def _onchange_start_date(self):
         self.end_date = self.start_date
+
+    @api.onchange("delivery_id")
+    def _onchange_delivery_schedule(self):
+        """A new line of the Planning tab proposes the day after the last session.
+
+        Same hours as that session, or 9:00 to 17:00 on the first day of the
+        delivery. The picker then opens on the right month.
+        """
+        for session in self.filtered(lambda item: not item.start_date and item.delivery_id.timezone):
+            delivery = session.delivery_id
+            others = delivery.session_ids.filtered(
+                lambda item: item._origin.id and not item.cancelled and item.end_date
+            )
+            if others:
+                last = others.sorted(lambda item: (item.end_date, item.end_hour))[-1]
+                day, start_hour, end_hour = last.end_date + timedelta(days=1), last.start_hour, last.end_hour
+            elif delivery.start_at:
+                day = fields.Datetime.context_timestamp(delivery.with_context(tz=delivery.timezone), delivery.start_at)
+                day, start_hour, end_hour = day.date(), 9, 17
+            else:
+                continue
+            # Stay inside the delivery: first and last day keep its hours.
+            if delivery.end_at:
+                last = fields.Datetime.context_timestamp(delivery.with_context(tz=delivery.timezone), delivery.end_at)
+                if day >= last.date():
+                    day, end_hour = last.date(), min(end_hour, last.hour + last.minute / 60)
+            if delivery.start_at:
+                first = fields.Datetime.context_timestamp(
+                    delivery.with_context(tz=delivery.timezone), delivery.start_at
+                )
+                if day == first.date():
+                    start_hour = max(start_hour, first.hour + first.minute / 60)
+            if end_hour <= start_hour:
+                continue
+            session.update({"start_date": day, "end_date": day, "start_hour": start_hour, "end_hour": end_hour})
 
     @api.depends("start_date", "end_date", "start_hour", "end_hour", "timezone", "start_occurrence", "end_occurrence")
     def _compute_instants(self):
@@ -147,6 +226,24 @@ class TrainingSession(models.Model):
                         ),
                     }
                     raise ValidationError(self.env._("Invalid local schedule: %s", messages[str(error)])) from error
+
+    @api.depends("start_at", "end_at", "timezone")
+    def _compute_local_schedule(self):
+        for session in self:
+            session.local_schedule = False
+            if session.start_at and session.end_at and session.timezone:
+                start = format_datetime(self.env, session.start_at, tz=session.timezone, dt_format="short")
+                same_day = session.start_date == session.end_date
+                end = format_datetime(
+                    self.env, session.end_at, tz=session.timezone, dt_format="HH:mm" if same_day else "short"
+                )
+                session.local_schedule = "%s – %s (%s)" % (start, end, session.timezone)
+
+    @api.private
+    def _instant_values(self, vals):
+        """Local schedule values of this session for a write that may hold instants."""
+        self.ensure_one()
+        return instant_values(self.env, vals, self.timezone) if {"start_at", "end_at"} & set(vals) else vals
 
     @api.private
     def _require_coordinator(self):
@@ -273,6 +370,16 @@ class TrainingSession(models.Model):
     @api.private
     def _create_scheduled(self, vals_list, reason=None, conflict_reason=None):
         self._require_coordinator()
+        vals_list = [
+            instant_values(
+                self.env,
+                values,
+                self.env["training.delivery"].browse(values.get("delivery_id")).exists().timezone or "UTC",
+            )
+            if {"start_at", "end_at"} & set(values)
+            else values
+            for values in vals_list
+        ]
         if any(
             set(values) - (set(self.env["training.session.edit"]._schedule_fields()) | {"delivery_id"})
             for values in vals_list
@@ -302,6 +409,7 @@ class TrainingSession(models.Model):
     def _apply_schedule(self, vals, reason=None, cancel=False, conflict_reason=None):
         self.ensure_one()
         self._require_coordinator()
+        vals = self._instant_values(vals)
         if set(vals) - set(self.env["training.session.edit"]._schedule_fields()):
             raise ValidationError(self.env._("Only schedule fields may change."))
         self.company_id._lock_training_schedule()
@@ -324,6 +432,11 @@ class TrainingSession(models.Model):
 
     def write(self, vals):
         self._require_coordinator()
+        if {"start_at", "end_at"} & set(vals):
+            # Each session keeps the wall time of its own reference timezone.
+            for item in self:
+                item.write(item._instant_values(vals))
+            return True
         if set(vals) - set(self.env["training.session.edit"]._schedule_fields()):
             raise ValidationError(self.env._("Use the controlled session actions."))
         if any(item.delivery_id.state != "preparation" for item in self):
@@ -361,6 +474,7 @@ class TrainingSession(models.Model):
         context = {"default_delivery_id": self.delivery_id.id}
         for key in self.env["training.session.edit"]._schedule_fields():
             context["default_" + key] = self[key].id if self._fields[key].type == "many2one" else self[key]
+        context.update(default_start_at=self.start_at, default_end_at=self.end_at)
         return {
             "type": "ir.actions.act_window",
             "res_model": "training.session.edit",

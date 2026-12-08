@@ -2,7 +2,7 @@
 
 import json
 
-from odoo import api, fields, models
+from odoo import Command, api, fields, models
 from odoo.exceptions import AccessError, ValidationError
 from odoo.addons.training_catalog.models.training_deletion import require_evidence_deletion
 
@@ -101,10 +101,39 @@ class TrainingDelivery(models.Model):
             protected._require_adaptation_access()
         if "timezone" in vals and self.session_ids and any(item.timezone != vals["timezone"] for item in self):
             raise ValidationError(self.env._("The reference timezone is preserved once sessions exist."))
-        result = super().write(vals)
+        # Lines of the Planning tab go through the controlled session methods.
+        lines = vals.get("session_ids")
+        if lines is not None:
+            vals = {key: value for key, value in vals.items() if key != "session_ids"}
+        result = super().write(vals) if vals else True
         if set(vals) & {"start_at", "end_at", "kind", "company_id"}:
             self.session_ids.filtered(lambda item: not item.cancelled)._check_definition()
+        if lines is not None:
+            for delivery in self:
+                delivery._write_session_lines(lines)
         return result
+
+    @api.private
+    def _write_session_lines(self, commands):
+        """Sessions added or changed in the list of the Planning tab.
+
+        Only additions and changes are accepted: a session is cancelled, never
+        removed. The session methods keep their checks (coordinator, state,
+        reason after confirmation, dates inside the delivery).
+        """
+        self.ensure_one()
+        sessions = self.env["training.session"]
+        for command in commands:
+            code = command[0]
+            if code == Command.CREATE:
+                sessions._create_scheduled([{**command[2], "delivery_id": self.id}])
+            elif code == Command.UPDATE and command[1] in self.session_ids.ids:
+                if command[2]:
+                    sessions.browse(command[1]).write(command[2])
+            elif code == Command.LINK and command[1] in self.session_ids.ids:
+                continue
+            else:
+                raise ValidationError(self.env._("A session is cancelled with Change Session, never removed."))
 
     def action_change_dates(self, start_at=None, end_at=None, access_start=None, access_end=None, reason=None):
         result = super().action_change_dates(start_at, end_at, access_start, access_end, reason)

@@ -9,7 +9,7 @@ from odoo.tests import Form, HttpCase, JsonRpcException, new_test_user, tagged
 from odoo.tools import mute_logger
 
 from .test_enrollment import EnrollmentCase
-from ..models.training_schedule import local_instant
+from ..models.training_schedule import local_instant, local_parts
 
 
 @tagged("post_install", "-at_install")
@@ -28,6 +28,23 @@ class PreparationCase(EnrollmentCase):
             groups="training_management.group_training_coordinator,base.group_allow_export",
             company_ids=[Command.set(cls.company.ids)],
         )
+
+    def session_form(self, context):
+        """Assistant form; the end of the date range is a separate input here.
+
+        In the real form both ends are chosen in one ``daterange`` picker, whose
+        end field is invisible: a test form can only write visible fields.
+        """
+        view = self._session_view = self.env["ir.ui.view"].create(
+            {
+                "name": "Fictional session assistant with a visible end",
+                "model": "training.session.edit",
+                "inherit_id": self.env.ref("training_management.view_training_session_edit_form").id,
+                "mode": "primary",
+                "arch": '<field name="end_at" position="attributes"><attribute name="invisible">0</attribute></field>',
+            }
+        )
+        return Form(self.env["training.session.edit"].with_user(self.coordinator).with_context(**context), view=view)
 
     def planned(self, **values):
         delivery = self.delivery(
@@ -76,11 +93,10 @@ class TestPreparation(PreparationCase):
     def test_native_forms_batch_and_single_confirmation(self):
         delivery = self.delivery(kind="session", start_at="2027-01-01", end_at="2027-02-01", timezone="UTC")
         action = delivery.action_add_sessions()
-        with Form(
-            self.env["training.session.edit"].with_user(self.coordinator).with_context(**action["context"])
-        ) as wizard:
+        with self.session_form(action["context"]) as wizard:
             wizard.name = "Three fictional sessions"
-            wizard.start_date = "2027-01-04"
+            wizard.start_at = "2027-01-04 09:00:00"
+            wizard.end_at = "2027-01-04 17:00:00"
             wizard.instructor_id = self.portal.partner_id
             wizard.mode = "remote"
             wizard.meeting_url = "https://example.invalid/room"
@@ -114,6 +130,67 @@ class TestPreparation(PreparationCase):
         with self.assertRaises(ValidationError):
             delivery.write({"timezone": "Europe/Paris"})
         self.assertEqual(session.start_at, datetime(2027, 1, 4, 9))
+
+    def test_session_dates_use_the_standard_picker(self):
+        """Lot 6: instants picked in Odoo are kept as wall time of the reference timezone."""
+        self.assertEqual(local_parts(datetime(2027, 1, 4, 8), "Europe/Paris"), (datetime(2027, 1, 4).date(), 9, False))
+        first = local_instant("2027-10-31", 2.5, "Europe/Paris", "first")
+        second = local_instant("2027-10-31", 2.5, "Europe/Paris", "second")
+        self.assertEqual(local_parts(first, "Europe/Paris")[1:], (2.5, "first"))
+        self.assertEqual(local_parts(second, "Europe/Paris")[1:], (2.5, "second"))
+        delivery = self.delivery(
+            kind="session", start_at="2027-01-01 00:00:00", end_at="2027-02-01 00:00:00", timezone="Europe/Paris"
+        )
+        sessions = self.env["training.session"].with_user(self.coordinator)
+        session = sessions.create(
+            {
+                "name": "Picked fictional session",
+                "delivery_id": delivery.id,
+                "mode": "remote",
+                "start_at": "2027-01-04 08:00:00",
+                "end_at": "2027-01-04 16:30:00",
+            }
+        )
+        self.assertEqual((session.start_date, session.start_hour, session.end_hour), (session.end_date, 9, 17.5))
+        self.assertEqual(session.start_at, datetime(2027, 1, 4, 8))
+        self.assertIn("Europe/Paris", session.local_schedule)
+        session.write({"start_at": "2027-01-04 07:15:00"})
+        self.assertEqual(session.start_hour, 8.25)
+        # Planning tab: lines are added and changed through the controlled methods.
+        delivery.with_user(self.coordinator).write(
+            {
+                "session_ids": [
+                    Command.create(
+                        {
+                            "name": "Second fictional day",
+                            "mode": "remote",
+                            "start_at": "2027-01-05 08:00:00",
+                            "end_at": "2027-01-05 11:00:00",
+                        }
+                    ),
+                    Command.update(session.id, {"end_at": "2027-01-04 15:00:00"}),
+                ]
+            }
+        )
+        self.assertEqual(len(delivery.session_ids), 2)
+        self.assertEqual(session.end_hour, 16)
+        recorded = delivery.operation_ids.filtered(lambda row: row.model_name == "training.session")
+        self.assertEqual(set(recorded.mapped("record_id")), set(delivery.session_ids.ids))
+        with self.assertRaises(ValidationError), self.env.cr.savepoint():
+            delivery.with_user(self.coordinator).write({"session_ids": [Command.delete(session.id)]})
+        with self.assertRaises(ValidationError), self.env.cr.savepoint():
+            delivery.with_user(self.coordinator).write(
+                {"session_ids": [Command.update(session.id, {"start_at": "2026-12-01 08:00:00"})]}
+            )
+        with self.assertRaises(AccessError), self.env.cr.savepoint():
+            delivery.with_user(self.portal).write(
+                {"session_ids": [Command.update(session.id, {"start_at": "2027-01-04 08:00:00"})]}
+            )
+        # A new line proposes the day after the last session, at its hours.
+        line = self.env["training.session"].with_user(self.coordinator).new({"delivery_id": delivery.id})
+        line._onchange_delivery_schedule()
+        self.assertEqual((str(line.start_date), line.start_hour, line.end_hour), ("2027-01-06", 9, 12))
+        self.assertEqual(line.start_at, datetime(2027, 1, 6, 8))
 
     def test_conflict_refusal_exception_modification_and_unavailability(self):
         first, _session = self.planned()
@@ -247,12 +324,8 @@ class TestPreparation(PreparationCase):
         with self.assertRaises(ValidationError), self.env.cr.savepoint():
             session._apply_schedule({"start_hour": 9}, "Customer requested a new time")
         self.assertEqual(session.start_hour, 13)
-        with Form(
-            self.env["training.session.edit"]
-            .with_user(self.coordinator)
-            .with_context(**session.action_change()["context"])
-        ) as form:
-            form.start_hour = 9
+        with self.session_form(session.action_change()["context"]) as form:
+            form.start_at = "2027-01-04 09:00:00"
             form.reason = "Customer requested a new time"
         wizard = form.record
         action = wizard.action_apply()
@@ -271,13 +344,9 @@ class TestPreparation(PreparationCase):
         self.assertEqual(exceptions.reason, "Explicitly agreed shared instruction")
         self.assertFalse(second.invitation_ids, "Recipient proposal never sends")
         # A subsequent ordinary edit has no extra step or retained exception.
-        with Form(
-            self.env["training.session.edit"]
-            .with_user(self.coordinator)
-            .with_context(**session.action_change()["context"])
-        ) as form:
-            form.start_hour = 16
-            form.end_hour = 17
+        with self.session_form(session.action_change()["context"]) as form:
+            form.end_at = "2027-01-04 17:00:00"
+            form.start_at = "2027-01-04 16:00:00"
             form.reason = "New non-conflicting time"
         self.assertEqual(form.record.action_apply()["res_model"], "training.invitation.send")
         self.assertEqual(first_session.start_hour, 9)
@@ -308,18 +377,14 @@ class TestPreparation(PreparationCase):
     def test_conflict_can_be_corrected_in_place_without_an_exception(self):
         delivery, session = self.planned()
         delivery.action_confirm()
-        with Form(
-            self.env["training.session.edit"]
-            .with_user(self.coordinator)
-            .with_context(**session.action_duplicate_session()["context"])
-        ) as form:
+        with self.session_form(session.action_duplicate_session()["context"]) as form:
             form.reason = "Additional customer request"
         wizard = form.record
         self.assertEqual(wizard.action_apply()["res_id"], wizard.id)
         self.assertTrue(wizard.conflict_description)
-        with Form(wizard) as form:
-            form.start_hour = 13
-            form.end_hour = 15
+        with Form(wizard, view=self._session_view) as form:
+            form.start_at = "2027-01-04 13:00:00"
+            form.end_at = "2027-01-04 15:00:00"
             self.assertFalse(form.conflict_description)
             self.assertFalse(form.conflict_reason)
         self.assertFalse(wizard.conflict_description)

@@ -34,8 +34,27 @@ formation, celle du catalogue, complétée du bouton « Versions de programme »
   Participants, Planification, Préparation, Contenus, Évaluation et qualité,
   Commercial et accès, Historique.
 - Vues liste, kanban (par état) et calendrier des sessions.
-- Les séances restent en lecture seule dans la fiche (bouton « Modifier la
-  séance » par ligne) : leur saisie en date et heure standard relève du lot 6.
+- Séances : voir le lot 6.
+
+## Horaires des séances (lot 6)
+
+- Les séances se saisissent avec le sélecteur de dates standard d'Odoo (début et
+  fin, `daterange`), dans la fiche session (onglet Planification), la fiche
+  séance et l'assistant. Aucune colonne nouvelle : les champs `start_at` et
+  `end_at` deviennent modifiables et l'instant choisi est enregistré comme heure
+  locale du fuseau de référence (date, heure à la minute, occurrence si l'heure
+  existe deux fois). Pas de migration des séances existantes.
+- Le sélecteur affiche l'heure dans le fuseau de l'utilisateur ; la colonne
+  « Heure de référence » donne l'horaire dans le fuseau de la session.
+- Onglet Planification d'une session en préparation : liste modifiable (nom,
+  dates, formateur, modalité, salle, lieu, lien). Les lignes passent par les
+  méthodes contrôlées des séances (coordinateur, dates dans la session,
+  historique). Une séance ne se supprime pas ; elle s'annule avec « Modifier la
+  séance ». Après confirmation, la liste est en lecture seule et la
+  modification passe par l'assistant, qui demande un motif et propose de
+  prévenir les inscrits. « Ajouter des séances » crée une série répétée.
+- L'alerte sur les justificatifs du formateur est un bandeau en haut de la
+  fiche séance et de l'assistant.
 
 ## Tableau de bord (lot 4)
 
@@ -94,3 +113,4 @@ renommés (menus, actions, libellés, vues concernées) : aucune option
 6. Ouvrir une session : boutons intelligents, onglets et menu Actions (Modifier les dates, Annuler).
 7. Tableau de bord : les compteurs correspondent aux listes ouvertes ; un utilisateur interne sans rôle ne voit aucune carte.
 8. Ouvrir une inscription demandée : le bandeau indique « Validez les prérequis » ; ouvrir une réclamation : onglets Demande et Traitement, menu Actions.
+9. Session en préparation, onglet Planification : « Ajouter une ligne » propose le jour suivant la dernière séance ; choisir début et fin dans le sélecteur, enregistrer ; la séance apparaît dans l'historique. Après confirmation, la liste est en lecture seule.

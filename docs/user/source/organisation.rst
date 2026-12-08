@@ -27,8 +27,10 @@ les séances ou périodes d'accès.
 Planifier les séances et préparer les personnes
 -----------------------------------------------
 
-#. Depuis la réalisation ou **Séances**, ajouter un créneau ou une série :
-   formateur, dates et heures locales, modalité, salle/lieu et lien distant.
+#. Dans l'onglet **Planification** de la session en préparation, ajouter une
+   ligne par séance : nom, dates (début et fin dans un seul sélecteur), formateur,
+   modalité, salle/lieu et lien distant. Le bouton **Ajouter des séances** crée
+   une série répétée.
 #. Pour le présentiel, définir lieu/salle ; pour le distanciel, un lien HTTPS ;
    pour le mixte, les deux. Vérifier les dates dans l'intervalle de la réalisation.
 #. Contrôler les indisponibilités de formateurs et de salles. Les horaires
@@ -40,8 +42,12 @@ Planifier les séances et préparer les personnes
 
 Confirmer n'envoie pas automatiquement les convocations. Une réalisation datée
 exige un planning complet ; une confirmation sous le seuil nécessite un motif.
-Une heure inexistante au changement d'heure est refusée ; une heure ambiguë
-demande de choisir son occurrence. Lire le fuseau affiché avant de confirmer.
+Après confirmation, une séance se modifie ou s'annule avec **Modifier la séance**,
+qui demande un motif et propose de prévenir les inscrits.
+
+Le sélecteur affiche les heures dans le fuseau de l'utilisateur ; la séance
+garde l'heure locale de son fuseau de référence, affichée dans **Heure de
+référence**. Lire ce fuseau avant de confirmer quand il diffère du vôtre.
 
 Les aménagements ont un référent et, si nécessaire, un suppléant. Qualité et
 commercial n'en deviennent pas lecteurs automatiquement. Transmettre seulement

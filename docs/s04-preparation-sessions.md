@@ -41,8 +41,13 @@ simple. Aucun sous-groupe, réservation détaillée de matériel, synchronisatio
 d'agenda extérieur ou partage de ressources entre sociétés.
 
 Une séance porte dates/heures locales et fuseau de référence de la réalisation ;
-les instants UTC sont calculés côté serveur. Une heure inexistante est refusée ;
-une heure ambiguë exige le choix de la première/deuxième occurrence. Les invitations
+les instants UTC sont calculés côté serveur. Depuis le lot 6 (8 déc. 2026), la
+saisie se fait avec le sélecteur de dates standard d'Odoo (`start_at`/`end_at`,
+widget `daterange`) : l'instant choisi est reconverti en heure locale du fuseau
+de référence, à la minute, avec l'occurrence quand l'heure locale existe deux
+fois. Les appels qui passent par les champs locaux gardent les contrôles
+d'origine : une heure inexistante est refusée ; une heure ambiguë exige le
+choix de la première/deuxième occurrence. Les invitations
 utilisent le fuseau du contact, ou explicitement le fuseau de référence s'il manque.
 Le fuseau de référence, la société, le programme et la nature sont conservés après
 création des séances.
