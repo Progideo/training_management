@@ -23,7 +23,7 @@
                 <header>
                     <button name="action_validate" type="object" string="Validate" class="btn-primary" invisible="state != 'draft'" groups="training_management.group_training_coordinator"/>
                     <button name="action_download_pdf" type="object" class="btn-primary" string="Download Programme PDF" invisible="state == 'draft' or not pdf_attachment_id"/>
-                    <button name="action_publish" type="object" string="Publish Programme" invisible="state != 'validated'" groups="training_management.group_training_coordinator"/>
+                    <button name="action_publish" type="object" string="Publish Programme" class="btn-primary" invisible="state != 'validated'" groups="training_management.group_training_coordinator"/>
                     <button name="action_retire" type="object" string="Retire" invisible="state != 'published'" groups="training_management.group_training_coordinator"/>
                     <button name="action_new_version" type="object" string="New Version" groups="training_management.group_training_coordinator"/>
                     <button name="action_preview_pdf" type="object" string="Preview Draft PDF" invisible="state != 'draft'"/>
@@ -31,7 +31,15 @@
                     <field name="state" widget="statusbar" statusbar_visible="draft,validated,published,retired"/>
                 </header>
                 <sheet>
-                    <div class="alert alert-info" role="status">
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_program_deliveries" type="object" class="oe_stat_button" icon="fa-calendar">
+                            <field name="overview_delivery_count" widget="statinfo" string="Training Sessions"/>
+                        </button>
+                        <button name="action_view_program_materials" type="object" class="oe_stat_button" icon="fa-file-pdf-o" groups="training_management.group_training_coordinator">
+                            <field name="overview_material_count" widget="statinfo" string="Private PDFs"/>
+                        </button>
+                    </div>
+                    <div class="alert alert-info" role="status" invisible="state != 'draft'">
                         Validation freezes programme content. Use New Version to make changes.
                     </div>
                     <group>
@@ -48,7 +56,7 @@
                             <div class="o_row" invisible="delivery_mode in (False, 'elearning')">
                                 <span invisible="delivery_mode == 'onsite'"><field name="also_onsite" nolabel="1" readonly="state != 'draft'"/> <label for="also_onsite" string="On site"/></span>
                                 <span invisible="delivery_mode == 'remote'"><field name="also_remote" nolabel="1" readonly="state != 'draft'"/> <label for="also_remote" string="Remote"/></span>
-                                <span invisible="delivery_mode == 'blended'"><field name="also_blended" nolabel="1" readonly="state != 'draft'"/> <span>Blended</span></span>
+                                <span invisible="delivery_mode == 'blended'"><field name="also_blended" nolabel="1" readonly="state != 'draft'"/> <label for="also_blended" string="Blended"/></span>
                             </div>
                             <field name="language_id" readonly="state != 'draft'"/>
                             <field name="pricing_mode" readonly="state != 'draft'"/>

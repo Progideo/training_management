@@ -108,7 +108,7 @@ class TestCatalogue(CatalogueCase):
             menu = self.env.ref("training_management." + xmlid)
             self.assertEqual(menu.parent_id, self.env.ref("training_management.menu_training_" + folder))
             self.assertTrue(menu.action)
-        for xmlid, folder in (("exam_menu", "configuration"), ("orientation_menu", "catalogue")):
+        for xmlid, folder in (("exam_menu", "catalogue"), ("orientation_menu", "catalogue")):
             menu = self.env.ref("training_management_survey." + xmlid, raise_if_not_found=False)
             if menu:
                 self.assertEqual(menu.parent_id, self.env.ref("training_management.menu_training_" + folder))

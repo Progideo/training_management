@@ -56,7 +56,7 @@
                 <field name="enrollment_id" options="{'no_open': True}"/>
                 <field name="delivery_id" options="{'no_open': True}"/>
                 <field name="quality_id"/>
-                <field name="state"/>
+                <field name="state" widget="badge" decoration-warning="state == 'open'" decoration-success="state == 'closed'"/>
             </list>
         </field>
     </record>
@@ -66,11 +66,8 @@
         <field name="arch" type="xml">
             <form duplicate="false" delete="false">
                 <header>
-                    <button name="action_close" type="object" string="Close Dossier" invisible="state == 'closed' or missing" groups="training_management.group_training_quality"/>
+                    <button name="action_close" type="object" string="Close Dossier" class="btn-primary" invisible="state == 'closed' or missing" groups="training_management.group_training_quality"/>
                     <button name="action_rectify" type="object" string="Rectify Closed Dossier" invisible="state != 'closed'" groups="training_management.group_training_quality"/>
-                    <button name="action_reassign_quality" type="object" string="Reassign Quality Reviewer" groups="training_management.group_training_coordinator"/>
-                    <button name="action_export_internal" type="object" string="Internal Export" groups="training_management.group_training_quality"/>
-                    <button name="action_export_client" type="object" string="Client Export" groups="training_management.group_training_quality"/>
                     <button name="action_certificate_participation" type="object" string="Participation Certificate" invisible="state == 'closed'" groups="training_management.group_training_quality"/>
                     <button name="action_certificate_completion" type="object" string="Completion Certificate" invisible="state == 'closed'" groups="training_management.group_training_quality"/>
                     <button name="action_certificate_achievement" type="object" string="Achievement Certificate" invisible="state == 'closed'" groups="training_management.group_training_quality"/>
@@ -79,20 +76,25 @@
                 <sheet>
                     <div class="alert alert-info" role="status">A complete dossier does not constitute Qualiopi certification.</div>
                     <div class="alert alert-info" role="note"><strong>Certificate conditions</strong><p>Participation: validated attendance or activity evidence. Completion: controlled completion evidence. Achievement: a validated learning assessment meeting its threshold.</p><p>Complete and validate the missing evidence below before closing the dossier.</p></div>
-                    <group>
-                        <field name="enrollment_id" options="{'no_open': True}"/>
-                        <field name="delivery_id" options="{'no_open': True}"/>
-                        <field name="quality_id" readonly="id"/>
-                        <field name="customer_id"/>
-                        <field name="client_contact_ids" widget="many2many_tags"/>
-                        <field name="share_certificates"/>
-                        <field name="verify_certificates"/>
-                        <field name="frozen"/>
-                    </group>
-                    <group>
-                        <field name="missing" readonly="1"/>
-                        <field name="closed_by_id"/>
-                        <field name="closed_at"/>
+                    <div class="oe_title">
+                        <label for="enrollment_id"/>
+                        <h1><field name="enrollment_id" options="{'no_open': True}"/></h1>
+                    </div>
+                    <group name="dossier">
+                        <group name="who">
+                            <field name="delivery_id" options="{'no_open': True}"/>
+                            <field name="customer_id"/>
+                            <field name="client_contact_ids" widget="many2many_tags"/>
+                            <field name="quality_id" readonly="id" widget="many2one_avatar_user"/>
+                        </group>
+                        <group name="status">
+                            <field name="missing" readonly="1"/>
+                            <field name="share_certificates"/>
+                            <field name="verify_certificates"/>
+                            <field name="closed_by_id"/>
+                            <field name="closed_at"/>
+                            <field name="frozen"/>
+                        </group>
                     </group>
                     <notebook>
                         <page string="Evidence">
@@ -135,8 +137,8 @@
         <field name="model">training.enrollment</field>
         <field name="inherit_id" ref="view_training_enrollment_form"/>
         <field name="arch" type="xml">
-            <xpath expr="//header" position="inside">
-                <button name="action_closure" type="object" string="Closure Dossier" groups="training_management.group_training_coordinator,training_management.group_training_quality"/>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_closure" type="object" class="oe_stat_button" icon="fa-folder-open-o" string="Closure Dossier" groups="training_management.group_training_coordinator,training_management.group_training_quality"/>
             </xpath>
         </field>
     </record>
@@ -145,7 +147,7 @@
         <field name="res_model">training.closure</field>
         <field name="view_mode">list,form</field>
     </record>
-    <menuitem id="menu_training_closure" name="Closure Dossiers" parent="menu_training_quality" action="action_training_closure" groups="training_management.group_training_coordinator,training_management.group_training_quality" sequence="50"/>
+    <menuitem id="menu_training_closure" name="Closure Dossiers" parent="menu_training_pedagogy" action="action_training_closure" groups="training_management.group_training_coordinator,training_management.group_training_quality" sequence="50"/>
     <template id="portal_documents" name="My Training Documents">
         <t t-call="website.layout" additional_title.translate="My training documents">
             <div id="wrap" class="o_training_courses o_training_page o_training_documents_page">
@@ -218,4 +220,32 @@
             <t t-if="training_links.get('documents')"><a href="/my/training-documents" class="btn btn-outline-primary">My training documents</a></t>
         </xpath>
     </template>
+    <!-- Less frequent dossier actions, in the Actions menu of the form (8 December 2026). -->
+    <record id="action_closure_reassign_quality" model="ir.actions.server">
+        <field name="name">Reassign Quality Reviewer</field>
+        <field name="model_id" ref="model_training_closure"/>
+        <field name="binding_model_id" ref="model_training_closure"/>
+        <field name="binding_view_types">form</field>
+        <field name="group_ids" eval="[(4, ref('training_management.group_training_coordinator'))]"/>
+        <field name="state">code</field>
+        <field name="code">action = records.action_reassign_quality()</field>
+    </record>
+    <record id="action_closure_export_internal" model="ir.actions.server">
+        <field name="name">Internal Export</field>
+        <field name="model_id" ref="model_training_closure"/>
+        <field name="binding_model_id" ref="model_training_closure"/>
+        <field name="binding_view_types">form</field>
+        <field name="group_ids" eval="[(4, ref('training_management.group_training_quality'))]"/>
+        <field name="state">code</field>
+        <field name="code">action = records.action_export_internal()</field>
+    </record>
+    <record id="action_closure_export_client" model="ir.actions.server">
+        <field name="name">Client Export</field>
+        <field name="model_id" ref="model_training_closure"/>
+        <field name="binding_model_id" ref="model_training_closure"/>
+        <field name="binding_view_types">form</field>
+        <field name="group_ids" eval="[(4, ref('training_management.group_training_quality'))]"/>
+        <field name="state">code</field>
+        <field name="code">action = records.action_export_client()</field>
+    </record>
 </odoo>

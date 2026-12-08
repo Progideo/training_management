@@ -28,6 +28,10 @@ P03/P04 aux offres communes, sans retirer les fonctions privées.
 Les [révisions motivées communes](j17-shared-result-revisions.md) conservent les
 réponses natives et séparent les habilitations des deux modes.
 
+## Écrans d'administration
+
+Les [menus et options d'administration](ecrans-administration.md) suivent le cycle de vie d'une formation (revue du 8 décembre 2026).
+
 ## Manuel utilisateur
 
 Le [manuel HTML](user/README.md) couvre administration et utilisateurs : procédures,

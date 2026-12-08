@@ -3,16 +3,19 @@
         <field name="name">training.delivery.list</field>
         <field name="model">training.delivery</field>
         <field name="arch" type="xml">
-            <list>
-                <field name="reference"/>
+            <list default_order="start_at desc, id desc" decoration-muted="state == 'cancelled'">
+                <field name="reference" optional="show"/>
                 <field name="name"/>
-                <field name="company_id" groups="base.group_multi_company"/>
-                <field name="program_id"/>
-                <field name="kind"/>
-                <field name="state"/>
-                <field name="capacity"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="program_id" optional="show"/>
+                <field name="kind" optional="hide"/>
+                <field name="start_at"/>
+                <field name="end_at" optional="show"/>
+                <field name="responsible_id" widget="many2one_avatar_user" optional="show"/>
                 <field name="occupied_seats"/>
-                <field name="below_threshold"/>
+                <field name="capacity"/>
+                <field name="below_threshold" optional="hide"/>
+                <field name="state" widget="badge" decoration-info="state == 'preparation'" decoration-primary="state == 'confirmed'" decoration-warning="state == 'ongoing'" decoration-success="state in ('delivered', 'closed')"/>
             </list>
         </field>
     </record>
@@ -35,53 +38,151 @@
             </search>
         </field>
     </record>
+    <record id="view_training_delivery_kanban" model="ir.ui.view">
+        <field name="name">training.delivery.kanban</field>
+        <field name="model">training.delivery</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" default_order="start_at" group_create="0" group_delete="0" group_edit="0" records_draggable="0" quick_create="0">
+                <field name="capacity"/>
+                <templates>
+                    <t t-name="card">
+                        <field name="name" class="fw-bold fs-5"/>
+                        <field name="program_id" class="text-muted"/>
+                        <field name="start_at" widget="daterange" options="{'end_date_field': 'end_at'}"/>
+                        <field name="end_at" invisible="1"/>
+                        <footer>
+                            <field name="occupied_seats" widget="progressbar" options="{'max_value': 'capacity'}" invisible="not capacity"/>
+                            <field name="responsible_id" widget="many2one_avatar_user" class="ms-auto"/>
+                        </footer>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    <record id="view_training_delivery_calendar" model="ir.ui.view">
+        <field name="name">training.delivery.calendar</field>
+        <field name="model">training.delivery</field>
+        <field name="arch" type="xml">
+            <calendar string="Training Sessions" date_start="start_at" date_stop="end_at" color="responsible_id" mode="month" create="0" quick_create="0" event_open_popup="0">
+                <field name="program_id"/>
+                <field name="state"/>
+                <field name="occupied_seats"/>
+                <field name="capacity"/>
+            </calendar>
+        </field>
+    </record>
     <record id="view_training_delivery_form" model="ir.ui.view">
         <field name="name">training.delivery.form</field>
         <field name="model">training.delivery</field>
         <field name="arch" type="xml">
+            <!-- Session form by phase (UX review, 8 December 2026): one main action per state,
+                 counters to the related records, two columns, tabs in the order of the work.
+                 Rare actions are in the Actions menu (server actions bound to the form). -->
             <form>
                 <header>
-                    <button groups="training_management.group_training_coordinator" name="action_confirm" type="object" string="Confirm" invisible="state != 'preparation' or below_threshold"/>
-                    <button groups="training_management.group_training_coordinator" name="action_open_reason" type="object" string="Confirm below Threshold" context="{'reason_action': 'action_confirm'}" invisible="state != 'preparation' or not below_threshold"/>
-                    <button groups="training_management.group_training_coordinator" name="action_open_dates" type="object" string="Change Dates" invisible="state not in ('preparation', 'confirmed')"/>
-                    <button groups="training_management.group_training_coordinator" name="action_start" type="object" string="Start" invisible="state != 'confirmed'"/>
-                    <button groups="training_management.group_training_coordinator" name="action_deliver" type="object" string="Mark Delivered" invisible="state != 'ongoing'"/>
-                    <button groups="training_management.group_training_coordinator" name="action_open_reason" type="object" string="Close" context="{'reason_action': 'action_close'}" invisible="state != 'delivered'"/>
-                    <button groups="training_management.group_training_coordinator" name="action_open_reason" type="object" string="Cancel Delivery" context="{'reason_action': 'action_cancel'}" invisible="state in ('closed', 'cancelled')" confirm="Cancel the delivery, revoke its enrollments and release its allocations? Commercial documents are preserved."/>
-                    <field name="state" widget="statusbar"/>
+                    <button groups="training_management.group_training_coordinator" name="action_confirm" type="object" string="Confirm" class="btn-primary" invisible="state != 'preparation' or below_threshold"/>
+                    <button groups="training_management.group_training_coordinator" name="action_open_reason" type="object" string="Confirm below Threshold" class="btn-primary" context="{'reason_action': 'action_confirm'}" invisible="state != 'preparation' or not below_threshold"/>
+                    <button groups="training_management.group_training_coordinator" name="action_start" type="object" string="Start" class="btn-primary" invisible="state != 'confirmed'"/>
+                    <button groups="training_management.group_training_coordinator" name="action_deliver" type="object" string="Mark Delivered" class="btn-primary" invisible="state != 'ongoing'"/>
+                    <button groups="training_management.group_training_coordinator" name="action_open_reason" type="object" string="Close" class="btn-primary" context="{'reason_action': 'action_close'}" invisible="state != 'delivered'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="preparation,confirmed,ongoing,delivered,closed"/>
                 </header>
                 <sheet>
-                    <group>
-                        <field name="reference"/>
-                        <field name="external_reference"/>
-                        <field name="name"/>
-                        <field name="company_id" groups="base.group_multi_company"/>
-                        <field name="program_id" domain="[('state', 'in', ('validated', 'published', 'retired'))]"/>
-                        <field name="kind"/>
-                        <field name="delivery_mode"/>
-                        <field name="responsible_id"/>
-                        <field name="start_at" invisible="kind == 'autonomous'"/>
-                        <field name="end_at" invisible="kind == 'autonomous'"/>
-                        <field name="timezone"/>
-                        <field name="capacity"/>
-                        <field name="occupied_seats"/>
-                        <field name="opening_threshold"/>
-                        <field name="below_threshold"/>
-                        <field name="access_policy"/>
-                        <field name="access_start" invisible="access_policy != 'fixed'"/>
-                        <field name="access_end" invisible="access_policy != 'fixed'"/>
-                        <field name="access_days" invisible="access_policy != 'duration'"/>
-                        <field name="access_months" invisible="access_policy != 'months'"/>
-                        <field name="reservation_days"/>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_overview_enrollments" type="object" class="oe_stat_button" icon="fa-users">
+                            <div class="o_stat_info">
+                                <span class="o_stat_value"><field name="occupied_seats"/> / <field name="capacity"/></span>
+                                <span class="o_stat_text">Enrollments</span>
+                            </div>
+                        </button>
+                        <button name="action_view_overview_sessions" type="object" class="oe_stat_button" icon="fa-calendar" invisible="kind == 'autonomous'">
+                            <field name="overview_session_count" widget="statinfo" string="Session Days"/>
+                        </button>
+                        <button name="action_view_overview_attendance" type="object" class="oe_stat_button" icon="fa-check-square-o" invisible="kind == 'autonomous'" groups="training_management.group_training_coordinator,training_management.group_training_supervisor,training_management.group_training_quality">
+                            <field name="overview_attendance_count" widget="statinfo" string="Attendance"/>
+                        </button>
+                        <button name="action_view_overview_evaluations" type="object" class="oe_stat_button" icon="fa-graduation-cap" groups="training_management.group_training_coordinator,training_management.group_training_supervisor,training_management.group_training_quality">
+                            <field name="overview_evaluation_count" widget="statinfo" string="Evaluations"/>
+                        </button>
+                        <button name="action_view_overview_campaigns" type="object" class="oe_stat_button" icon="fa-smile-o" groups="training_management.group_training_coordinator,training_management.group_training_supervisor,training_management.group_training_quality">
+                            <field name="overview_campaign_count" widget="statinfo" string="Satisfaction"/>
+                        </button>
+                        <button name="action_view_overview_closures" type="object" class="oe_stat_button" icon="fa-folder-open-o" groups="training_management.group_training_coordinator,training_management.group_training_quality">
+                            <field name="overview_closure_count" widget="statinfo" string="Closure"/>
+                        </button>
+                        <button name="action_view_overview_complaints" type="object" class="oe_stat_button" icon="fa-exclamation-circle" groups="training_management.group_training_coordinator,training_management.group_training_quality">
+                            <field name="overview_complaint_count" widget="statinfo" string="Complaints"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Cancelled" bg_color="text-bg-danger" invisible="state != 'cancelled'"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. API Testing — Casablanca — March"/></h1>
+                        <field name="reference" class="text-muted"/>
+                    </div>
+                    <group name="main">
+                        <group name="what">
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="program_id" domain="[('state', 'in', ('validated', 'published', 'retired'))]"/>
+                            <field name="kind"/>
+                            <field name="delivery_mode"/>
+                            <field name="responsible_id" widget="many2one_avatar_user"/>
+                            <field name="external_reference"/>
+                        </group>
+                        <group name="when">
+                            <field name="start_at" string="Dates" widget="daterange" options="{'end_date_field': 'end_at'}" invisible="kind == 'autonomous'" required="kind == 'session'"/>
+                            <field name="end_at" invisible="1" required="kind == 'session'"/>
+                            <field name="timezone"/>
+                            <field name="occupied_seats" string="Places" widget="progressbar" options="{'max_value': 'capacity'}" invisible="not capacity"/>
+                            <field name="capacity"/>
+                            <field name="opening_threshold"/>
+                            <field name="below_threshold" invisible="1"/>
+                        </group>
                     </group>
                     <notebook>
-                        <page string="Places">
-                            <field name="allocation_ids" readonly="1"/>
+                        <page string="Participants" name="participants">
+                            <field name="enrollment_ids" readonly="1">
+                                <list create="0" delete="0">
+                                    <field name="participant_id"/>
+                                    <field name="requested_at" optional="show"/>
+                                    <field name="allocation_id" optional="hide"/>
+                                    <field name="prerequisites" optional="show"/>
+                                    <field name="commercially_authorized" optional="show"/>
+                                    <field name="effective_access" optional="show"/>
+                                    <field name="state" widget="badge" decoration-info="state in ('requested', 'waiting', 'reserved')" decoration-success="state in ('confirmed', 'closed')" decoration-muted="state in ('cancelled', 'replaced', 'abandoned', 'postponed')"/>
+                                </list>
+                            </field>
+                            <separator string="Places"/>
+                            <field name="allocation_ids" readonly="1">
+                                <list create="0" delete="0">
+                                    <field name="customer_id"/>
+                                    <field name="source_reference"/>
+                                    <field name="quantity"/>
+                                    <field name="unnamed_seats" optional="show"/>
+                                    <field name="expires_at"/>
+                                    <field name="state" widget="badge" decoration-info="state == 'reserved'" decoration-success="state == 'confirmed'" decoration-muted="state in ('expired', 'cancelled')"/>
+                                </list>
+                            </field>
                         </page>
-                        <page string="Enrollments">
-                            <field name="enrollment_ids" readonly="1"/>
+                        <page string="Planning" name="planning" invisible="kind == 'autonomous'" groups="training_management.group_training_coordinator"/>
+                        <page string="Preparation" name="preparation"/>
+                        <page string="Contents" name="contents" groups="training_management.group_training_coordinator"/>
+                        <page string="Evaluation and Quality" name="evaluation_quality" groups="training_management.group_training_coordinator"/>
+                        <page string="Sales and Access" name="commercial">
+                            <group name="access">
+                                <group>
+                                    <field name="access_policy"/>
+                                    <field name="access_start" invisible="access_policy != 'fixed'"/>
+                                    <field name="access_end" invisible="access_policy != 'fixed'"/>
+                                    <field name="access_days" invisible="access_policy != 'duration'"/>
+                                    <field name="access_months" invisible="access_policy != 'months'"/>
+                                </group>
+                                <group>
+                                    <field name="reservation_days"/>
+                                </group>
+                            </group>
                         </page>
-                        <page string="History" groups="training_management.group_training_coordinator">
+                        <page string="History" name="history" groups="training_management.group_training_coordinator">
                             <field name="operation_ids" readonly="1">
                                 <list create="0" edit="0" delete="0">
                                     <field name="occurred_at"/>
@@ -98,6 +199,34 @@
             </form>
         </field>
     </record>
+    <!-- Rare actions of the session form, in its Actions menu. -->
+    <record id="action_delivery_change_dates" model="ir.actions.server">
+        <field name="name">Change Dates</field>
+        <field name="model_id" ref="model_training_delivery"/>
+        <field name="binding_model_id" ref="model_training_delivery"/>
+        <field name="binding_view_types">form</field>
+        <field name="group_ids" eval="[(4, ref('training_management.group_training_coordinator'))]"/>
+        <field name="state">code</field>
+        <field name="code">action = records.action_open_dates()</field>
+    </record>
+    <record id="action_delivery_confirm_exception" model="ir.actions.server">
+        <field name="name">Confirm with Exception</field>
+        <field name="model_id" ref="model_training_delivery"/>
+        <field name="binding_model_id" ref="model_training_delivery"/>
+        <field name="binding_view_types">form</field>
+        <field name="group_ids" eval="[(4, ref('training_management.group_training_coordinator'))]"/>
+        <field name="state">code</field>
+        <field name="code">action = records.with_context(reason_action="action_confirm").action_open_reason()</field>
+    </record>
+    <record id="action_delivery_cancel" model="ir.actions.server">
+        <field name="name">Cancel Delivery</field>
+        <field name="model_id" ref="model_training_delivery"/>
+        <field name="binding_model_id" ref="model_training_delivery"/>
+        <field name="binding_view_types">form</field>
+        <field name="group_ids" eval="[(4, ref('training_management.group_training_coordinator'))]"/>
+        <field name="state">code</field>
+        <field name="code">action = records.with_context(reason_action="action_cancel").action_open_reason()</field>
+    </record>
     <record id="view_training_allocation_list" model="ir.ui.view">
         <field name="name">training.seat.allocation.list</field>
         <field name="model">training.seat.allocation</field>
@@ -109,7 +238,7 @@
                 <field name="quantity"/>
                 <field name="unnamed_seats"/>
                 <field name="expires_at"/>
-                <field name="state"/>
+                <field name="state" widget="badge" decoration-info="state == 'reserved'" decoration-success="state == 'confirmed'" decoration-muted="state in ('expired', 'cancelled')"/>
             </list>
         </field>
     </record>
@@ -169,11 +298,11 @@
                 <field name="requested_at"/>
                 <field name="delivery_id"/>
                 <field name="participant_id"/>
-                <field name="allocation_id"/>
-                <field name="state"/>
-                <field name="prerequisites"/>
-                <field name="commercially_authorized"/>
-                <field name="effective_access"/>
+                <field name="allocation_id" optional="hide"/>
+                <field name="prerequisites" optional="show"/>
+                <field name="commercially_authorized" optional="show"/>
+                <field name="effective_access" optional="show"/>
+                <field name="state" widget="badge" decoration-info="state in ('requested', 'waiting', 'reserved')" decoration-success="state in ('confirmed', 'closed')" decoration-muted="state in ('cancelled', 'replaced', 'abandoned', 'postponed')"/>
             </list>
         </field>
     </record>
@@ -214,29 +343,46 @@
                     <field name="state" widget="statusbar"/>
                 </header>
                 <sheet>
-                    <div class="alert alert-info" role="status" groups="training_management.group_training_coordinator" invisible="state != 'confirmed' or effective_access == 'active'">
-                        <p invisible="commercially_authorized">Commercial authorization is required before opening access.</p>
-                        <p invisible="not commercially_authorized or not user_id or access_state != 'unopened'">Commercial authorization is recorded. Open access when the participant is ready.</p>
-                        <p invisible="user_id">Assign an active user account before opening access.</p>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_enrollment_attendance" type="object" class="oe_stat_button" icon="fa-check-square-o" groups="training_management.group_training_coordinator">
+                            <field name="overview_attendance_count" widget="statinfo" string="Attendance"/>
+                        </button>
+                        <button name="action_view_enrollment_evaluations" type="object" class="oe_stat_button" icon="fa-graduation-cap" groups="training_management.group_training_coordinator">
+                            <field name="overview_evaluation_count" widget="statinfo" string="Evaluations"/>
+                        </button>
                     </div>
-                    <group>
-                        <field name="company_id" invisible="1"/>
-                        <field name="delivery_id"/>
-                        <field name="program_id"/>
-                        <field name="participant_id"/>
-                        <field name="user_id"/>
-                        <field name="allocation_id" domain="[('delivery_id', '=', delivery_id)]"/>
-                        <field name="free_reason"/>
-                        <field name="requested_at"/>
-                        <field name="reservation_end"/>
-                        <field name="prerequisites"/>
-                        <field name="commercially_authorized"/>
-                        <field name="access_state"/>
-                        <field name="effective_access"/>
-                        <field name="access_start"/>
-                        <field name="access_end"/>
-                        <field name="successor_id"/>
+                    <div class="alert alert-info" role="status" groups="training_management.group_training_coordinator" invisible="not next_step">
+                        <strong>Next step: </strong><field name="next_step" readonly="1"/>
+                    </div>
+                    <div class="oe_title">
+                        <label for="participant_id"/>
+                        <h1><field name="participant_id"/></h1>
+                    </div>
+                    <group name="main">
+                        <group name="who">
+                            <field name="company_id" invisible="1"/>
+                            <field name="delivery_id"/>
+                            <field name="program_id"/>
+                            <field name="user_id"/>
+                            <field name="allocation_id" domain="[('delivery_id', '=', delivery_id)]"/>
+                            <field name="free_reason"/>
+                            <field name="successor_id" invisible="not successor_id"/>
+                        </group>
+                        <group name="status">
+                            <field name="requested_at"/>
+                            <field name="reservation_end" invisible="not reservation_end"/>
+                            <field name="prerequisites"/>
+                            <field name="commercially_authorized"/>
+                            <field name="access_state"/>
+                            <field name="effective_access"/>
+                            <field name="access_start" string="Access" widget="daterange" options="{'end_date_field': 'access_end'}" readonly="1"/>
+                            <field name="access_end" invisible="1"/>
+                        </group>
                     </group>
+                    <notebook>
+                        <page string="Individual Preparation" name="preparation" groups="training_management.group_training_coordinator"/>
+                        <page string="Learning and Tutoring" name="learning" groups="training_management.group_training_coordinator"/>
+                    </notebook>
                 </sheet>
                 <chatter/>
             </form>
@@ -245,7 +391,7 @@
     <record id="action_training_deliveries" model="ir.actions.act_window">
         <field name="name">Deliveries</field>
         <field name="res_model">training.delivery</field>
-        <field name="view_mode">list,form</field>
+        <field name="view_mode">list,kanban,calendar,form</field>
         <field name="search_view_id" ref="view_training_delivery_search"/>
     </record>
     <record id="action_training_allocations" model="ir.actions.act_window">
@@ -261,6 +407,6 @@
         <field name="search_view_id" ref="view_training_enrollment_search"/>
     </record>
     <menuitem id="menu_training_deliveries" name="Training Sessions" parent="menu_training_organisation" action="action_training_deliveries" groups="training_management.group_training_coordinator" sequence="10"/>
-    <menuitem id="menu_training_allocations" name="Seat Allocations" parent="menu_training_organisation" action="action_training_allocations" groups="training_management.group_training_coordinator" sequence="40"/>
+    <menuitem id="menu_training_allocations" name="Seat Allocations" parent="menu_training_commercial" action="action_training_allocations" groups="training_management.group_training_coordinator" sequence="20"/>
     <menuitem id="menu_training_enrollments" name="Enrollments" parent="menu_training_organisation" action="action_training_enrollments" groups="training_management.group_training_coordinator" sequence="30"/>
 </odoo>

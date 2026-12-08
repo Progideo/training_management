@@ -7,7 +7,7 @@ source commerciale nécessite aussi les droits natifs Ventes correspondants.
 Créer une formation organisée
 -----------------------------
 
-#. Ouvrir :menuselection:`Formations --> Organisation --> Formations organisées`.
+#. Ouvrir :menuselection:`Formations --> Planification --> Sessions`.
 #. Choisir la version validée du programme, la société exploitante et le responsable.
 #. Choisir une réalisation datée ou autonome. Pour une session, renseigner début,
    fin et fuseau de référence ; ne pas créer de dates fictives pour l'autonome.

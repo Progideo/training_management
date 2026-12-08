@@ -219,3 +219,4 @@ rule_course_activity_company,Learning activity templates company,training.course
 access_trainer_reminder_coordinator,Trainer reminder coordinator,training.trainer.reminder,training_management.group_training_coordinator,r,
 access_trainer_reminder_supervisor,Trainer reminder supervisor,training.trainer.reminder,training_management.group_training_supervisor,r,"[('delivery_id.evaluation_supervisor_ids', 'in', user.id)]"
 rule_trainer_reminder_company,Trainer reminder company,training.trainer.reminder,,crud,"[('company_id', 'in', company_ids)] if user.active else [('id', '=', 0)]"
+access_work_queue_user,training.work.queue user,training.work.queue,base.group_user,r,"['|', ('group_ids', '=', False), ('group_ids', 'in', user.all_group_ids.ids)]"

@@ -51,9 +51,7 @@ msgstr ""
 msgid ""
 "Assign a published mock exam. Its authoritative result determines "
 "completion."
-msgstr ""
-"Affectez un examen blanc publié. Son résultat de référence détermine la "
-"réalisation de l’activité."
+msgstr "Affectez un examen blanc publié. Son résultat de référence détermine la réalisation de l’activité."
 
 #. module: training_management_survey
 #: model:ir.model.fields,field_description:training_management_survey.field_training_exam_revise__attempt_id
@@ -143,6 +141,7 @@ msgstr "Le corrigé est disponible uniquement après la remise."
 
 #. module: training_management_survey
 #: model_terms:ir.ui.view,arch_db:training_management_survey.course_exam_form
+#: model:ir.actions.server,name:training_management_survey.action_program_create_exam
 msgid "Create Mock Exam"
 msgstr "Créer un examen blanc"
 
@@ -2192,3 +2191,8 @@ msgstr "favorables ("
 #: model_terms:ir.ui.view,arch_db:training_management_survey.portal_feedback_summary
 msgid "not calculable"
 msgstr "Non calculable"
+
+#. module: training_management_survey
+#: model:ir.ui.menu,name:training_management_survey.shared_exam_menu
+msgid "Shared Mock Exams"
+msgstr "Examens blancs partagés"

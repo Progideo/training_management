@@ -28,8 +28,8 @@
         <field name="model">training.delivery</field>
         <field name="inherit_id" ref="view_training_delivery_form"/>
         <field name="arch" type="xml">
-            <xpath expr="//notebook" position="inside">
-                <page string="Learning and Tutoring" groups="training_management.group_training_coordinator">
+            <xpath expr="//page[@name='contents']" position="inside">
+                <separator string="Learning and Tutoring"/>
                 <group>
                         <field name="learning_tutor_id" options="{'no_create': True}" domain="[('active', '=', True), ('company_ids', 'in', company_id)]"/>
                         <field name="learning_due_days"/>
@@ -58,7 +58,7 @@
                             <field name="not_queued_reason"/>
                         </list>
                     </field>
-            </page>
+            
             </xpath>
         </field>
     </record>
@@ -85,8 +85,8 @@
         <field name="model">training.enrollment</field>
         <field name="inherit_id" ref="view_training_enrollment_form"/>
         <field name="arch" type="xml">
-            <xpath expr="//sheet" position="inside">
-                <group string="Learning and Tutoring" groups="training_management.group_training_coordinator">
+            <xpath expr="//page[@name='learning']" position="inside">
+                <group groups="training_management.group_training_coordinator">
                     <field name="learning_tutor_id" options="{'no_create': True}" domain="[('active', '=', True), ('company_ids', 'in', company_id)]"/>
                     <p>An individual tutor overrides the delivery tutor. Private work is available only to the participant and the assigned tutor.</p>
                 </group>

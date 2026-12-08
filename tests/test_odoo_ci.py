@@ -201,6 +201,24 @@ class Coverage(unittest.TestCase):
                     .replace("== expected_visibility_default(spec)", '== spec["visibility_default"]')
                 )
                 self.assertEqual(preserved, original(name))
+            elif name == "tests/probes/catalogue_upgrade_probe.py":
+                # UX review of 8 December 2026: the course action is named « Formations » in
+                # French. Only this expected label changes; the probe stays byte-for-byte checked.
+                renamed = (
+                    '    assert env.ref("training_management.action_training_courses")'
+                    '.with_context(lang="fr_FR").name == "Formations"\n'
+                )
+                self.assertIn(renamed, path.read_text())
+                self.assertEqual(
+                    path.read_text().replace(
+                        renamed,
+                        "    assert (\n"
+                        '        env.ref("training_management.action_training_courses")'
+                        '.with_context(lang="fr_FR").name == "Formations standards"\n'
+                        "    )\n",
+                    ),
+                    original(name),
+                )
             else:
                 self.assertEqual(path.read_text(), original(name))
         self.assertEqual(len(PLAN["migrations"]), 25)

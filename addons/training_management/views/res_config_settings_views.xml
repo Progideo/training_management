@@ -1,0 +1,26 @@
+<odoo>
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.training</field>
+        <field name="model">res.config.settings</field>
+        <field name="priority" eval="70"/>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="Formations" string="Formations" name="training_management" groups="training_management.group_training_manager">
+                    <block title="Options" name="training_options_container">
+                        <setting id="training_tutoring" help="Tutoring slots that participants book, and reservations included in a training">
+                            <field name="group_training_tutoring"/>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+    <record id="action_training_config_settings" model="ir.actions.act_window">
+        <field name="name">Settings</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="context">{'module': 'training_management'}</field>
+    </record>
+    <menuitem id="menu_training_settings" name="Settings" parent="menu_training_configuration" action="action_training_config_settings" groups="base.group_system" sequence="1"/>
+</odoo>

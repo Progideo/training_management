@@ -829,7 +829,7 @@ msgid ""
 "%(amount).2f %(currency)s · %(count)s payments · S10-1"
 msgstr ""
 "Paiements clients de la société sur la période — non ventilés par "
-"réalisation : %(amount).2f %(currency)s · %(count)s paiements · S10-1"
+"session : %(amount).2f %(currency)s · %(count)s paiements · S10-1"
 
 #. module: training_management_sale
 #. odoo-python
@@ -1171,7 +1171,7 @@ msgid ""
 "this delivery"
 msgstr ""
 "Références de paiements entrants rapprochés : %(count)s ; montants non "
-"ventilés par cette réalisation"
+"ventilés par cette session"
 
 #. module: training_management_sale
 #: model:ir.model.fields.selection,name:training_management_sale.selection__crm_lead__training_delivery_mode__remote
@@ -1344,7 +1344,7 @@ msgid ""
 "%(amount)s %(currency)s · %(count)s payments · S10-1"
 msgstr ""
 "Paiements clients de la société sur la période — non ventilés par "
-"réalisation : %(amount)s %(currency)s · %(count)s paiements · S10-1"
+"session : %(amount)s %(currency)s · %(count)s paiements · S10-1"
 
 #. module: training_management_sale
 #. odoo-python
@@ -1903,7 +1903,7 @@ msgstr "Parcours complet"
 #. module: training_management_sale
 #: model:ir.model.fields,field_description:training_management_sale.field_training_path_sale_usage__delivery_id
 msgid "Delivery"
-msgstr "Réalisation"
+msgstr "Session"
 
 #. module: training_management_sale
 #. odoo-python

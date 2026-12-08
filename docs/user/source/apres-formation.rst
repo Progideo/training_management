@@ -5,7 +5,7 @@ Plans de mise en pratique
 -------------------------
 
 La coordination constate la fin de formation sur une réalisation effectuée,
-avant sa clôture administrative. Dans **Suivi pédagogique → Plans de mise
+avant sa clôture administrative. Dans **Suivi → Plans de mise
 en pratique**, elle crée les objectifs convenus à 30 ou 60 jours : référence
 de prestation, retour du tuteur inclus ou non et politique de conservation approuvée.
 Une action à chaque horizon est possible ; rien n'est créé automatiquement.

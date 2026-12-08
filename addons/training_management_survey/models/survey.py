@@ -190,7 +190,7 @@ class Survey(models.Model):
 
 
 class Question(models.Model):
-    _inherit = "survey.question"
+    _inherit = "survey.question"  # pylint: disable=consider-merging-classes-inherited  # exam questions are separate from evaluation questions
 
     training_program_id = fields.Many2one(related="survey_id.training_program_id")
     training_material_id = fields.Many2one("training.material", ondelete="restrict", string="Revision PDF")

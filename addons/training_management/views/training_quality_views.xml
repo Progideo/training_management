@@ -6,10 +6,10 @@
             <list delete="false" decoration-danger="overdue">
                 <field name="name"/>
                 <field name="delivery_id"/>
-                <field name="responsible_id"/>
-                <field name="due_date"/>
-                <field name="overdue"/>
-                <field name="state"/>
+                <field name="responsible_id" widget="many2one_avatar_user"/>
+                <field name="due_date" widget="remaining_days" invisible="state == 'closed'"/>
+                <field name="overdue" optional="hide"/>
+                <field name="state" widget="badge" decoration-info="state == 'received'" decoration-warning="state == 'processing'" decoration-success="state in ('resolved', 'closed')"/>
             </list>
         </field>
     </record>
@@ -33,42 +33,52 @@
         <field name="arch" type="xml">
             <form delete="false">
                 <header>
-                    <button name="action_start" type="object" string="Start Treatment" invisible="state != 'received'"/>
-                    <button name="action_resolve" type="object" string="Resolve with Reply" invisible="state != 'processing'"/>
-                    <button name="action_close" type="object" string="Close Complaint" invisible="state != 'resolved'"/>
+                    <button name="action_start" type="object" string="Start Treatment" class="btn-primary" invisible="state != 'received'"/>
+                    <button name="action_resolve" type="object" string="Resolve with Reply" class="btn-primary" invisible="state != 'processing'"/>
+                    <button name="action_close" type="object" string="Close Complaint" class="btn-primary" invisible="state != 'resolved'"/>
                     <button name="action_new_improvement" type="object" string="New Improvement"/>
-                    <button name="action_decision" type="object" string="Reopen / Withdraw Access"/>
-                    <button name="action_export_proof" type="object" string="Approved Closure Summary"/>
                     <field name="state" widget="statusbar"/>
                 </header>
                 <sheet>
-                    <group>
-                        <field name="name" readonly="id"/>
-                        <field name="company_id" readonly="id" groups="base.group_multi_company"/>
-                        <field name="delivery_id" readonly="id" options="{'no_open': True}"/>
-                        <field name="quality_id"/>
-                        <field name="responsible_id"/>
-                        <field name="member_ids" widget="many2many_tags"/>
-                        <field name="confidentiality" readonly="id"/>
-                        <field name="due_date"/>
-                        <field name="overdue"/>
-                        <field name="frozen" readonly="not id"/>
-                    </group>
-                    <group>
-                        <field name="enrollment_id" readonly="id" options="{'no_open': True}"/>
-                        <field name="complainant_id" readonly="id"/>
-                        <field name="channel" readonly="id"/>
-                        <field name="portal_visible" readonly="id"/>
-                        <field name="portal_revoked"/>
-                        <field name="received_at"/>
-                        <field name="description" readonly="id"/>
-                        <field name="treatment"/>
-                        <field name="reply"/>
-                        <field name="resolution_reason"/>
-                        <field name="resolved_at"/>
-                        <field name="closed_at"/>
+                    <widget name="web_ribbon" title="Overdue" bg_color="text-bg-danger" invisible="not overdue"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" readonly="id"/></h1>
+                    </div>
+                    <group name="dossier">
+                        <group name="origin">
+                            <field name="company_id" readonly="id" groups="base.group_multi_company"/>
+                            <field name="delivery_id" readonly="id" options="{'no_open': True}"/>
+                            <field name="enrollment_id" readonly="id" options="{'no_open': True}"/>
+                            <field name="complainant_id" readonly="id"/>
+                            <field name="channel" readonly="id"/>
+                            <field name="confidentiality" readonly="id"/>
+                            <field name="portal_visible" readonly="id"/>
+                            <field name="portal_revoked"/>
+                        </group>
+                        <group name="follow_up">
+                            <field name="responsible_id" widget="many2one_avatar_user"/>
+                            <field name="quality_id" widget="many2one_avatar_user"/>
+                            <field name="member_ids" widget="many2many_tags"/>
+                            <field name="received_at"/>
+                            <field name="due_date" widget="remaining_days"/>
+                            <field name="overdue" invisible="1"/>
+                            <field name="resolved_at"/>
+                            <field name="closed_at"/>
+                            <field name="frozen" readonly="not id"/>
+                        </group>
                     </group>
                     <notebook>
+                        <page string="Request" name="request">
+                            <field name="description" readonly="id" nolabel="1"/>
+                        </page>
+                        <page string="Treatment" name="treatment">
+                            <field name="treatment" nolabel="1"/>
+                            <separator string="Reply"/>
+                            <field name="reply" nolabel="1"/>
+                            <separator string="Resolution Reason"/>
+                            <field name="resolution_reason" nolabel="1"/>
+                        </page>
                         <page string="Private Files">
                             <field name="file_ids">
                                 <list delete="false">
@@ -136,10 +146,10 @@
             <list delete="false" decoration-danger="overdue">
                 <field name="name"/>
                 <field name="delivery_id"/>
-                <field name="responsible_id"/>
-                <field name="due_date"/>
-                <field name="overdue"/>
-                <field name="state"/>
+                <field name="responsible_id" widget="many2one_avatar_user"/>
+                <field name="due_date" widget="remaining_days" invisible="state in ('effective', 'ineffective')"/>
+                <field name="overdue" optional="hide"/>
+                <field name="state" widget="badge" decoration-info="state in ('decision', 'planned')" decoration-warning="state == 'checking'" decoration-success="state in ('done', 'effective')" decoration-danger="state == 'ineffective'"/>
             </list>
         </field>
     </record>
@@ -163,43 +173,60 @@
         <field name="arch" type="xml">
             <form delete="false">
                 <header>
-                    <button name="action_plan" type="object" string="Plan Action" invisible="state != 'decision'"/>
-                    <button name="action_implement" type="object" string="Record Implementation" invisible="state != 'planned'"/>
-                    <button name="action_check_effectiveness" type="object" string="Check Effectiveness" invisible="state != 'done'"/>
+                    <button name="action_plan" type="object" string="Plan Action" class="btn-primary" invisible="state != 'decision'"/>
+                    <button name="action_implement" type="object" string="Record Implementation" class="btn-primary" invisible="state != 'planned'"/>
+                    <button name="action_check_effectiveness" type="object" string="Check Effectiveness" class="btn-primary" invisible="state != 'done'"/>
                     <button name="action_decision" type="object" string="Effectiveness Decision / Replan" invisible="state not in ('checking','ineffective')"/>
-                    <button name="action_export_proof" type="object" string="Approved Closure Summary"/>
                     <field name="state" widget="statusbar"/>
                 </header>
                 <sheet>
-                    <group>
-                        <field name="name" readonly="id"/>
-                        <field name="company_id" readonly="id" groups="base.group_multi_company"/>
-                        <field name="delivery_id" readonly="id" options="{'no_open': True}"/>
-                        <field name="quality_id"/>
-                        <field name="responsible_id"/>
-                        <field name="member_ids" widget="many2many_tags"/>
-                        <field name="confidentiality" readonly="id"/>
-                        <field name="due_date"/>
-                        <field name="overdue"/>
-                        <field name="frozen" readonly="not id"/>
-                    </group>
-                    <group>
-                        <field name="origin" readonly="id"/>
-                        <field name="origin_reference" readonly="id"/>
-                        <field name="complaint_id" readonly="id"/>
-                        <field name="campaign_id" readonly="id"/>
-                        <field name="decision"/>
-                        <field name="implementation"/>
-                        <field name="output_reference"/>
-                        <field name="effectiveness_criterion"/>
-                        <field name="verification_plan"/>
-                        <field name="implemented_at"/>
-                        <field name="verification"/>
-                        <field name="follow_up"/>
-                        <field name="verifier_id"/>
-                        <field name="verified_at"/>
+                    <widget name="web_ribbon" title="Overdue" bg_color="text-bg-danger" invisible="not overdue"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" readonly="id"/></h1>
+                    </div>
+                    <group name="dossier">
+                        <group name="origin">
+                            <field name="company_id" readonly="id" groups="base.group_multi_company"/>
+                            <field name="delivery_id" readonly="id" options="{'no_open': True}"/>
+                            <field name="origin" readonly="id"/>
+                            <field name="complaint_id" readonly="id"/>
+                            <field name="campaign_id" readonly="id"/>
+                            <field name="confidentiality" readonly="id"/>
+                        </group>
+                        <group name="follow_up">
+                            <field name="responsible_id" widget="many2one_avatar_user"/>
+                            <field name="quality_id" widget="many2one_avatar_user"/>
+                            <field name="member_ids" widget="many2many_tags"/>
+                            <field name="due_date" widget="remaining_days"/>
+                            <field name="overdue" invisible="1"/>
+                            <field name="implemented_at"/>
+                            <field name="verifier_id"/>
+                            <field name="verified_at"/>
+                            <field name="frozen" readonly="not id"/>
+                        </group>
                     </group>
                     <notebook>
+                        <page string="Origin and Decision" name="decision">
+                            <group>
+                                <field name="origin_reference" readonly="id"/>
+                                <field name="decision"/>
+                            </group>
+                        </page>
+                        <page string="Implementation" name="implementation">
+                            <group>
+                                <field name="implementation"/>
+                                <field name="output_reference"/>
+                            </group>
+                        </page>
+                        <page string="Effectiveness" name="effectiveness">
+                            <group>
+                                <field name="effectiveness_criterion"/>
+                                <field name="verification_plan"/>
+                                <field name="verification"/>
+                                <field name="follow_up"/>
+                            </group>
+                        </page>
                         <page string="Private Files">
                             <field name="file_ids">
                                 <list delete="false">
@@ -276,12 +303,40 @@
         <field name="model">training.delivery</field>
         <field name="inherit_id" ref="view_training_delivery_form"/>
         <field name="arch" type="xml">
-            <xpath expr="//sheet" position="inside">
+            <xpath expr="//page[@name='evaluation_quality']" position="inside">
                 <group string="Confidential Complaint Intake" groups="training_management.group_training_coordinator">
                     <field name="complaint_quality_id"/>
                     <field name="complaint_response_days"/>
                 </group>
             </xpath>
         </field>
+    </record>
+    <!-- Less frequent quality actions, in the Actions menu of their form (8 December 2026). -->
+    <record id="action_complaint_decision" model="ir.actions.server">
+        <field name="name">Reopen / Withdraw Access</field>
+        <field name="model_id" ref="model_training_complaint"/>
+        <field name="binding_model_id" ref="model_training_complaint"/>
+        <field name="binding_view_types">form</field>
+        <field name="group_ids" eval="[(4, ref('training_management.group_training_coordinator')), (4, ref('training_management.group_training_quality'))]"/>
+        <field name="state">code</field>
+        <field name="code">action = records.action_decision()</field>
+    </record>
+    <record id="action_complaint_export_proof" model="ir.actions.server">
+        <field name="name">Approved Closure Summary</field>
+        <field name="model_id" ref="model_training_complaint"/>
+        <field name="binding_model_id" ref="model_training_complaint"/>
+        <field name="binding_view_types">form</field>
+        <field name="group_ids" eval="[(4, ref('training_management.group_training_coordinator')), (4, ref('training_management.group_training_quality'))]"/>
+        <field name="state">code</field>
+        <field name="code">action = records.action_export_proof()</field>
+    </record>
+    <record id="action_improvement_export_proof" model="ir.actions.server">
+        <field name="name">Approved Closure Summary</field>
+        <field name="model_id" ref="model_training_improvement"/>
+        <field name="binding_model_id" ref="model_training_improvement"/>
+        <field name="binding_view_types">form</field>
+        <field name="group_ids" eval="[(4, ref('training_management.group_training_coordinator')), (4, ref('training_management.group_training_quality'))]"/>
+        <field name="state">code</field>
+        <field name="code">action = records.action_export_proof()</field>
     </record>
 </odoo>

@@ -8,7 +8,7 @@ consulter un indicateur ne donne pas le droit de valider ses sources privées.
 Utiliser le tableau de suivi
 ----------------------------
 
-#. Ouvrir :menuselection:`Formations --> Vue d’ensemble` (**Tableau de suivi**) ou l'entrée de
+#. Ouvrir :menuselection:`Formations --> Suivi --> Tableau de suivi` ou l'entrée de
    suivi correspondant à son profil dans le portail.
 #. Choisir réalisation, états, séances et période utiles.
 #. Lire la population retenue et la date de situation.
@@ -88,7 +88,7 @@ Exports et traçabilité
 ----------------------
 
 L'export du tableau porte sur ses colonnes, sans traverser les données privées
-des sources. Il conserve un manifeste de périmètre autorisé. **Historique de mes exports** permet de consulter les traces accessibles à l'utilisateur.
+des sources. Il conserve un manifeste de périmètre autorisé. **Configuration → Technique → Historique de mes exports** permet de consulter les traces accessibles à l'utilisateur.
 Une affectation retirée ferme aussi les anciens liens et exports soumis aux
 droits actuels. Traiter les fichiers déjà téléchargés selon les règles de
 conservation de l'organisme.

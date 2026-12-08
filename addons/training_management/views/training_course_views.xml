@@ -1,7 +1,11 @@
 <odoo>
+    <!-- A single course form: the catalogue one, completed with the programme versions
+         (UX review, 8 December 2026). -->
+    <!-- Former course views, kept inactive so that an update deletes no view. -->
     <record id="view_training_course_list" model="ir.ui.view">
         <field name="name">training.course.list</field>
         <field name="model">training.course</field>
+        <field name="active" eval="False"/>
         <field name="arch" type="xml">
             <list>
                 <field name="name"/>
@@ -14,6 +18,7 @@
         <field name="name">training.course.form</field>
         <field name="priority">5</field>
         <field name="model">training.course</field>
+        <field name="active" eval="False"/>
         <field name="arch" type="xml">
             <form>
                 <sheet>
@@ -38,6 +43,7 @@
     <record id="view_training_course_search" model="ir.ui.view">
         <field name="name">training.course.search</field>
         <field name="model">training.course</field>
+        <field name="active" eval="False"/>
         <field name="arch" type="xml">
             <search>
                 <field name="name"/>
@@ -47,9 +53,32 @@
             </search>
         </field>
     </record>
+    <record id="view_training_course_form_programs" model="ir.ui.view">
+        <field name="name">training.course.form.programs</field>
+        <field name="model">training.course</field>
+        <field name="inherit_id" ref="training_catalog.view_training_course_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[hasclass('oe_title')]" position="before">
+                <div class="oe_button_box" name="button_box">
+                    <button name="action_open_programs" type="object" class="oe_stat_button" icon="fa-files-o" string="Programme Versions"/>
+                </div>
+            </xpath>
+        </field>
+    </record>
     <record id="action_training_courses" model="ir.actions.act_window">
         <field name="name">Standard Courses</field>
         <field name="res_model">training.course</field>
         <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="training_catalog.view_training_course_search"/>
+        <field name="view_ids" eval="[
+            (5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('training_catalog.view_training_course_list')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('training_catalog.view_training_course_form')})
+        ]"/>
+    </record>
+    <!-- With Training Management, the catalogue is reached from Formations › Catalogue:
+         the standalone « Training Catalogue » application is hidden (8 December 2026). -->
+    <record id="training_catalog.menu_catalog_root" model="ir.ui.menu">
+        <field name="active" eval="False"/>
     </record>
 </odoo>

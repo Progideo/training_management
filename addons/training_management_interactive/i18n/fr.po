@@ -58,7 +58,7 @@ msgstr "Activité"
 #: model:ir.model.fields,field_description:training_management_interactive.field_training_elearning_usage__delivery_id
 #: model:ir.model.fields,field_description:training_management_interactive.field_training_elearning_apply__delivery_ids
 msgid "Delivery"
-msgstr "Réalisation"
+msgstr "Session"
 
 #. module: training_management_interactive
 #: model:ir.model.fields,field_description:training_management_interactive.field_training_elearning_invalidate__progress_id
@@ -98,7 +98,7 @@ msgstr "Le résultat est déclaré par le navigateur. Par défaut, une preuve hu
 #. module: training_management_interactive
 #: code:addons/training_management_interactive/wizard/editorial.py:0
 msgid "Select at least one delivery."
-msgstr "Sélectionnez au moins une réalisation."
+msgstr "Sélectionnez au moins une session."
 
 #. module: training_management_interactive
 #: model:res.groups,name:training_management_interactive.group_elearning_author
@@ -148,7 +148,7 @@ msgstr "Utilisez une affectation validée dont la version est disponible."
 #. module: training_management_interactive
 #: code:addons/training_management_interactive/models/assignment.py:0
 msgid "The delivery must use the assigned programme."
-msgstr "La réalisation doit utiliser le programme de l’affectation."
+msgstr "La session doit utiliser le programme de l’affectation."
 
 #. module: training_management_interactive
 #: code:addons/training_management_interactive/models/assignment.py:0
@@ -230,3 +230,9 @@ msgstr "Contenus interactifs de formation"
 #: model:res.groups.privilege,placeholder:training_management_interactive.privilege_training_interactive
 msgid "No"
 msgstr "Non"
+
+#. module: training_management_interactive
+#: model:ir.actions.act_window,name:training_management_interactive.resource_action
+#: model:ir.ui.menu,name:training_management_interactive.resource_menu
+msgid "Interactive Resources"
+msgstr "Ressources interactives"

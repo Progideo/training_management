@@ -8,12 +8,12 @@ Une **formation standard** représente une offre du catalogue. Sa **version de
 programme** décrit les objectifs, prérequis, modalités et contenu applicable.
 Une version validée reste conservée ; une évolution crée une nouvelle version.
 
-Une **formation organisée**, appelée aussi réalisation, met ce programme en
-œuvre pour une session datée ou une offre autonome. Les **séances** sont ses
+Une **session** met ce programme en œuvre, à des dates données ou comme
+offre autonome. Les **séances** sont ses
 créneaux de planning. Une offre autonome n'a pas besoin de séances fictives.
 
 Un **lot de places** réserve une quantité pour un client. Une **inscription**
-identifie une personne dans une réalisation. Un **parcours de formation** relie
+identifie une personne dans une session. Un **parcours de formation** relie
 plusieurs formations : il réutilise les inscriptions existantes, leurs activités
 et leurs droits.
 
