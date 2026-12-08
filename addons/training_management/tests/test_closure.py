@@ -6,6 +6,8 @@ import zipfile
 from unittest.mock import patch
 from uuid import uuid4
 
+from lxml import etree
+
 from odoo import Command, fields
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import Form, HttpCase, new_test_user, tagged
@@ -418,6 +420,40 @@ class TestClosure(ClosureCase):
         self.assertNotIn("criteria", pieces[0])
         self.assertNotIn("score", pieces[0])
         self.assertNotIn("threshold", pieces[0])
+
+    def test_coordinator_opens_dossier_from_enrollment_without_inline_evidence(self):
+        enrollment = self.opened().with_user(self.coordinator)
+        self.assertEqual(enrollment.state, "confirmed")
+        action = enrollment.action_closure()
+        closure = self.env[action["res_model"]].with_user(self.coordinator).with_context(**action["context"])
+        view = self.env.ref("training_management.view_training_closure_form")
+
+        # A model-level readonly flag is not enough when the web form replaces it.
+        arch = etree.fromstring(closure.get_view(view_id=view.id, view_type="form")["arch"])
+        (evidence,) = arch.xpath("//field[@name='evidence_ids']")
+        self.assertEqual(evidence.get("readonly"), "not id or state == 'closed'")
+        self.assertNotEqual(evidence.get("force_save"), "1")
+
+        values = {"enrollment_id": enrollment.id, "quality_id": self.quality.id}
+        for forbidden in ({"evidence_ids": []}, {"state": "closed"}, {"closed_by_id": self.coordinator.id}):
+            with self.subTest(forbidden=tuple(forbidden)), self.assertRaises(AccessError):
+                closure.create({**values, **forbidden})
+        with self.assertRaises(AccessError):
+            closure.with_user(self.quality).create(values)
+
+        form = Form(closure, view=view.id)
+        self.assertEqual(form.enrollment_id, enrollment)
+        form.quality_id = self.quality
+        dossier = form.save()
+        self.assertEqual(dossier.state, "open")
+        self.assertEqual(dossier.quality_id, self.quality)
+        self.assertTrue(dossier.frozen)
+        self.assertFalse(dossier.closed_by_id)
+        self.assertFalse(dossier.closed_at)
+        self.assertFalse(dossier.share_certificates)
+        self.assertFalse(dossier.verify_certificates)
+        self.assertFalse(dossier.evidence_ids)
+        self.assertFalse(self.document(dossier))
 
     def test_dossier_needs_no_retention_policy(self):
         # Retention is configured outside the module (Data Recycle, automated actions).

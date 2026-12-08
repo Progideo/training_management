@@ -98,7 +98,7 @@
                     </group>
                     <notebook>
                         <page string="Evidence">
-                            <field name="evidence_ids" context="{'default_dossier_id': id}" readonly="state == 'closed'"/>
+                            <field name="evidence_ids" context="{'default_dossier_id': id}" readonly="not id or state == 'closed'"/>
                         </page>
                         <page string="Dossier History">
                             <field name="event_ids" readonly="1">
