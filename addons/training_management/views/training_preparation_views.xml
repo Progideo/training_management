@@ -6,8 +6,10 @@
             <form create="0" edit="0" duplicate="0">
                 <header><button name="action_duplicate_session" type="object" string="Duplicate Session" invisible="cancelled"/><button name="action_change" type="object" string="Change Session" invisible="cancelled"/></header>
                 <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
                     <group>
-                        <field name="name"/>
                         <field name="delivery_id"/>
                         <field name="company_id" invisible="1"/>
                         <field name="cancelled"/>
@@ -262,7 +264,7 @@
         <field name="view_mode">list</field>
         <field name="view_id" ref="view_training_unavailability_list"/>
     </record>
-    <menuitem id="menu_training_sessions" name="Sessions" parent="menu_training_organisation" action="action_training_sessions" groups="training_management.group_training_coordinator" sequence="20"/>
+    <menuitem id="menu_training_sessions" name="Session Schedule" parent="menu_training_organisation" action="action_training_sessions" groups="training_management.group_training_coordinator" sequence="20"/>
     <menuitem id="menu_training_rooms" name="Training Rooms" parent="menu_training_configuration" action="action_training_rooms" groups="training_management.group_training_coordinator" sequence="20"/>
     <menuitem id="menu_training_unavailability" name="Resource Unavailability" parent="menu_training_configuration" action="action_training_unavailability" groups="training_management.group_training_coordinator" sequence="30"/>
 </odoo>

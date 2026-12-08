@@ -82,3 +82,4 @@ from . import website_menu
 from . import training_course_activity
 from . import training_trainer_view
 from . import ir_http
+from . import res_config_settings

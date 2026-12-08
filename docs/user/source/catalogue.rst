@@ -7,7 +7,7 @@ Le catalogue pédagogique reste distinct des produits utilisés dans Ventes.
 Créer une formation et sa version
 ---------------------------------
 
-#. Ouvrir :menuselection:`Formations --> Catalogue --> Formations standards`,
+#. Ouvrir :menuselection:`Formations --> Catalogue --> Formations`,
    puis **Nouveau**.
 #. Identifier la formation et sa catégorie. Les catégories se gèrent dans
    :menuselection:`Formations --> Configuration --> Catégories de formation`.
@@ -80,7 +80,7 @@ Préparer un parcours de plusieurs formations
    vers les étapes antérieures et vérifier la durée totale.
 #. Valider pour figer la composition. Une évolution se prépare par duplication
    en brouillon, puis nouvelle validation.
-#. Dans **Rattachements aux parcours**, relier chaque étape à une inscription
+#. Dans **Suivi → Parcours suivis**, relier chaque étape à une inscription
    existante du participant. Documenter et valider toute équivalence de programme.
 
 Un rattachement ne crée pas une nouvelle place ni un nouvel accès. L'équivalence

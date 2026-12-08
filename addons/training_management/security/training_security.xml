@@ -48,4 +48,9 @@
             (4, ref('group_training_publication_moderator')),
         ]"/>
     </record>
+    <!-- Optional feature, enabled from Formations › Configuration › Settings: coordinators
+         see the tutoring menus only while this group is implied (8 December 2026). -->
+    <record id="group_training_tutoring" model="res.groups">
+        <field name="name">Training Management: Tutoring</field>
+    </record>
 </odoo>

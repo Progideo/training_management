@@ -118,7 +118,7 @@ class TestNativeCommercialUI(EnrollmentCase):
             self.assertEqual(action.name, label)
         model = self.env["training.delivery.dates"].with_user(self.coordinator).with_context(lang="fr_FR")
         for name, label in (
-            ("delivery_id", "Réalisation"),
+            ("delivery_id", "Session"),
             ("start_at", "Début"),
             ("end_at", "Fin"),
             ("reason", "Motif"),
@@ -137,11 +137,11 @@ class TestNativeCommercialUI(EnrollmentCase):
             ("training.delivery", {"group_state": "État", "group_program": "Programme", "group_kind": "Type"}),
             (
                 "training.seat.allocation",
-                {"group_delivery": "Réalisation", "group_state": "État", "group_customer": "Client"},
+                {"group_delivery": "Session", "group_state": "État", "group_customer": "Client"},
             ),
             (
                 "training.enrollment",
-                {"group_delivery": "Réalisation", "group_state": "État", "group_allocation": "Lot de places"},
+                {"group_delivery": "Session", "group_state": "État", "group_allocation": "Lot de places"},
             ),
         ):
             search = self.env[model].with_user(self.seller).with_context(lang="fr_FR").get_view(view_type="search")

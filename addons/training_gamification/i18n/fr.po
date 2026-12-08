@@ -21,7 +21,7 @@ msgstr "Une règle attribue un nombre positif de points."
 #. odoo-python
 #: code:addons/training_gamification/models/delivery.py:0
 msgid "A session challenge needs the delivery dates."
-msgstr "Un défi de session nécessite les dates de la réalisation."
+msgstr "Un défi de session nécessite les dates de la session."
 
 #. module: training_gamification
 #. odoo-python
@@ -107,7 +107,7 @@ msgid ""
 "delivery."
 msgstr ""
 "Les coordinateurs peuvent lancer une copie de ce défi brouillon sur une "
-"réalisation de formation."
+"session de formation."
 
 #. module: training_gamification
 #: model:ir.model.fields,field_description:training_gamification.field_training_gamification_rule__date_from
@@ -143,7 +143,7 @@ msgstr "Date de l'événement de formation qui a attribué ou retiré les points
 #: model:ir.model.fields,field_description:training_gamification.field_training_gamification_challenge_launch__delivery_id
 #: model:ir.model.fields,field_description:training_gamification.field_training_gamification_point__delivery_id
 msgid "Delivery"
-msgstr "Réalisation"
+msgstr "Session"
 
 #. module: training_gamification
 #: model:ir.model.fields,field_description:training_gamification.field_gamification_challenge__display_name
@@ -323,7 +323,7 @@ msgstr "Aucun défi en cours."
 #. odoo-python
 #: code:addons/training_gamification/models/delivery.py:0
 msgid "No participant of this delivery has an account."
-msgstr "Aucun participant de cette réalisation n'a de compte."
+msgstr "Aucun participant de cette session n'a de compte."
 
 #. module: training_gamification
 #: model_terms:ir.ui.view,arch_db:training_gamification.portal_training_progress
@@ -491,8 +491,8 @@ msgid ""
 "The challenge is copied for this delivery: participants with an account, "
 "delivery dates, personal visibility only."
 msgstr ""
-"Le défi est copié pour cette réalisation : participants ayant un compte, "
-"dates de la réalisation, visibilité personnelle uniquement."
+"Le défi est copié pour cette session : participants ayant un compte, "
+"dates de la session, visibilité personnelle uniquement."
 
 #. module: training_gamification
 #: model:ir.model.constraint,message:training_gamification.constraint_training_gamification_rule_positive_limit
@@ -529,7 +529,7 @@ msgstr "Formation"
 #: model:ir.model,name:training_gamification.model_training_delivery
 #: model:ir.model.fields,field_description:training_gamification.field_gamification_challenge__training_delivery_id
 msgid "Training Delivery"
-msgstr "Réalisation de formation"
+msgstr "Session de formation"
 
 #. module: training_gamification
 #: model:ir.module.module,shortdesc:base.module_training_gamification

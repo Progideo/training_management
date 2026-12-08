@@ -56,7 +56,7 @@
                 <field name="enrollment_id" options="{'no_open': True}"/>
                 <field name="delivery_id" options="{'no_open': True}"/>
                 <field name="quality_id"/>
-                <field name="state"/>
+                <field name="state" widget="badge" decoration-warning="state == 'open'" decoration-success="state == 'closed'"/>
             </list>
         </field>
     </record>
@@ -145,7 +145,7 @@
         <field name="res_model">training.closure</field>
         <field name="view_mode">list,form</field>
     </record>
-    <menuitem id="menu_training_closure" name="Closure Dossiers" parent="menu_training_quality" action="action_training_closure" groups="training_management.group_training_coordinator,training_management.group_training_quality" sequence="50"/>
+    <menuitem id="menu_training_closure" name="Closure Dossiers" parent="menu_training_pedagogy" action="action_training_closure" groups="training_management.group_training_coordinator,training_management.group_training_quality" sequence="50"/>
     <template id="portal_documents" name="My Training Documents">
         <t t-call="website.layout" additional_title.translate="My training documents">
             <div id="wrap" class="o_training_courses o_training_page o_training_documents_page">

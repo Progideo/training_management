@@ -45,7 +45,7 @@
                 <field name="anonymous"/>
                 <field name="opens_at"/>
                 <field name="due_at"/>
-                <field name="state"/>
+                <field name="state" widget="badge" decoration-info="state == 'draft'" decoration-warning="state == 'open'" decoration-success="state == 'closed'"/>
             </list>
         </field>
     </record>
@@ -63,8 +63,11 @@
             <button name="action_export_proof" type="object" string="Create Closure Evidence" invisible="state != 'closed'" groups="training_management.group_training_coordinator,training_management.group_training_quality"/><field name="state" widget="statusbar"/>
         </header>
                 <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" readonly="state != 'draft'"/></h1>
+                    </div>
                     <group>
-                        <field name="name" readonly="state != 'draft'"/>
                         <field name="feedback_id" readonly="state != 'draft'" options="{'no_open': True}" domain="[('state','=','published')]"/>
                         <field name="delivery_id" readonly="state != 'draft'" options="{'no_open': True}"/>
                         <field name="population" readonly="state != 'draft'"/>

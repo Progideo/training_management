@@ -388,3 +388,8 @@ msgstr ""
 "Présente le format inter-entreprises d’une formation avec formateur même "
 "sans session ni tarif publics : le visiteur voit « Sur devis » et peut "
 "s’abonner aux alertes de nouvelles dates."
+
+#. module: training_catalog
+#: model_terms:ir.ui.view,arch_db:training_catalog.view_training_course_form
+msgid "e.g. API Testing with Postman"
+msgstr "ex. Tests d’API avec Postman"

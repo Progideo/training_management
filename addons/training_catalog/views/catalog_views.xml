@@ -23,9 +23,12 @@
                     <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
                     <widget name="web_ribbon" title="Published" bg_color="text-bg-success" invisible="not active or not public_catalogue"/>
                     <field name="active" invisible="1"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. API Testing with Postman"/></h1>
+                    </div>
                     <group>
                         <group>
-                            <field name="name"/>
                             <field name="category_id"/>
                             <field name="company_id" groups="base.group_multi_company"/>
                         </group>

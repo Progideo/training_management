@@ -53,7 +53,7 @@ msgid ""
 "completion."
 msgstr ""
 "Affectez un examen blanc publié. Son résultat de référence détermine la "
-"réalisation de l’activité."
+"session de l’activité."
 
 #. module: training_management_survey
 #: model:ir.model.fields,field_description:training_management_survey.field_training_exam_revise__attempt_id
@@ -2192,3 +2192,8 @@ msgstr "favorables ("
 #: model_terms:ir.ui.view,arch_db:training_management_survey.portal_feedback_summary
 msgid "not calculable"
 msgstr "Non calculable"
+
+#. module: training_management_survey
+#: model:ir.ui.menu,name:training_management_survey.shared_exam_menu
+msgid "Shared Mock Exams"
+msgstr "Examens blancs partagés"

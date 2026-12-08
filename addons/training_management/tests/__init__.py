@@ -56,3 +56,4 @@ from . import test_courses_page
 from . import test_course_activities
 from . import test_roles
 from . import test_historical_delivery
+from . import test_admin_menus

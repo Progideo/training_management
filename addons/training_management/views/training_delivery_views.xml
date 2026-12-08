@@ -3,16 +3,19 @@
         <field name="name">training.delivery.list</field>
         <field name="model">training.delivery</field>
         <field name="arch" type="xml">
-            <list>
-                <field name="reference"/>
+            <list default_order="start_at desc, id desc" decoration-muted="state == 'cancelled'">
+                <field name="reference" optional="show"/>
                 <field name="name"/>
-                <field name="company_id" groups="base.group_multi_company"/>
-                <field name="program_id"/>
-                <field name="kind"/>
-                <field name="state"/>
-                <field name="capacity"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="program_id" optional="show"/>
+                <field name="kind" optional="hide"/>
+                <field name="start_at"/>
+                <field name="end_at" optional="show"/>
+                <field name="responsible_id" widget="many2one_avatar_user" optional="show"/>
                 <field name="occupied_seats"/>
-                <field name="below_threshold"/>
+                <field name="capacity"/>
+                <field name="below_threshold" optional="hide"/>
+                <field name="state" widget="badge" decoration-info="state == 'preparation'" decoration-primary="state == 'confirmed'" decoration-warning="state == 'ongoing'" decoration-success="state in ('delivered', 'closed')"/>
             </list>
         </field>
     </record>
@@ -51,10 +54,13 @@
                     <field name="state" widget="statusbar"/>
                 </header>
                 <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. API Testing — Casablanca — March"/></h1>
+                        <field name="reference" class="text-muted"/>
+                    </div>
                     <group>
-                        <field name="reference"/>
                         <field name="external_reference"/>
-                        <field name="name"/>
                         <field name="company_id" groups="base.group_multi_company"/>
                         <field name="program_id" domain="[('state', 'in', ('validated', 'published', 'retired'))]"/>
                         <field name="kind"/>
@@ -109,7 +115,7 @@
                 <field name="quantity"/>
                 <field name="unnamed_seats"/>
                 <field name="expires_at"/>
-                <field name="state"/>
+                <field name="state" widget="badge" decoration-info="state == 'reserved'" decoration-success="state == 'confirmed'" decoration-muted="state in ('expired', 'cancelled')"/>
             </list>
         </field>
     </record>
@@ -169,11 +175,11 @@
                 <field name="requested_at"/>
                 <field name="delivery_id"/>
                 <field name="participant_id"/>
-                <field name="allocation_id"/>
-                <field name="state"/>
-                <field name="prerequisites"/>
-                <field name="commercially_authorized"/>
-                <field name="effective_access"/>
+                <field name="allocation_id" optional="hide"/>
+                <field name="prerequisites" optional="show"/>
+                <field name="commercially_authorized" optional="show"/>
+                <field name="effective_access" optional="show"/>
+                <field name="state" widget="badge" decoration-info="state in ('requested', 'waiting', 'reserved')" decoration-success="state in ('confirmed', 'closed')" decoration-muted="state in ('cancelled', 'replaced', 'abandoned', 'postponed')"/>
             </list>
         </field>
     </record>
@@ -261,6 +267,6 @@
         <field name="search_view_id" ref="view_training_enrollment_search"/>
     </record>
     <menuitem id="menu_training_deliveries" name="Training Sessions" parent="menu_training_organisation" action="action_training_deliveries" groups="training_management.group_training_coordinator" sequence="10"/>
-    <menuitem id="menu_training_allocations" name="Seat Allocations" parent="menu_training_organisation" action="action_training_allocations" groups="training_management.group_training_coordinator" sequence="40"/>
+    <menuitem id="menu_training_allocations" name="Seat Allocations" parent="menu_training_commercial" action="action_training_allocations" groups="training_management.group_training_coordinator" sequence="20"/>
     <menuitem id="menu_training_enrollments" name="Enrollments" parent="menu_training_organisation" action="action_training_enrollments" groups="training_management.group_training_coordinator" sequence="30"/>
 </odoo>

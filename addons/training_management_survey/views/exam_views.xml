@@ -68,7 +68,8 @@
         <field name="domain">[('training_program_id', '!=', False), ('training_evaluation_id', '=', False)]</field>
         <field name="context">{'training_exam_editor': True}</field>
     </record>
-    <menuitem id="exam_menu" name="Mock Exams" parent="training_management.menu_training_configuration" action="exam_action" sequence="60" groups="training_management.group_training_coordinator"/>
+    <menuitem id="exam_menu" name="Mock Exams" parent="training_management.menu_training_catalogue" action="exam_action" sequence="40" groups="training_management.group_training_coordinator"/>
+    <menuitem id="shared_exam_menu" name="Shared Mock Exams" parent="training_management.menu_training_catalogue" action="training_mock_exam.exam_action" sequence="41" groups="training_mock_exam.group_mock_exam_author,training_management.group_training_coordinator"/>
     <record id="course_exam_form" model="ir.ui.view">
         <field name="name">training.program.exam</field>
         <field name="model">training.program.version</field>

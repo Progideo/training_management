@@ -7,7 +7,7 @@ habilitation explicite. Être rattaché au contact d'une entreprise ne suffit pa
 Donner une habilitation au représentant
 ---------------------------------------
 
-Le coordinateur ouvre **Habilitations du portail entreprise** dans Organisation.
+Le coordinateur ouvre **Habilitations du portail entreprise** dans Commercial.
 Il choisit le compte existant, la société exploitante, l'entité commerciale
 cliente et les lots autorisés, puis confirme. Une habilitation confirmée ne
 change plus de périmètre : la révoquer et la remplacer pour modifier les lots.

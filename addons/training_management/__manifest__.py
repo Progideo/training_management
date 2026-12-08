@@ -2,7 +2,7 @@
 {
     "name": "Training Management",
     "summary": "Standard training catalogue and controlled programme versions",
-    "version": "20.0.3.15.2",
+    "version": "20.0.3.16.0",
     "category": "Services/Training",
     "author": "Training Management contributors",
     "website": "https://github.com/Progideo/training_management",
@@ -11,6 +11,7 @@
     "data": [
         "security/training_security.xml",
         "security/ir.access.csv",
+        "data/training_feature_defaults.xml",
         "views/training_notification_settings.xml",
         "wizard/training_program_new_version_views.xml",
         "views/training_category_views.xml",
@@ -18,6 +19,7 @@
         "views/training_program_views.xml",
         "report/programme_pdf.xml",
         "views/training_menus.xml",
+        "views/res_config_settings_views.xml",
         "views/training_path_views.xml",
         "views/training_delivery_views.xml",
         "wizard/training_enrollment_operation_views.xml",

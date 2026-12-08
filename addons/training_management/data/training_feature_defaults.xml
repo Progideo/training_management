@@ -1,0 +1,10 @@
+<odoo>
+    <!-- Optional features start enabled on a new database, as before they could be switched off.
+         Loaded once: afterwards Formations › Configuration › Settings decides. -->
+    <data noupdate="1">
+        <function model="res.groups" name="write">
+            <value eval="[ref('training_management.group_training_coordinator')]"/>
+            <value eval="{'implied_ids': [(4, ref('training_management.group_training_tutoring'))]}"/>
+        </function>
+    </data>
+</odoo>
