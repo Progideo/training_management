@@ -7,7 +7,7 @@ dossiers. Le groupe qualité seul ne donne pas lecture de tous les contenus sens
 Déposer une réclamation comme participant
 -----------------------------------------
 
-La coordination configure sur la réalisation le référent, la conservation
+La coordination configure sur la session le référent, la conservation
 approuvée et le délai cible de réponse. Le module ne présume aucun délai légal.
 
 #. Ouvrir **Mon compte → Mes réclamations confidentielles**.
@@ -25,7 +25,7 @@ Traiter une réclamation
 -----------------------
 
 #. Ouvrir :menuselection:`Formations --> Qualité --> Réclamations`.
-#. Vérifier texte d'origine, auteur, canal, réalisation/inscription, responsable,
+#. Vérifier texte d'origine, auteur, canal, session/inscription, responsable,
    échéance et conservation. Définir les membres autorisés au dossier.
 #. Passer de **Reçue** à **En traitement** ; consigner le traitement interne.
 #. Pour résoudre, rédiger la réponse et documenter le traitement, l'action liée
@@ -53,13 +53,13 @@ Conduire une action d'amélioration
 **Réaliser une action ne prouve pas son efficacité.** Les listes et le filtre
 **En retard** aident à suivre les échéances. Une synthèse approuvée destinée à
 S08 reste une décision explicite, minimale et sensible, vers un dossier ouvert
-de la même réalisation ; elle ne copie pas automatiquement la réclamation intégrale.
+de la même session ; elle ne copie pas automatiquement la réclamation intégrale.
 
 Suivre intervenants, sous-traitance et veille
 ---------------------------------------------
 
 Dans **Intervenants, sous-traitance et veille**, créer le type de dossier utile,
-son référent, sa politique approuvée et ses membres autorisés.
+son référent et ses membres autorisés.
 
 * **Intervenant :** réutiliser le contact Odoo et déposer les justificatifs avec
   source, compétence/périmètre et période de validité. Les versions originales restent conservées.
@@ -80,10 +80,9 @@ les mutations ; le référent peut le lever ou modifier les accès avec traçabi
 Conservation et accessibilité
 -----------------------------
 
-Approuver des politiques adaptées aux catégories réellement collectées.
-Une échéance de conservation ne déclenche aucune suppression automatique.
-Toute demande de suppression exige une instruction humaine, avec examen des
-gels, obligations et liens historiques. Un retrait public ou d'accès n'est pas une suppression.
+Les durées de conservation sont configurées par l'administrateur (voir
+:doc:`administration`). Avant toute suppression, vérifier les gels, les
+obligations et les liens historiques. Un retrait public ou d'accès n'est pas une suppression.
 
 Les **Contrôles d'accessibilité PDF** permettent au référent déjà habilité au
 fichier de consigner ordre de lecture, alternatives, contraste, navigation et

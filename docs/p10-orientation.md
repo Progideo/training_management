@@ -80,7 +80,7 @@ historiques ordinaires restent inchangés.
 
 ## Recette courte
 
-1. Dans Formations → Diagnostics d’orientation, créer deux questions textuelles à
+1. Dans Formations → Catalogue → Diagnostics d’orientation, créer deux questions textuelles à
    choix unique et un contact public. Cliquer « Définir les recommandations »,
    puis ajouter une règle vers un niveau avec explication. Publier ; vérifier le lien depuis le catalogue, sans obligation de compte.
 2. Répondre complètement : lire la cible, l’explication et les critères.

@@ -2,7 +2,7 @@ Training Management
 ===================
 
 Training Management gère le cycle d'une formation dans Odoo : catalogue,
-demande commerciale, réalisation, inscriptions, apprentissage, présences,
+demande commerciale, session, inscriptions, apprentissage, présences,
 évaluations, attestations et qualité. Ce manuel explique les actions quotidiennes
 et les décisions à prendre pour chaque profil.
 

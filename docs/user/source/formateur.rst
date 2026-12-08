@@ -19,7 +19,7 @@ Préparer une séance
 #. Vérifier programme, dates, fuseau, modalité, salle et lien distant.
 #. Consulter les participants confirmés, la synthèse de positionnement et
    les seules consignes utiles à l'animation.
-#. Télécharger les supports communs de la réalisation et préparer l'animation.
+#. Télécharger les supports communs de la session et préparer l'animation.
 
 Une réaffectation retire l'accès aux anciennes séances et ressources.
 Les aménagements confidentiels ne deviennent pas intégralement visibles parce
@@ -60,7 +60,7 @@ Accompagner les travaux
 #. Vérifier le message de confirmation et la progression courante.
 
 La seule affectation à une séance ne donne pas tous les droits de tutorat.
-Un tuteur individuel remplace celui de la réalisation. Pour un projet pratique,
+Un tuteur individuel remplace celui de la session. Pour un projet pratique,
 la mission courante, l'affectation et l'habilitation **Projet pratique** sont
 toutes requises. L'auto-évaluation de son propre projet est refusée, même avec
 plusieurs rôles. Une ancienne page doit être rechargée si une nouvelle remise a été déposée.
@@ -69,7 +69,7 @@ plusieurs rôles. Une ancienne page doit être rechargée si une nouvelle remise
 ------------------
 
 Une évaluation de formation exige une habilitation distincte, accordée par
-la qualité pour une finalité, une réalisation et une période. Le rôle de
+la qualité pour une finalité, une session et une période. Le rôle de
 formateur, coordinateur ou superviseur ne suffit pas à lui seul.
 Lire :doc:`evaluations` avant de valider un résultat ou une source observée.
 

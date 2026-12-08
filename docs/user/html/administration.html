@@ -87,7 +87,7 @@
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="organisation.html">Organiser les sessions et les inscriptions</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="organisation.html#creer-une-formation-organisee">Créer une formation organisée</a></li>
+<li class="toctree-l2"><a class="reference internal" href="organisation.html#creer-une-session">Créer une session</a></li>
 <li class="toctree-l2"><a class="reference internal" href="organisation.html#planifier-les-seances-et-preparer-les-personnes">Planifier les séances et préparer les personnes</a></li>
 <li class="toctree-l2"><a class="reference internal" href="organisation.html#reserver-et-confirmer-des-places">Réserver et confirmer des places</a></li>
 <li class="toctree-l2"><a class="reference internal" href="organisation.html#autoriser-et-ouvrir-l-acces-pedagogique">Autoriser et ouvrir l’accès pédagogique</a></li>
@@ -306,7 +306,7 @@ utilisateur ; ne pas conserver de mots de passe dans les documents du module.</p
 <td><p>Rôle qualité, complété par les affectations propres aux dossiers ; aucun pouvoir global de coordination.</p></td>
 </tr>
 <tr class="row-even"><td><p>Superviseur de formation</p></td>
-<td><p>Consultation des réalisations affectées ; aucune validation pédagogique ou qualité par le seul rôle.</p></td>
+<td><p>Consultation des sessions affectées ; aucune validation pédagogique ou qualité par le seul rôle.</p></td>
 </tr>
 <tr class="row-odd"><td><p>Modérateur des publications de formation</p></td>
 <td><p>Décisions de publication des avis et cas clients dans son périmètre.</p></td>
@@ -330,32 +330,24 @@ accès aux examens de formation.</p>
 <p>Lors d’un départ ou changement de fonction, retirer les affectations et
 habilitations concernées, puis contrôler les anciens liens. Archiver le compte
 si la personne ne doit plus utiliser Odoo. Les historiques et documents émis
-restent conservés selon leur politique.</p>
-<figure class="align-default" id="id2">
-<a class="reference internal image-reference" href="_images/politique-conservation.jpg"><img alt="Politique de conservation avec finalité, responsable, durée, règles d'archivage et approbation." src="_images/politique-conservation.jpg" style="width: 100%;" />
-</a>
-<figcaption>
-<p><span class="caption-text">Exemple synthétique de politique approuvée : les 90 jours affichés sont une
-donnée de démonstration et ne constituent pas une recommandation de durée.</span><a class="headerlink" href="#id2" title="Lien vers cette image"></a></p>
-</figcaption>
-</figure>
+restent conservés.</p>
 </section>
 <section id="parametrer-conservation-et-notifications">
 <h2>Paramétrer conservation et notifications<a class="headerlink" href="#parametrer-conservation-et-notifications" title="Lien vers cette rubrique"></a></h2>
 <ol class="arabic simple">
-<li><p>Faire approuver par la qualité les <strong>Politiques de conservation</strong> : finalité,
-responsable, durée, archivage, traitement des suppressions et gels éventuels.</p></li>
-<li><p>Associer la politique adaptée aux dossiers, projets, actions ou collectes
-qui l’exigent. Une politique fictive de recette ne vaut pas approbation métier.</p></li>
+<li><p>Le module ne fixe aucune durée de conservation. Un administrateur configure
+les durées de l’organisme avec Data Recycle ou des actions automatisées,
+comme dans Odoo standard. Les preuves restent par défaut ; un dossier terminé
+se supprime par l’administrateur ou par une règle, sauf gel actif.</p></li>
 <li><p>Régler les paramètres de notification de la société, les échéances et les
-intervalles utiles. Pour les alertes de dates, sélectionner une politique approuvée.</p></li>
+intervalles utiles.</p></li>
 <li><p>Contrôler modèles, destinataires et file de courriels sur un environnement de
-recette. La configuration d’une politique n’active pas le transport des courriels.</p></li>
+recette. Ce paramétrage n’active pas le transport des courriels.</p></li>
 <li><p>Faire activer le transport réel selon les procédures d’exploitation de l’organisme.</p></li>
 </ol>
 <p>Les notifications pédagogiques sont individuelles, génériques et conduisent à
 un espace authentifié. Ne pas placer des résultats, corrigés, preuves ou pièces
-sensibles dans le contenu des courriels ou le chatter général d’une réalisation.
+sensibles dans le contenu des courriels ou le chatter général d’une session.
 Une erreur de courriel ne signifie pas que l’opération métier a échoué.</p>
 <div class="admonition important">
 <p class="admonition-title">Important</p>

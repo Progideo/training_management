@@ -16,7 +16,7 @@ Préparer une évaluation de formation
    **Barème (points)** de chaque question ouverte ; 0 signifie qu'elle n'est pas notée.
 #. Affecter la version publiée à l'inscription avec ouverture et échéance.
 #. Affecter les missions pédagogiques, superviseurs et responsable qualité des évaluations.
-#. Faire habiliter l'évaluateur par cette qualité : finalité, réalisation et période.
+#. Faire habiliter l'évaluateur par cette qualité : finalité, session et période.
 
 Une version publiée ne se modifie plus. Une nouvelle version permet de changer
 les critères ou questions sans réécrire les anciens résultats. Le positionnement
@@ -52,7 +52,7 @@ pas remettre une tentative réouverte.
 
 Les réponses détaillées ne sont pas ouvertes à la coordination ou à l'employeur
 par le seul rôle. Le superviseur voit les affectations et résultats de ses
-réalisations, sans réponses ni décisions privées. Valider exige toujours la
+sessions, sans réponses ni décisions privées. Valider exige toujours la
 mission courante et l'habilitation adéquate, même en cumul de rôles.
 
 Préparer une campagne de retours
@@ -60,7 +60,7 @@ Préparer une campagne de retours
 
 #. Préparer une version de questionnaire de retours avec son public, ses questions
    et les éventuelles questions indicatrices, puis la publier.
-#. Créer la campagne sur la réalisation : population, période, conservation
+#. Créer la campagne sur la session : population, période, conservation
    approuvée et mode nominatif ou anonyme.
 #. Contrôler les invitations avant ouverture et l'éligibilité des destinataires.
 #. Ouvrir, inviter et suivre la file de notifications ; relancer selon la règle du mode choisi.

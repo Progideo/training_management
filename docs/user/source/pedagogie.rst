@@ -8,7 +8,7 @@ Préparer des supports privés
 ----------------------------
 
 #. Depuis la version de programme, ajouter les PDF communs et leurs libellés.
-#. Préparer la réalisation : elle reprend les références communes applicables,
+#. Préparer la session : elle reprend les références communes applicables,
    sans recopier les fichiers. Ajouter les compléments propres au groupe.
 #. Vérifier titres, ordre, contenu, accessibilité et version avant diffusion.
 #. Ouvrir ou programmer les accès des inscriptions selon le circuit d'organisation.
@@ -16,24 +16,24 @@ Préparer des supports privés
    ne pas écraser le fichier initial. Retirer un support si sa diffusion doit cesser.
 
 L'ouverture, y compris programmée, gèle les versions affectées. La disponibilité
-à un formateur affecté sur une réalisation confirmée les gèle aussi. Une nouvelle
+à un formateur affecté sur une session confirmée les gèle aussi. Une nouvelle
 version commune ne remplace pas automatiquement les références déjà préparées :
-le coordinateur choisit son application aux réalisations concernées.
+le coordinateur choisit son application aux sessions concernées.
 
 .. important::
    Conservation et accès sont distincts. Un fichier peut être conservé sans
    être encore téléchargeable par l'apprenant. Ne pas déposer les supports,
-   travaux ou échanges privés dans le chatter général de la réalisation.
+   travaux ou échanges privés dans le chatter général de la session.
 
 Définir les activités et leurs critères
 ---------------------------------------
 
-#. Sur la réalisation, ouvrir **Activités et accompagnement**.
+#. Sur la session, ouvrir l'onglet **Contenus**, section **Activités et accompagnement**.
 #. Définir l'intitulé, la consigne, le caractère obligatoire ou facultatif et les préalables.
 #. Choisir le critère : déclaration prévue par l'activité, remise, validation
    du tuteur ou évaluation avec seuil selon le besoin.
-#. Affecter un tuteur existant sur la réalisation ou sur une inscription.
-   Le tuteur individuel remplace celui de la réalisation.
+#. Affecter un tuteur existant sur la session ou sur une inscription.
+   Le tuteur individuel remplace celui de la session.
 #. Renseigner les échéances et relances utiles ; vérifier les conditions dans le portail.
 
 Les préalables doivent rester cohérents et sans cycle. La progression n'est
@@ -57,7 +57,7 @@ Concevoir un projet pratique avec grille
 #. Sur une activité, choisir cette grille, le critère **Validation du tuteur**,
    le livrable attendu, la référence de prestation et une conservation approuvée.
 #. Affecter le tuteur et sa mission pédagogique. Faire attribuer par la qualité
-   l'habilitation **Projet pratique**, pour la réalisation et la période nécessaires.
+   l'habilitation **Projet pratique**, pour la session et la période nécessaires.
 #. Vérifier le dépôt participant puis le formulaire d'évaluation sous la dernière remise.
 
 L'évaluateur choisit un niveau pour chaque critère, motive son retour et demande
@@ -73,7 +73,7 @@ remplace pas l'évaluation d'acquis notée exigée pour une attestation de réus
 Suivre les étapes d'un parcours
 -------------------------------
 
-Relier les étapes aux inscriptions existantes via **Rattachements aux parcours**.
+Relier les étapes aux inscriptions existantes via **Suivi → Parcours suivis**.
 Une même inscription peut servir à plusieurs parcours sans multiplier places,
 travaux ou progression. Les contraintes de ces parcours se cumulent.
 

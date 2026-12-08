@@ -4,13 +4,13 @@ Accompagner après la formation et publier un avis
 Plans de mise en pratique
 -------------------------
 
-La coordination constate la fin de formation sur une réalisation effectuée,
+La coordination constate la fin de formation sur une session réalisée,
 avant sa clôture administrative. Dans **Suivi → Plans de mise
 en pratique**, elle crée les objectifs convenus à 30 ou 60 jours : référence
-de prestation, retour du tuteur inclus ou non et politique de conservation approuvée.
+de prestation et retour du tuteur inclus ou non.
 Une action à chaque horizon est possible ; rien n'est créé automatiquement.
 
-L'échéance utilise la date civile de fin constatée et le fuseau de la réalisation.
+L'échéance utilise la date civile de fin constatée et le fuseau de la session.
 La définition est conservée : pour corriger une action, la fermer puis la remplacer.
 
 #. Le participant ouvre **Mes plans de mise en pratique** depuis son portail.

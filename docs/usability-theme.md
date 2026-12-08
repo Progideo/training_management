@@ -19,8 +19,8 @@ Références : UX01, ESP01, PRE01–03, SEC01 et PIL01 de la spécification ;
 - Les commandes d’examen se réorganisent sur mobile. Les erreurs ciblent le
   formulaire concerné et les dates affichées nomment le fuseau utilisateur.
   Une échéance locale ambiguë lors d’un changement d’heure est refusée.
-- La vue d’ensemble interne ouvre le suivi des missions affectées, ou le catalogue
-  pour les profils de lecture/commerciaux sans mission pédagogique. Les opérations
+- Le tableau de bord interne présente les files « à traiter » du rôle ; le tableau
+  de suivi des missions affectées est dans Suivi. Les opérations
   secondaires d’inscription utilisent le menu Actions natif ; les confirmations,
   autorisations commerciales et ouvertures d’accès restent séparées.
 - La qualité retrouve les preuves en premier et la clôture dans Qualité. Les

@@ -5,7 +5,7 @@ Références : [#19](https://github.com/Progideo/training_management/issues/19),
 
 ## Parcours
 
-1. Dans Formations → Versions des retours, choisir programme, finalité immédiate,
+1. Dans Formations → Configuration → Modèles de questionnaires, choisir programme, finalité immédiate,
    différée, formateur ou commanditaire, version, critères et mode nominatif/anonyme.
    Créer le questionnaire dans l’éditeur Survey natif. Choix fixes et texte sont
    acceptés ; coordonnées, pseudonyme et questions conditionnelles sont exclus.

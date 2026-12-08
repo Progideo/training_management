@@ -5,7 +5,7 @@ NOT01, PIL01, UX01 et [contrat S09](s09-evaluations-quality.md#contrat-des-état
 
 ## Règles
 
-**Formations → Tableau de suivi** présente une ligne par inscription, sans jointure
+**Formations → Suivi → Tableau de suivi** présente une ligne par inscription, sans jointure
 multiplicative. Tous les états sont retrouvables, y compris annulations et abandons.
 La fiche et la synthèse par réalisation réutilisent les sources S07–S09 ; un lien
 portail donne la même consultation aux formateurs externes affectés. Un superviseur
