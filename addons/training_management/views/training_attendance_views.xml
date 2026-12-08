@@ -7,9 +7,9 @@
                 <field name="session_id"/>
                 <field name="enrollment_id"/>
                 <field name="period_label"/>
-                <field name="state"/>
-                <field name="minutes"/>
-                <field name="late_minutes"/>
+                <field name="state" widget="badge" decoration-warning="state == 'pending'" decoration-danger="state == 'anomaly'" decoration-success="state == 'validated'" decoration-muted="state == 'invalidated'"/>
+                <field name="minutes" widget="integer"/>
+                <field name="late_minutes" widget="integer"/>
                 <field name="absent"/>
             </list>
         </field>
@@ -25,8 +25,8 @@
                         <field name="enrollment_id"/>
                         <field name="period_label"/>
                         <field name="state"/>
-                        <field name="minutes"/>
-                        <field name="late_minutes"/>
+                        <field name="minutes" widget="integer"/>
+                        <field name="late_minutes" widget="integer"/>
                         <field name="absent"/>
                     </group>
                     <field name="event_ids">

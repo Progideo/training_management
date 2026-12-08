@@ -85,3 +85,5 @@ from . import ir_http
 from . import res_config_settings
 from . import training_delivery_overview
 from . import training_work_queue
+from . import training_enrollment_overview
+from . import training_program_overview

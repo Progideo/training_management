@@ -3384,6 +3384,7 @@ msgstr "L’historique ne peut pas être modifié."
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.view_training_enrollment_positioning
+#: model_terms:ir.ui.view,arch_db:training_management.view_training_enrollment_form
 msgid "Individual Preparation"
 msgstr "Préparation individuelle"
 
@@ -3730,7 +3731,7 @@ msgstr "Les horaires calculés et l’état de séance sont gérés par le serve
 #: model:ir.actions.act_window,name:training_management.action_training_sessions
 #: model_terms:ir.ui.view,arch_db:training_management.view_training_delivery_preparation
 #: model_terms:ir.ui.view,arch_db:training_management.view_training_session_calendar
-#: model_terms:ir.ui.view,arch_db:training_management.view_training_delivery_calendar
+#: model:ir.model.fields,field_description:training_management.field_training_program_version__overview_delivery_count
 msgid "Sessions"
 msgstr "Séances"
 
@@ -4650,9 +4651,13 @@ msgid "Previous"
 msgstr "Version précédente"
 
 #. module: training_management
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:training_management.portal_materials
 #: model_terms:ir.ui.view,arch_db:training_management.view_training_delivery_materials
 #: model_terms:ir.ui.view,arch_db:training_management.view_training_program_materials
+#: code:addons/training_management/models/training_program_overview.py:0
+#: model:ir.model.fields,field_description:training_management.field_training_program_version__overview_material_count
+#: model_terms:ir.ui.view,arch_db:training_management.view_training_program_form
 msgid "Private PDFs"
 msgstr "Supports PDF privés"
 
@@ -5026,9 +5031,7 @@ msgstr "Seuil d’évaluation (S06)"
 msgid ""
 "Evaluation completion awaits an authoritative result from the S06 exams "
 "integration."
-msgstr ""
-"La session attend un résultat de référence fourni par l’intégration des "
-"examens S06."
+msgstr "La réalisation attend un résultat de référence fourni par l’intégration des examens S06."
 
 #. module: training_management
 #: model:ir.model.fields,field_description:training_management.field_training_practice_notice__event_key
@@ -5156,6 +5159,7 @@ msgstr "Activités pédagogiques"
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.view_delivery_learning
 #: model_terms:ir.ui.view,arch_db:training_management.view_enrollment_learning
+#: model_terms:ir.ui.view,arch_db:training_management.view_training_enrollment_form
 msgid "Learning and Tutoring"
 msgstr "Activités et accompagnement"
 
@@ -5379,9 +5383,7 @@ msgstr "Langue du destinataire"
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.view_learning_activity_form
 msgid "Recorded work preserves this activity and its completion criterion."
-msgstr ""
-"Les travaux enregistrés conservent cette activité et son critère de "
-"session."
+msgstr "Les travaux enregistrés conservent cette activité et son critère de réalisation."
 
 #. module: training_management
 #. odoo-python
@@ -5687,6 +5689,7 @@ msgid "Arrival (minutes after start)"
 msgstr "Arrivée (minutes après le début)"
 
 #. module: training_management
+#. odoo-python
 #: model:ir.model.fields,field_description:training_management.field_training_attendance_event__attendance_id
 #: model:ir.model.fields,field_description:training_management.field_training_session__attendance_ids
 #: model_terms:ir.ui.view,arch_db:training_management.view_session_attendance
@@ -5703,6 +5706,8 @@ msgstr "Arrivée (minutes après le début)"
 #: model_terms:ir.ui.view,arch_db:training_management.portal_trainer_session
 #: code:addons/training_management/models/training_delivery_overview.py:0
 #: model_terms:ir.ui.view,arch_db:training_management.view_training_delivery_form
+#: code:addons/training_management/models/training_enrollment_overview.py:0
+#: model_terms:ir.ui.view,arch_db:training_management.view_training_enrollment_form
 msgid "Attendance"
 msgstr "Présences"
 
@@ -6296,6 +6301,7 @@ msgstr "Choisissez une politique de conservation approuvée."
 #. module: training_management
 #: model:ir.model.fields.selection,name:training_management.selection__training_document__kind__client
 #: model_terms:ir.ui.view,arch_db:training_management.view_training_closure_form
+#: model:ir.actions.server,name:training_management.action_closure_export_client
 msgid "Client Export"
 msgstr "Export client"
 
@@ -6335,6 +6341,7 @@ msgid "Closure Dossier"
 msgstr "Dossier de clôture"
 
 #. module: training_management
+#. odoo-python
 #: model:ir.actions.act_window,name:training_management.action_training_closure
 #: model:ir.ui.menu,name:training_management.menu_training_closure
 #: code:addons/training_management/models/training_delivery_overview.py:0
@@ -6536,6 +6543,7 @@ msgstr "Interne"
 #. module: training_management
 #: model:ir.model.fields.selection,name:training_management.selection__training_document__kind__internal
 #: model_terms:ir.ui.view,arch_db:training_management.view_training_closure_form
+#: model:ir.actions.server,name:training_management.action_closure_export_internal
 msgid "Internal Export"
 msgstr "Export interne"
 
@@ -6775,7 +6783,7 @@ msgstr ""
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.certificate_document
 msgid "Réalisation :"
-msgstr "Session :"
+msgstr "Réalisation :"
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.certificate_document
@@ -6938,7 +6946,7 @@ msgstr "participation"
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.certificate_document
 msgid "réalisation"
-msgstr "session"
+msgstr "réalisation"
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.certificate_document
@@ -8278,6 +8286,7 @@ msgstr ""
 "la formation."
 
 #. module: training_management
+#. odoo-python
 #: model:ir.actions.act_window,name:training_management.action_complaint
 #: model:ir.ui.menu,name:training_management.menu_complaint
 #: model_terms:ir.ui.view,arch_db:training_management.portal_complaint
@@ -8337,7 +8346,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/training_management/models/training_quality.py:0
 msgid "Document the implementation and corrected output."
-msgstr "Renseignez la session et le résultat corrigé."
+msgstr "Renseignez la mise en œuvre et le résultat corrigé."
 
 #. module: training_management
 #. odoo-python
@@ -8448,8 +8457,9 @@ msgstr "Historique qualité privé non modifiable"
 
 #. module: training_management
 #: model:ir.model.fields,field_description:training_management.field_training_improvement__implementation
+#: model_terms:ir.ui.view,arch_db:training_management.view_improvement_form
 msgid "Implementation"
-msgstr "Session"
+msgstr "Mise en œuvre"
 
 #. module: training_management
 #: model:ir.model.fields.selection,name:training_management.selection__training_improvement__state__done
@@ -8645,6 +8655,8 @@ msgstr "Autre"
 #: model:ir.model.fields,field_description:training_management.field_training_dashboard_line__overdue
 #: model_terms:ir.ui.view,arch_db:training_management.view_dashboard_search
 #: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard
+#: model_terms:ir.ui.view,arch_db:training_management.view_complaint_form
+#: model_terms:ir.ui.view,arch_db:training_management.view_improvement_form
 msgid "Overdue"
 msgstr "En retard"
 
@@ -8773,7 +8785,7 @@ msgstr "Reçue le :"
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.view_improvement_form
 msgid "Record Implementation"
-msgstr "Enregistrer la session"
+msgstr "Enregistrer la mise en œuvre"
 
 #. module: training_management
 #. odoo-python
@@ -8796,6 +8808,7 @@ msgstr "Rechargez le formulaire de réclamation avant l’envoi."
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.view_complaint_form
+#: model:ir.actions.server,name:training_management.action_complaint_decision
 msgid "Reopen / Withdraw Access"
 msgstr "Rouvrir / retirer l’accès"
 
@@ -8838,6 +8851,7 @@ msgstr ""
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.portal_complaint
+#: model_terms:ir.ui.view,arch_db:training_management.view_complaint_form
 msgid "Reply"
 msgstr "Réponse"
 
@@ -9020,6 +9034,7 @@ msgstr "Amélioration et efficacité de la formation"
 
 #. module: training_management
 #: model:ir.model.fields,field_description:training_management.field_training_complaint__treatment
+#: model_terms:ir.ui.view,arch_db:training_management.view_complaint_form
 msgid "Treatment"
 msgstr "Traitement"
 
@@ -9615,6 +9630,7 @@ msgstr ". Version de formule : S10-1. Population après filtres :"
 
 #. module: training_management
 #: model:ir.model,name:training_management.model_ir_access
+#: model_terms:ir.ui.view,arch_db:training_management.view_training_enrollment_form
 msgid "Access"
 msgstr "Accès"
 
@@ -9871,11 +9887,15 @@ msgid "Evaluation to finish / validate"
 msgstr "Évaluation à terminer / valider"
 
 #. module: training_management
+#. odoo-python
 #: model:ir.model.fields,field_description:training_management.field_training_dashboard_line__evaluations
 #: model_terms:ir.ui.view,arch_db:training_management.portal_training
 #: code:addons/training_management/models/training_delivery_overview.py:0
 #: model:ir.model.fields,field_description:training_management.field_training_delivery__overview_evaluation_count
 #: model_terms:ir.ui.view,arch_db:training_management.view_training_delivery_form
+#: code:addons/training_management/models/training_enrollment_overview.py:0
+#: model:ir.model.fields,field_description:training_management.field_training_enrollment__overview_evaluation_count
+#: model_terms:ir.ui.view,arch_db:training_management.view_training_enrollment_form
 msgid "Evaluations"
 msgstr "Évaluations"
 
@@ -12793,9 +12813,7 @@ msgstr "Réservation de tutorat"
 msgid ""
 ". <span>Verified participation may be partial; it does not certify "
 "completion or success.</span>"
-msgstr ""
-". <span>La participation vérifiée peut être partielle ; elle ne certifie ni "
-"session complète ni réussite.</span>"
+msgstr ". <span>La participation vérifiée peut être partielle ; elle ne certifie ni réalisation complète ni réussite.</span>"
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.publication_form
@@ -13946,7 +13964,7 @@ msgstr "Remplacer"
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.certificate_verification
 msgid "Réalisation"
-msgstr "Session"
+msgstr "Réalisation"
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.certificate_verification
@@ -14134,6 +14152,7 @@ msgstr "Questionnaire disponible"
 #: code:addons/training_management/models/training_closure_continuity.py:0
 #: model:ir.model.fields.selection,name:training_management.selection__training_closure_change__operation__reassign
 #: model_terms:ir.ui.view,arch_db:training_management.view_training_closure_form
+#: model:ir.actions.server,name:training_management.action_closure_reassign_quality
 msgid "Reassign Quality Reviewer"
 msgstr "Réaffecter le responsable qualité"
 
@@ -14357,6 +14376,8 @@ msgstr "Un autre formateur affecté doit contrôler cette présence."
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.view_complaint_form
 #: model_terms:ir.ui.view,arch_db:training_management.view_improvement_form
+#: model:ir.actions.server,name:training_management.action_complaint_export_proof
+#: model:ir.actions.server,name:training_management.action_improvement_export_proof
 msgid "Approved Closure Summary"
 msgstr "Synthèse approuvée pour la clôture"
 
@@ -14515,10 +14536,7 @@ msgid ""
 "Participation: validated attendance or activity evidence. Completion: "
 "controlled completion evidence. Achievement: a validated learning assessment"
 " meeting its threshold."
-msgstr ""
-"Participation : preuve de présence ou d’activité validée. Session : "
-"justificatif de réalisation contrôlé. Réussite : évaluation des acquis "
-"validée avec le seuil atteint."
+msgstr "Participation : preuve de présence ou d’activité validée. Réalisation : justificatif de réalisation contrôlé. Réussite : évaluation des acquis validée avec le seuil atteint."
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.portal_training
@@ -14596,6 +14614,8 @@ msgstr "Vue d’ensemble"
 
 #. module: training_management
 #: model:ir.ui.menu,name:training_management.menu_training_deliveries
+#: model_terms:ir.ui.view,arch_db:training_management.view_training_program_form
+#: model_terms:ir.ui.view,arch_db:training_management.view_training_delivery_calendar
 msgid "Training Sessions"
 msgstr "Sessions"
 
@@ -14853,6 +14873,7 @@ msgstr ""
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.portal_attendance_matrix
+#: model_terms:ir.ui.view,arch_db:training_management.view_feedback_campaign_form
 msgid "Period"
 msgstr "Période"
 
@@ -18997,6 +19018,7 @@ msgstr "Accès à ouvrir"
 
 #. module: training_management
 #: model:ir.model.fields,field_description:training_management.field_training_delivery__overview_attendance_count
+#: model:ir.model.fields,field_description:training_management.field_training_enrollment__overview_attendance_count
 msgid "Attendance Records"
 msgstr "Présences"
 
@@ -19137,6 +19159,7 @@ msgid "Satisfaction"
 msgstr "Satisfaction"
 
 #. module: training_management
+#. odoo-python
 #: code:addons/training_management/models/training_delivery_overview.py:0
 msgid "Satisfaction Campaigns"
 msgstr "Campagnes de satisfaction"
@@ -19147,6 +19170,7 @@ msgid "Satisfaction campaigns past their deadline"
 msgstr "Campagnes de satisfaction dont l’échéance est passée"
 
 #. module: training_management
+#. odoo-python
 #: code:addons/training_management/models/training_delivery_overview.py:0
 #: model:ir.model.fields,field_description:training_management.field_training_delivery__overview_session_count
 #: model_terms:ir.ui.view,arch_db:training_management.view_training_delivery_form
@@ -19242,3 +19266,94 @@ msgstr "Suivi qualité"
 #: model:ir.model.fields.selection,name:training_management.selection__training_work_queue__phase__start
 msgid "Session Start"
 msgstr "Démarrage"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.view_training_delivery_form
+msgid "<span class=\"o_stat_text\">Enrollments</span>"
+msgstr "<span class=\"o_stat_text\">Inscriptions</span>"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_enrollment_overview.py:0
+msgid "Assign an active user account to the participant."
+msgstr "Attribuez un compte utilisateur actif au participant."
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_enrollment_overview.py:0
+msgid "Authorize the enrollment commercially."
+msgstr "Autorisez commercialement l’inscription."
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_enrollment_overview.py:0
+msgid "Confirm the enrollment."
+msgstr "Confirmez l’inscription."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.view_improvement_form
+msgid "Effectiveness"
+msgstr "Efficacité"
+
+#. module: training_management
+#: model:ir.model.fields,field_description:training_management.field_training_enrollment__next_step
+msgid "Next Step"
+msgstr "Prochaine étape"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_enrollment_overview.py:0
+msgid "Open the access when the participant is ready."
+msgstr "Ouvrez l’accès quand le participant est prêt."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.view_improvement_form
+msgid "Origin and Decision"
+msgstr "Origine et décision"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.view_complaint_form
+msgid "Request"
+msgstr "Demande"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_enrollment_overview.py:0
+msgid "Reserve a place when one is free."
+msgstr "Réservez une place dès qu’une place se libère."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.view_complaint_form
+msgid "Resolution Reason"
+msgstr "Motif de résolution"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_enrollment_overview.py:0
+msgid "Validate the prerequisites."
+msgstr "Validez les prérequis."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.view_training_enrollment_form
+msgid "<strong>Next step: </strong>"
+msgstr "<strong>Prochaine étape : </strong>"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.view_training_program_form
+msgid "Aperçus historiques non publiés"
+msgstr "Aperçus historiques non publiés"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.view_training_program_form
+msgid "Catalogue et détails du programme"
+msgstr "Catalogue et détails du programme"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.view_training_program_form
+msgid "Détails pédagogiques privés"
+msgstr "Détails pédagogiques privés"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.view_training_program_form
+msgid "Informations générales publiques"
+msgstr "Informations générales publiques"

@@ -1,4 +1,4 @@
-# Écrans d'administration : menus, fiche session et tableau de bord (lots 1 à 4)
+# Écrans d'administration : menus, fiches et tableau de bord (lots 1 à 5)
 
 Revue ergonomique du 8 décembre 2026 : les menus suivent le cycle de vie d'une
 formation, au standard des applications Odoo. Décisions du même jour.
@@ -48,6 +48,24 @@ n'est visible que des rôles concernés ; son compteur ne compte que les
 enregistrements lisibles par l'utilisateur. L'ancien « Tableau de suivi » est dans
 Suivi.
 
+## Fiches secondaires (lot 5)
+
+- Inscription : participant en titre, bandeau « Prochaine étape » (prérequis,
+  confirmation, autorisation commerciale, compte, ouverture de l'accès), boutons
+  Présences, Évaluations et Dossier de clôture, deux colonnes, onglets Préparation
+  individuelle et Activités et accompagnement.
+- Réclamation et action d'amélioration : deux colonnes (origine / suivi),
+  échéance en jours restants, ruban « En retard », textes longs dans des onglets
+  (Demande, Traitement ; Origine et décision, Mise en œuvre, Efficacité). Les
+  exports de synthèse et la réouverture passent dans le menu Actions. Ces
+  dossiers restent sans fil de messages : leur historique privé est volontaire.
+- Dossier de clôture : inscription en titre, deux colonnes ; réaffectation et
+  exports dans le menu Actions.
+- Campagne de satisfaction : période ouverture–échéance en un seul sélecteur.
+- Version de programme : boutons Sessions et Supports PDF privés ; « Créer un
+  examen blanc » dans le menu Actions.
+- Présences : état en couleur, minutes sans décimales.
+
 ## Options (Configuration › Paramètres)
 
 - **Tutorat** : le groupe technique `group_training_tutoring`, impliqué par le
@@ -75,3 +93,4 @@ renommés (menus, actions, libellés, vues concernées) : aucune option
 5. Ouvrir une séance dont le formateur a un justificatif manquant : l'alerte occupe toute la largeur.
 6. Ouvrir une session : boutons intelligents, onglets et menu Actions (Modifier les dates, Annuler).
 7. Tableau de bord : les compteurs correspondent aux listes ouvertes ; un utilisateur interne sans rôle ne voit aucune carte.
+8. Ouvrir une inscription demandée : le bandeau indique « Validez les prérequis » ; ouvrir une réclamation : onglets Demande et Traitement, menu Actions.

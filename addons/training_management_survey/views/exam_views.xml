@@ -70,13 +70,15 @@
     </record>
     <menuitem id="exam_menu" name="Mock Exams" parent="training_management.menu_training_catalogue" action="exam_action" sequence="40" groups="training_management.group_training_coordinator"/>
     <menuitem id="shared_exam_menu" name="Shared Mock Exams" parent="training_management.menu_training_catalogue" action="training_mock_exam.exam_action" sequence="41" groups="training_mock_exam.group_mock_exam_author,training_management.group_training_coordinator"/>
-    <record id="course_exam_form" model="ir.ui.view">
-        <field name="name">training.program.exam</field>
-        <field name="model">training.program.version</field>
-        <field name="inherit_id" ref="training_management.view_training_program_form"/>
-        <field name="arch" type="xml">
-            <xpath expr="//header" position="inside"><button name="action_training_exam" type="object" string="Create Mock Exam" groups="training_management.group_training_coordinator"/></xpath>
-        </field>
+    <!-- In the Actions menu of the programme version form (8 December 2026). -->
+    <record id="action_program_create_exam" model="ir.actions.server">
+        <field name="name">Create Mock Exam</field>
+        <field name="model_id" ref="training_management.model_training_program_version"/>
+        <field name="binding_model_id" ref="training_management.model_training_program_version"/>
+        <field name="binding_view_types">form</field>
+        <field name="group_ids" eval="[(4, ref('training_management.group_training_coordinator'))]"/>
+        <field name="state">code</field>
+        <field name="code">action = records.action_training_exam()</field>
     </record>
     <record id="revise_form" model="ir.ui.view">
         <field name="name">training.exam.revise.form</field>

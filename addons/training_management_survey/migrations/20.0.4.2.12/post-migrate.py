@@ -8,7 +8,7 @@ from odoo.tools.translate import TranslationImporter
 
 MODULE = "training_management_survey"
 RECORDS = (
-    "activity_form",
+    "action_program_create_exam",
     "shared_exam_menu",
 )
 

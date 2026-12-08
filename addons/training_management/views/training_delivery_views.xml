@@ -63,7 +63,7 @@
         <field name="name">training.delivery.calendar</field>
         <field name="model">training.delivery</field>
         <field name="arch" type="xml">
-            <calendar string="Sessions" date_start="start_at" date_stop="end_at" color="responsible_id" mode="month" create="0" quick_create="0" event_open_popup="0">
+            <calendar string="Training Sessions" date_start="start_at" date_stop="end_at" color="responsible_id" mode="month" create="0" quick_create="0" event_open_popup="0">
                 <field name="program_id"/>
                 <field name="state"/>
                 <field name="occupied_seats"/>
@@ -343,29 +343,46 @@
                     <field name="state" widget="statusbar"/>
                 </header>
                 <sheet>
-                    <div class="alert alert-info" role="status" groups="training_management.group_training_coordinator" invisible="state != 'confirmed' or effective_access == 'active'">
-                        <p invisible="commercially_authorized">Commercial authorization is required before opening access.</p>
-                        <p invisible="not commercially_authorized or not user_id or access_state != 'unopened'">Commercial authorization is recorded. Open access when the participant is ready.</p>
-                        <p invisible="user_id">Assign an active user account before opening access.</p>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_enrollment_attendance" type="object" class="oe_stat_button" icon="fa-check-square-o" groups="training_management.group_training_coordinator">
+                            <field name="overview_attendance_count" widget="statinfo" string="Attendance"/>
+                        </button>
+                        <button name="action_view_enrollment_evaluations" type="object" class="oe_stat_button" icon="fa-graduation-cap" groups="training_management.group_training_coordinator">
+                            <field name="overview_evaluation_count" widget="statinfo" string="Evaluations"/>
+                        </button>
                     </div>
-                    <group>
-                        <field name="company_id" invisible="1"/>
-                        <field name="delivery_id"/>
-                        <field name="program_id"/>
-                        <field name="participant_id"/>
-                        <field name="user_id"/>
-                        <field name="allocation_id" domain="[('delivery_id', '=', delivery_id)]"/>
-                        <field name="free_reason"/>
-                        <field name="requested_at"/>
-                        <field name="reservation_end"/>
-                        <field name="prerequisites"/>
-                        <field name="commercially_authorized"/>
-                        <field name="access_state"/>
-                        <field name="effective_access"/>
-                        <field name="access_start"/>
-                        <field name="access_end"/>
-                        <field name="successor_id"/>
+                    <div class="alert alert-info" role="status" groups="training_management.group_training_coordinator" invisible="not next_step">
+                        <strong>Next step: </strong><field name="next_step" readonly="1"/>
+                    </div>
+                    <div class="oe_title">
+                        <label for="participant_id"/>
+                        <h1><field name="participant_id"/></h1>
+                    </div>
+                    <group name="main">
+                        <group name="who">
+                            <field name="company_id" invisible="1"/>
+                            <field name="delivery_id"/>
+                            <field name="program_id"/>
+                            <field name="user_id"/>
+                            <field name="allocation_id" domain="[('delivery_id', '=', delivery_id)]"/>
+                            <field name="free_reason"/>
+                            <field name="successor_id" invisible="not successor_id"/>
+                        </group>
+                        <group name="status">
+                            <field name="requested_at"/>
+                            <field name="reservation_end" invisible="not reservation_end"/>
+                            <field name="prerequisites"/>
+                            <field name="commercially_authorized"/>
+                            <field name="access_state"/>
+                            <field name="effective_access"/>
+                            <field name="access_start" string="Access" widget="daterange" options="{'end_date_field': 'access_end'}" readonly="1"/>
+                            <field name="access_end" invisible="1"/>
+                        </group>
                     </group>
+                    <notebook>
+                        <page string="Individual Preparation" name="preparation" groups="training_management.group_training_coordinator"/>
+                        <page string="Learning and Tutoring" name="learning" groups="training_management.group_training_coordinator"/>
+                    </notebook>
                 </sheet>
                 <chatter/>
             </form>

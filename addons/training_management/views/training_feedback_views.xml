@@ -55,10 +55,10 @@
         <field name="arch" type="xml">
             <form delete="false">
                 <header>
-            <button name="action_open" type="object" string="Open Campaign" invisible="state != 'draft'" groups="training_management.group_training_coordinator"/>
-            <button name="action_invite" type="object" string="Invite" invisible="state != 'open'" groups="training_management.group_training_coordinator"/>
+            <button name="action_open" type="object" string="Open Campaign" class="btn-primary" invisible="state != 'draft'" groups="training_management.group_training_coordinator"/>
+            <button name="action_invite" type="object" string="Invite" class="btn-primary" invisible="state != 'open'" groups="training_management.group_training_coordinator"/>
             <button name="action_remind" type="object" string="Remind Eligible Recipients" invisible="state != 'open'" groups="training_management.group_training_coordinator"/>
-            <button name="action_close" type="object" string="Close and Freeze Summary" invisible="state != 'open'" groups="training_management.group_training_coordinator"/>
+            <button name="action_close" type="object" string="Close and Freeze Summary" class="btn-primary" invisible="state != 'open'" groups="training_management.group_training_coordinator"/>
             <button name="action_new_collection" type="object" string="New Collection" invisible="state != 'closed'" groups="training_management.group_training_coordinator"/>
             <button name="action_export_proof" type="object" string="Create Closure Evidence" invisible="state != 'closed'" groups="training_management.group_training_coordinator,training_management.group_training_quality"/><field name="state" widget="statusbar"/>
         </header>
@@ -67,16 +67,20 @@
                         <label for="name"/>
                         <h1><field name="name" readonly="state != 'draft'"/></h1>
                     </div>
-                    <group>
-                        <field name="feedback_id" readonly="state != 'draft'" options="{'no_open': True}" domain="[('state','=','published')]"/>
-                        <field name="delivery_id" readonly="state != 'draft'" options="{'no_open': True}"/>
-                        <field name="population" readonly="state != 'draft'"/>
-                        <field name="opens_at" readonly="state != 'draft'"/>
-                        <field name="due_at" readonly="state != 'draft'"/>
-                        <field name="reminder_days" readonly="state != 'draft'"/>
-                        <field name="anonymous"/>
-                        <field name="closed_at"/>
-                        <field name="previous_id" options="{'no_open': True}"/>
+                    <group name="campaign">
+                        <group name="what">
+                            <field name="feedback_id" readonly="state != 'draft'" options="{'no_open': True}" domain="[('state','=','published')]"/>
+                            <field name="delivery_id" readonly="state != 'draft'" options="{'no_open': True}"/>
+                            <field name="population" readonly="state != 'draft'"/>
+                            <field name="anonymous"/>
+                            <field name="previous_id" options="{'no_open': True}" invisible="not previous_id"/>
+                        </group>
+                        <group name="when">
+                            <field name="opens_at" string="Period" widget="daterange" options="{'end_date_field': 'due_at'}" readonly="state != 'draft'"/>
+                            <field name="due_at" invisible="1" readonly="state != 'draft'"/>
+                            <field name="reminder_days" readonly="state != 'draft'"/>
+                            <field name="closed_at" invisible="not closed_at"/>
+                        </group>
                     </group>
                     <p invisible="not anonymous">Anonymous collection; individual response tracking unavailable. Summary after closure, minimum 3 responses.</p>
                     <notebook>

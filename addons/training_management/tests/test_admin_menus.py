@@ -90,3 +90,32 @@ class TestSessionFormAndDashboard(TransactionCase):
             }
         )
         self.assertFalse(self.env["training.work.queue"].with_user(internal).search([]))
+
+
+@tagged("post_install", "-at_install")
+class TestSecondaryForms(TransactionCase):
+    """Lot 5: enrollment next step and secondary form actions."""
+
+    def test_secondary_forms_actions_and_next_step(self):
+        user = self.env["res.users"].create(
+            {
+                "name": "Fictional quality coordinator",
+                "login": "fictional-quality-coordinator",
+                "group_ids": [
+                    (4, self.env.ref("training_management.group_training_coordinator").id),
+                    (4, self.env.ref("training_management.group_training_quality").id),
+                ],
+            }
+        )
+        bindings = {
+            model: {
+                self.env["ir.actions.server"].browse(b["id"]).get_external_id().get(b["id"])
+                for b in self.env["ir.actions.actions"].with_user(user).get_bindings(model).get("action", [])
+            }
+            for model in ("training.complaint", "training.closure", "training.program.version")
+        }
+        self.assertIn("training_management.action_complaint_export_proof", bindings["training.complaint"])
+        self.assertIn("training_management.action_closure_export_internal", bindings["training.closure"])
+        enrollment = self.env["training.enrollment"].search([("state", "=", "requested")], limit=1)
+        if enrollment:
+            self.assertTrue(enrollment.next_step)

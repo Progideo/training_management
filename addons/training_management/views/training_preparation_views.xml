@@ -212,8 +212,8 @@
         <field name="model">training.enrollment</field>
         <field name="inherit_id" ref="view_training_enrollment_form"/>
         <field name="arch" type="xml">
-            <xpath expr="//sheet" position="inside">
-                <group string="Individual Preparation" groups="training_management.group_training_coordinator">
+            <xpath expr="//page[@name='preparation']" position="inside">
+                <group>
                     <field name="participant_objectives"/>
                     <field name="positioning"/>
                     <field name="instructor_summary"/>

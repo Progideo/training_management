@@ -85,8 +85,8 @@
         <field name="model">training.enrollment</field>
         <field name="inherit_id" ref="view_training_enrollment_form"/>
         <field name="arch" type="xml">
-            <xpath expr="//sheet" position="inside">
-                <group string="Learning and Tutoring" groups="training_management.group_training_coordinator">
+            <xpath expr="//page[@name='learning']" position="inside">
+                <group groups="training_management.group_training_coordinator">
                     <field name="learning_tutor_id" options="{'no_create': True}" domain="[('active', '=', True), ('company_ids', 'in', company_id)]"/>
                     <p>An individual tutor overrides the delivery tutor. Private work is available only to the participant and the assigned tutor.</p>
                 </group>
