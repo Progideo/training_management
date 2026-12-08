@@ -103,6 +103,6 @@ le badge **Session confirmée**.
    courriel. **Me réabonner** nécessite un nouvel accord.
 
 Une première publication future postérieure à l'abonnement peut produire une
-alerte par réalisation. Modifier ou republier les mêmes dates ne crée pas une
+alerte par session. Modifier ou republier les mêmes dates ne crée pas une
 nouvelle alerte ; un réabonnement ne rejoue pas les anciennes publications.
 Un employeur ne peut pas abonner ses salariés à leur place.

@@ -7,9 +7,8 @@ explicitement affecté pour les décisions et la délivrance.
 Préparer le dossier et les preuves
 ----------------------------------
 
-#. Faire approuver une politique de conservation par la qualité.
-#. Depuis l'inscription, ouvrir **Dossier de clôture**, choisir le responsable
-   qualité et cette politique. Le dossier conserve le client d'origine.
+#. Depuis l'inscription, ouvrir **Dossier de clôture** et choisir le responsable
+   qualité. Le dossier conserve le client d'origine.
 #. Ajouter les PDF de preuve avec catégorie, auteur original, date de
    production, source et référence d'origine.
 #. La qualité contrôle chaque pièce et valide la version, ou motive une
@@ -22,7 +21,7 @@ catégorie manquante jusqu'à sa validation. Une dérogation documentaire ne
 remplace pas les critères de délivrance d'une attestation.
 
 .. figure:: images/dossier-cloture.jpg
-   :alt: Dossier de clôture avec responsable qualité, politique de conservation, choix de partage et liste des pièces manquantes.
+   :alt: Dossier de clôture avec conditions des attestations, client, responsable qualité et pièces manquantes.
    :width: 100%
 
    Préparer les responsabilités et contrôler les pièces du dossier.

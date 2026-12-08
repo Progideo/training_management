@@ -25,7 +25,7 @@ Créer une formation et sa version
 
 Une version validée est figée. Ne pas essayer de corriger un programme déjà
 utilisé en modifiant son fichier ou son texte : créer une nouvelle version,
-effectuer le contrôle puis la valider. Les réalisations et contrats existants
+effectuer le contrôle puis la valider. Les sessions et contrats existants
 gardent leurs références d'origine.
 
 Publier une fiche publique
@@ -56,15 +56,15 @@ sont gardés dans l’historique, sans diffusion publique. Après validation, un
 Gérer une adaptation intraentreprise
 ------------------------------------
 
-Une **version intra client** appartient à une réalisation dédiée à une seule
+Une **version intra client** appartient à une session dédiée à une seule
 entité cliente. Elle conserve le programme standard source et décrit les
 objectifs client, cas métiers et consignes adaptés. Son PDF éventuel reste privé.
 
-#. Créer la version client et vérifier réalisation, client et programme source.
+#. Créer la version client et vérifier session, client et programme source.
 #. Soumettre le contenu : il devient figé pour l'accord.
 #. Faire enregistrer l'accord par le représentant habilité dans son portail,
    ou consigner un accord externe avec le contact et sa référence justificative.
-#. Confirmer le contenu, puis confirmer la réalisation selon le circuit d'organisation.
+#. Confirmer le contenu, puis confirmer la session selon le circuit d'organisation.
 #. Pour corriger, créer une version suivante et demander un nouvel accord.
 
 L'ancienne version confirmée reste applicable jusqu'à confirmation de la suivante.

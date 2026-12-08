@@ -10,7 +10,7 @@ Utiliser le tableau de suivi
 
 #. Ouvrir :menuselection:`Formations --> Suivi --> Tableau de suivi` ou l'entrée de
    suivi correspondant à son profil dans le portail.
-#. Choisir réalisation, états, séances et période utiles.
+#. Choisir session, états, séances et période utiles.
 #. Lire la population retenue et la date de situation.
 #. Repérer les éléments à terminer : accès, émargements, évaluations, retours,
    preuves ou clôture selon les colonnes proposées.
@@ -28,7 +28,7 @@ ne reconstruit pas un tableau historique. Les campagnes conservent leurs
 agrégats d'origine ; un filtre nominatif ne recalcule pas leurs réponses.
 
 .. figure:: images/tableau-suivi.jpg
-   :alt: Tableau de suivi interne avec inscriptions, états, présence et score d'examen blanc séparés.
+   :alt: Tableau de suivi interne avec session, programme, participant, état d'inscription et présences par séance.
    :width: 100%
 
    Une ligne par inscription ; la lecture du tableau ne donne pas les droits
@@ -67,7 +67,7 @@ Ces deux mesures répondent à des questions différentes.
 
 Les données financières optionnelles gardent leurs périmètres : ventes affectées,
 factures liées moins avoirs et paiements clients natifs de la société sur la
-période. Ces paiements ne sont pas automatiquement ventilés par réalisation.
+période. Ces paiements ne sont pas automatiquement ventilés par session.
 La marge reste différée lorsque les coûts directs et taux nécessaires manquent.
 
 Notifications et erreurs d'envoi

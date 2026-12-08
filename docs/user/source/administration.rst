@@ -70,7 +70,7 @@ Attribuer les droits
    * - Responsable qualité des formations
      - Rôle qualité, complété par les affectations propres aux dossiers ; aucun pouvoir global de coordination.
    * - Superviseur de formation
-     - Consultation des réalisations affectées ; aucune validation pédagogique ou qualité par le seul rôle.
+     - Consultation des sessions affectées ; aucune validation pédagogique ou qualité par le seul rôle.
    * - Modérateur des publications de formation
      - Décisions de publication des avis et cas clients dans son périmètre.
    * - Commercial / facturation
@@ -91,31 +91,24 @@ accès aux examens de formation.
 Lors d'un départ ou changement de fonction, retirer les affectations et
 habilitations concernées, puis contrôler les anciens liens. Archiver le compte
 si la personne ne doit plus utiliser Odoo. Les historiques et documents émis
-restent conservés selon leur politique.
-
-.. figure:: images/politique-conservation.jpg
-   :alt: Politique de conservation avec finalité, responsable, durée, règles d'archivage et approbation.
-   :width: 100%
-
-   Exemple synthétique de politique approuvée : les 90 jours affichés sont une
-   donnée de démonstration et ne constituent pas une recommandation de durée.
+restent conservés.
 
 Paramétrer conservation et notifications
 ----------------------------------------
 
-#. Faire approuver par la qualité les **Politiques de conservation** : finalité,
-   responsable, durée, archivage, traitement des suppressions et gels éventuels.
-#. Associer la politique adaptée aux dossiers, projets, actions ou collectes
-   qui l'exigent. Une politique fictive de recette ne vaut pas approbation métier.
+#. Le module ne fixe aucune durée de conservation. Un administrateur configure
+   les durées de l'organisme avec Data Recycle ou des actions automatisées,
+   comme dans Odoo standard. Les preuves restent par défaut ; un dossier terminé
+   se supprime par l'administrateur ou par une règle, sauf gel actif.
 #. Régler les paramètres de notification de la société, les échéances et les
-   intervalles utiles. Pour les alertes de dates, sélectionner une politique approuvée.
+   intervalles utiles.
 #. Contrôler modèles, destinataires et file de courriels sur un environnement de
-   recette. La configuration d'une politique n'active pas le transport des courriels.
+   recette. Ce paramétrage n'active pas le transport des courriels.
 #. Faire activer le transport réel selon les procédures d'exploitation de l'organisme.
 
 Les notifications pédagogiques sont individuelles, génériques et conduisent à
 un espace authentifié. Ne pas placer des résultats, corrigés, preuves ou pièces
-sensibles dans le contenu des courriels ou le chatter général d'une réalisation.
+sensibles dans le contenu des courriels ou le chatter général d'une session.
 Une erreur de courriel ne signifie pas que l'opération métier a échoué.
 
 .. important::

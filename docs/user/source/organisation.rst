@@ -4,12 +4,12 @@ Organiser les sessions et les inscriptions
 **Profil :** coordinateur dans ses sociétés autorisées. L'utilisation d'une
 source commerciale nécessite aussi les droits natifs Ventes correspondants.
 
-Créer une formation organisée
------------------------------
+Créer une session
+-----------------
 
 #. Ouvrir :menuselection:`Formations --> Planification --> Sessions`.
 #. Choisir la version validée du programme, la société exploitante et le responsable.
-#. Choisir une réalisation datée ou autonome. Pour une session, renseigner début,
+#. Choisir une session datée ou une offre autonome. Pour une session datée, renseigner début,
    fin et fuseau de référence ; ne pas créer de dates fictives pour l'autonome.
 #. Définir capacité, seuil d'ouverture et politique d'accès : période fixe ou
    durée à partir de la première activation explicite.
@@ -32,15 +32,15 @@ Planifier les séances et préparer les personnes
    modalité, salle/lieu et lien distant. Le bouton **Ajouter des séances** crée
    une série répétée.
 #. Pour le présentiel, définir lieu/salle ; pour le distanciel, un lien HTTPS ;
-   pour le mixte, les deux. Vérifier les dates dans l'intervalle de la réalisation.
+   pour le mixte, les deux. Vérifier les dates dans l'intervalle de la session.
 #. Contrôler les indisponibilités de formateurs et de salles. Les horaires
    jointifs sont admis ; un chevauchement exige une dérogation motivée.
 #. Renseigner sur les inscriptions le positionnement utile et la synthèse à
    transmettre au formateur. Garder les aménagements sensibles dans leur dossier privé.
-#. Confirmer la réalisation pour contrôler et réserver les ressources.
+#. Confirmer la session pour contrôler et réserver les ressources.
 #. Vérifier les destinataires et déclencher explicitement la diffusion des convocations.
 
-Confirmer n'envoie pas automatiquement les convocations. Une réalisation datée
+Confirmer n'envoie pas automatiquement les convocations. Une session datée
 exige un planning complet ; une confirmation sous le seuil nécessite un motif.
 Après confirmation, une séance se modifie ou s'annule avec **Modifier la séance**,
 qui demande un motif et propose de prévenir les inscrits.
@@ -56,7 +56,7 @@ la consigne utile au formateur, sans détails dans le chatter ou les convocation
 Réserver et confirmer des places
 --------------------------------
 
-#. Dans **Lots de places**, créer le lot client de la réalisation : quantité,
+#. Dans **Lots de places**, créer le lot client de la session : quantité,
    référence et échéance de réservation.
 #. Vérifier l'engagement commercial correspondant. La confirmation du lot exige
    la commande confirmée et un effectif contractuel disponible.
@@ -70,7 +70,7 @@ Un lot de dix places avec sept noms occupe dix places. Une réservation expirée
 ne compte plus à l'heure serveur, même si son état affiché n'a pas encore été
 matérialisé par **Constater l'expiration**. Les personnes seulement en demande
 ou attente ne consomment pas de capacité. Une personne ne peut pas avoir deux
-inscriptions non terminales dans la même réalisation.
+inscriptions non terminales dans la même session.
 
 Autoriser et ouvrir l'accès pédagogique
 ---------------------------------------
@@ -100,7 +100,7 @@ bloque également l'accès effectif. L'annulation conserve le dossier et révoqu
 
 Pour un report ou remplacement, ouvrir le menu **⋮** de l'inscription, choisir
 l'action, sélectionner la cible et saisir le motif. Le report conserve la
-personne sur une nouvelle réalisation ; le remplacement crée une nouvelle
+personne sur une nouvelle session ; le remplacement crée une nouvelle
 inscription pour une autre personne dans le même lot. La cible est une nouvelle
 demande : prérequis, autorisation, période et résultats ne sont pas transférés automatiquement.
 
@@ -112,10 +112,10 @@ occupants est refusée. Aucun de ces gestes ne crée de facture, d'avoir ou de r
 Publier et confirmer une session
 --------------------------------
 
-Sur la réalisation, **Session : état et disponibilité** est un diagnostic de
-la situation. Dans l'onglet **Session publique**, décider séparément de
-l'ouverture commerciale et de la publication. Le bouton **Confirmer** de la
-réalisation signale la session comme confirmée aux visiteurs.
+Sur la session, **Session : état et disponibilité** est un diagnostic de
+la situation. Dans l'onglet **Commercial et accès**, section **Session
+publique**, décider séparément de l'ouverture commerciale et de la publication. Le bouton **Confirmer** de la
+session signale la session comme confirmée aux visiteurs.
 La session doit être future, datée et liée à un programme actuellement public.
 
 La complétude prime sur ouverte/confirmée. Un seuil atteint ne confirme pas

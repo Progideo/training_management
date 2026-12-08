@@ -25,7 +25,7 @@ et ses préalables ; aucune seconde progression ni score d’examen n’est cré
 
 ## Parcours et habilitations
 
-La coordination crée une grille depuis **Formations → Grilles de projets pratiques**.
+La coordination crée une grille depuis **Formations → Configuration → Grilles de projets pratiques**.
 Chaque critère décrit quatre niveaux : non acquis, en cours d’acquisition, acquis,
 maîtrisé. Publier fige critères et descriptions. **Nouvelle version** copie la grille
 en brouillon avec référence à l’original. Un projet ayant du travail est conservé ;

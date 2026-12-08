@@ -23,7 +23,7 @@ ne passent ni par les followers ni par le chatter de la réalisation.
 ## Parcours et règles
 
 La coordination constate la fin de formation sur une réalisation effectuée,
-avant sa clôture administrative. Dans **Formations → Plans de mise en pratique**,
+avant sa clôture administrative. Dans **Formations → Suivi → Plans de mise en pratique**,
 elle crée une action par objectif à 30 ou 60 jours, avec référence de prestation,
 retour du tuteur inclus ou non et politique S08 approuvée. Une action à chaque
 horizon est possible ; aucun objectif fictif n’est créé automatiquement.

@@ -7,13 +7,13 @@ son seuil de trois réponses, sans contrôle supplémentaire.
 
 ## Parcours et confidentialité
 
-**Formations → Réclamations** : sujet et texte d’origine, auteur, canal,
+**Formations → Qualité → Réclamations** : sujet et texte d’origine, auteur, canal,
 réalisation/inscription éventuelles, responsable, échéance et conservation.
 Reçue → en traitement → résolue avec réponse → clôturée. La résolution exige une
 réponse et un traitement, une action liée ou une justification. Une réouverture
 motivée conserve les anciennes réponses et dates dans l’historique privé.
 
-**Formations → Actions d’amélioration** : origine (réclamation, campagne de
+**Formations → Qualité → Actions d’amélioration** : origine (réclamation, campagne de
 retours, revue ou autre), référence, responsable, échéance, décision, critère et
 plan de vérification. À décider → planifiée → réalisée → efficacité à vérifier →
 efficace / inefficace. La réalisation exige le résultat ou support corrigé ; elle
