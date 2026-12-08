@@ -147,8 +147,9 @@
         <field name="model">training.session</field>
         <field name="inherit_id" ref="view_training_session_form"/>
         <field name="arch" type="xml">
-            <xpath expr="//field[@name='instructor_id']" position="after">
-                <div class="alert alert-warning" role="alert" colspan="2" invisible="not instructor_warning" groups="training_management.group_training_coordinator">
+            <!-- Full-width banner at the top of the session form. -->
+            <xpath expr="//sheet/group[1]" position="before">
+                <div class="alert alert-warning" role="alert" invisible="not instructor_warning" groups="training_management.group_training_coordinator">
                     <field name="instructor_warning" readonly="1" nolabel="1"/>
                 </div>
             </xpath>
@@ -184,8 +185,9 @@
         <field name="model">training.session.edit</field>
         <field name="inherit_id" ref="view_training_session_edit_form"/>
         <field name="arch" type="xml">
-            <xpath expr="//field[@name='instructor_id']" position="after">
-                <div class="alert alert-warning" role="alert" colspan="2" invisible="not instructor_warning" groups="training_management.group_training_coordinator">
+            <!-- Full-width banner at the top of the assistant. -->
+            <xpath expr="//form/group[1]" position="before">
+                <div class="alert alert-warning" role="alert" invisible="not instructor_warning" groups="training_management.group_training_coordinator">
                     <field name="instructor_warning" readonly="1" nolabel="1"/>
                 </div>
             </xpath>

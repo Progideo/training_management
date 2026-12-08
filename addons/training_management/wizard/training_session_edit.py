@@ -3,7 +3,7 @@ from datetime import timedelta
 from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
-from ..models.training_schedule import local_instant
+from ..models.training_schedule import instant_values, local_instant
 
 
 class TrainingSessionEdit(models.TransientModel):
@@ -29,6 +29,9 @@ class TrainingSessionEdit(models.TransientModel):
     end_hour = fields.Float(default=17, required=True)
     start_occurrence = fields.Selection([("first", "First occurrence"), ("second", "Second occurrence")])
     end_occurrence = fields.Selection([("first", "First occurrence"), ("second", "Second occurrence")])
+    # Odoo's date picker; the local fields above follow it in the reference timezone.
+    start_at = fields.Datetime(compute="_compute_instants", inverse="_sync_instants", readonly=False)
+    end_at = fields.Datetime(compute="_compute_instants", inverse="_sync_instants", readonly=False)
     repeat_count = fields.Integer(default=1, required=True)
     interval_days = fields.Integer(default=1, required=True)
     reason = fields.Text()
@@ -52,6 +55,25 @@ class TrainingSessionEdit(models.TransientModel):
                     except ValueError as error:
                         ambiguous = "occurs twice" in str(error)
                 wizard[prefix + "_ambiguous"] = ambiguous
+
+    @api.depends(
+        "start_date", "end_date", "start_hour", "end_hour", "start_occurrence", "end_occurrence", "reference_timezone"
+    )
+    def _compute_instants(self):
+        for wizard in self:
+            for prefix in ("start", "end"):
+                instant = False
+                if wizard[prefix + "_date"] and wizard.reference_timezone:
+                    try:
+                        instant = local_instant(
+                            wizard[prefix + "_date"],
+                            wizard[prefix + "_hour"],
+                            wizard.reference_timezone,
+                            wizard[prefix + "_occurrence"],
+                        )
+                    except ValueError:
+                        instant = False
+                wizard[prefix + "_at"] = instant
 
     @api.model
     def default_get(self, fields_list):
@@ -99,6 +121,18 @@ class TrainingSessionEdit(models.TransientModel):
     def _onchange_start_date(self):
         self.end_date = self.start_date
 
+    @api.onchange("start_at", "end_at")
+    def _onchange_instants(self):
+        self._sync_instants()
+
+    def _sync_instants(self):
+        """Copy the picked instants to the local schedule of the reference timezone."""
+        for wizard in self:
+            instants = {key: wizard[key] for key in ("start_at", "end_at") if wizard[key]}
+            if instants and wizard.reference_timezone:
+                for key, value in instant_values(self.env, instants, wizard.reference_timezone).items():
+                    wizard[key] = value
+
     @api.onchange(
         "instructor_id",
         "room_id",
@@ -108,6 +142,8 @@ class TrainingSessionEdit(models.TransientModel):
         "end_hour",
         "start_occurrence",
         "end_occurrence",
+        "start_at",
+        "end_at",
         "repeat_count",
         "interval_days",
         "cancel_session",
@@ -121,6 +157,7 @@ class TrainingSessionEdit(models.TransientModel):
         self.delivery_id._require_coordinator()
         if not 1 <= self.repeat_count <= 100 or self.interval_days < 1:
             raise ValidationError(self.env._("Create between 1 and 100 sessions with a positive interval."))
+        self._sync_instants()
         values = {
             key: self[key].id if self._fields[key].type == "many2one" else self[key] for key in self._schedule_fields()
         }

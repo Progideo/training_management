@@ -541,8 +541,7 @@ class TestAttendance(AttendanceCase):
             form.name = "Fictional S07 session"
             form.mode = "remote"
             form.meeting_url = "https://example.invalid/room"
-            form.start_date = "2027-01-04"
-            form.end_date = "2027-01-04"
+            # Default range: first day of the delivery, 9:00 to 17:00.
         form.record.action_apply()
         # The collection mode belongs to the training; its sessions follow it.
         delivery.attendance_mode = "mixed"
