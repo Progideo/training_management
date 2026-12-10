@@ -192,9 +192,20 @@ body[class*="o_training_management"] {
 .o_training_attendance_signed_ok { color: #0f5132; font-weight: 700; }
 .o_training_attendance_pad {
     max-width: 30rem;
-    border: 2px dashed var(--dark, #0b2545);
-    background: #fff;
-    padding: .25rem;
+    // Only the drawing area is grey and framed: the bar above it holds the
+    // clear button and cannot be signed in.
+    .o_web_sign_signature_group { background: #fff !important; border: 0; margin-top: 0 !important; }
+    .o_web_sign_signature_group > .card-header {
+        background: #fff !important;
+        border: 0;
+        padding: 0 0 .25rem;
+    }
+    .o_web_sign_signature_container {
+        background: #f1f3f5;
+        border: 2px dashed var(--dark, #0b2545);
+        border-radius: .25rem;
+        cursor: crosshair;
+    }
 }
 // Drawing only: a fresh signature, never a loaded image.
 .o_training_attendance_pad .o_web_sign_draw_button,
