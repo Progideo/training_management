@@ -164,6 +164,7 @@
                 <div class="container o_training_public_body">
                     <section class="o_training_public_block o_training_public_block_main col-lg-8" aria-labelledby="training-alert-title">
                         <h2 id="training-alert-title">Désabonnement</h2>
+                        <p t-if="email">Adresse concernée : <strong t-out="email"/></p>
                         <p t-if="not active">Vous êtes désabonné de cette alerte. Le désabonnement prend effet aussi sur les courriels encore en attente d’envoi.</p>
                         <form t-else="" method="post" class="mb-3">
                             <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>

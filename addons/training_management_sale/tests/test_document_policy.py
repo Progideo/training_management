@@ -1,7 +1,7 @@
 """S02.1: shared grants, native fallbacks and real restricted profiles."""
 
 from odoo import Command
-from odoo.exceptions import AccessError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import TransactionCase, new_test_user, tagged
 from odoo.tools import file_open
 from odoo.tools.binary import BinaryBytes
@@ -667,3 +667,27 @@ class TestTrainingDocumentPolicy(TransactionCase):
         gain = exchange.line_ids.filtered(lambda line: line.account_id == exchange_accounts["income"])
         self.assertEqual(sum(gain.mapped("credit")), 200)
         self.assertTrue(payment.training_receipt_restricted)
+
+    def test_posted_invoice_contacts_are_authorized_by_billing(self):
+        # #90 (REQ-42): a colleague is granted every invoice of the company, posted ones included.
+        invoice = self._invoice()
+        invoice.action_post()
+        self.assertFalse(self.policy.with_user(self.denied)._can_read(invoice))
+        wizard = (
+            self.env["training.invoice.contacts"]
+            .with_user(self.finance)
+            .with_context(active_model="account.move", active_ids=invoice.ids)
+            .create({"partner_ids": [Command.set(self.denied.partner_id.ids)]})
+        )
+        wizard.action_apply()
+        self.assertIn(self.denied.partner_id, invoice.sudo().training_portal_partner_ids)
+        self.assertTrue(self.policy.with_user(self.denied)._can_read(invoice))
+        stranger = self.env["res.partner"].create({"name": "Fictional stranger"})
+        wizard = (
+            self.env["training.invoice.contacts"]
+            .with_user(self.finance)
+            .with_context(active_model="account.move", active_ids=invoice.ids)
+            .create({"partner_ids": [Command.set(stranger.ids)]})
+        )
+        with self.assertRaises(UserError):
+            wizard.action_apply()

@@ -183,9 +183,11 @@ class TestPublicRequest(CatalogueCase, HttpCase):
         leads = self.env["crm.lead"].search([("training_submission_key", "=", payload["submission_token"])])
         self.assertEqual(len(leads), 1)
         self.assertEqual(leads.training_request_kind, "individual")
-        self.assertEqual(
-            self.url_open("/formations/demande", data={**payload, "submission_token": "forged"}).status_code, 404
-        )
+        # #71: an unknown token shows the form again with a message, and creates nothing.
+        response = self.url_open("/formations/demande", data={**payload, "submission_token": "forged"})
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('role="alert"', response.text)
+        self.assertFalse(self.env["crm.lead"].search([("training_submission_key", "=", "forged")]))
 
     def test_server_rejects_missing_foreign_or_invalid_values_and_upload(self):
         cases = [

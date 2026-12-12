@@ -2824,3 +2824,98 @@ msgstr "Une nouvelle session intra ou des places supplémentaires ?"
 #: model_terms:ir.ui.view,arch_db:training_management_sale.company_trainings_request
 msgid "Request a quote"
 msgstr "Demander un devis"
+
+#. module: training_management_sale
+#: model:ir.model.fields,field_description:training_management_sale.field_sale_order__training_registration_delivery_id
+msgid "Registered Session"
+msgstr "Session réservée"
+
+#. module: training_management_sale
+#: model:ir.model.fields,help:training_management_sale.field_sale_order__training_registration_delivery_id
+msgid ""
+"Inter-company session registered online; its payment is open only once the "
+"session is confirmed."
+msgstr ""
+"Session inter-entreprises réservée en ligne ; son paiement n’est ouvert "
+"qu’une fois la session confirmée."
+
+#. module: training_management_sale
+#: model:ir.model.fields,field_description:training_management_sale.field_sale_order__training_payment_requested_at
+msgid "Payment Requested On"
+msgstr "Paiement demandé le"
+
+#. module: training_management_sale
+#: model:ir.model.fields,field_description:training_management_sale.field_sale_order__training_registration_release_at
+msgid "Places Held Until"
+msgstr "Places réservées jusqu’au"
+
+#. module: training_management_sale
+#: code:addons/training_management_sale/controllers/public_request.py:0
+msgid "This form has expired. Check your request, then send it again."
+msgstr "Ce formulaire a expiré. Vérifiez votre demande, puis envoyez-la à nouveau."
+
+#. module: training_management_sale
+#: model_terms:ir.ui.view,arch_db:training_management_sale.view_training_invoice_contacts_form
+msgid "Authorize"
+msgstr "Autoriser"
+
+#. module: training_management_sale
+#: model:ir.actions.act_window,name:training_management_sale.action_training_invoice_contacts
+#: model_terms:ir.ui.view,arch_db:training_management_sale.view_training_invoice_contacts_form
+msgid "Authorize Portal Contacts"
+msgstr "Autoriser des contacts sur le portail"
+
+#. module: training_management_sale
+#: model:ir.model,name:training_management_sale.model_training_invoice_contacts
+msgid "Authorize Portal Contacts on Training Invoices"
+msgstr "Autorisation de contacts sur les factures de formation"
+
+#. module: training_management_sale
+#. odoo-python
+#: code:addons/training_management_sale/wizard/training_invoice_contacts.py:0
+msgid "Choose contacts of the invoiced customer."
+msgstr "Choisissez des contacts du client facturé."
+
+#. module: training_management_sale
+#. odoo-python
+#: code:addons/training_management_sale/wizard/training_invoice_contacts.py:0
+msgid "Choose the invoices of a single customer and company."
+msgstr "Choisissez les factures d’un seul client et d’une seule société."
+
+#. module: training_management_sale
+#. odoo-python
+#: code:addons/training_management_sale/wizard/training_invoice_contacts.py:0
+msgid "Choose training invoices only."
+msgstr "Choisissez uniquement des factures de formation."
+
+#. module: training_management_sale
+#: model:ir.model.fields,field_description:training_management_sale.field_training_invoice_contacts__partner_ids
+msgid "Contacts to Authorize"
+msgstr "Contacts à autoriser"
+
+#. module: training_management_sale
+#: model:ir.model.fields,field_description:training_management_sale.field_training_invoice_contacts__customer_id
+msgid "Customer"
+msgstr "Client"
+
+#. module: training_management_sale
+#: model:ir.model.fields,field_description:training_management_sale.field_training_invoice_contacts__invoice_ids
+msgid "Invoices"
+msgstr "Factures"
+
+#. module: training_management_sale
+#: model_terms:ir.ui.view,arch_db:training_management_sale.view_training_invoice_contacts_form
+msgid "Each authorized contact sees these invoices in the portal. Select all the invoices of the company to share them all."
+msgstr "Chaque contact autorisé voit ces factures sur le portail. Sélectionnez toutes les factures de l’entreprise pour les partager toutes."
+
+#. module: training_management_sale
+#. odoo-python
+#: code:addons/training_management_sale/wizard/training_invoice_contacts.py:0
+msgid "Only sales or invoicing staff may authorize invoice contacts."
+msgstr "Seuls les commerciaux et la facturation peuvent autoriser des contacts sur les factures."
+
+#. module: training_management_sale
+#. odoo-python
+#: code:addons/training_management_sale/wizard/training_invoice_contacts.py:0
+msgid "Portal access granted to: %s"
+msgstr "Accès au portail accordé à : %s"

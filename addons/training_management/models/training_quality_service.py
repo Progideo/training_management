@@ -90,8 +90,8 @@ class QualityService(models.AbstractModel):
         if not required_text(subject) or not required_text(description):
             raise ValidationError(self.env._("Enter a subject and your complaint."))
         delivery = enrollment.delivery_id
-        reviewer = delivery.complaint_quality_id
-        if not reviewer or not reviewer.active or delivery.complaint_response_days < 1:
+        reviewer, days = delivery._complaint_intake()
+        if not reviewer or not reviewer.active or days < 1:
             raise ValidationError(self.env._("Complaint intake is not configured; contact the training organizer."))
         model = clean_context(self.env["training.complaint"]).sudo()
         # Narrow factory after current ownership, eligibility and serialized anti-replay checks.
@@ -109,7 +109,7 @@ class QualityService(models.AbstractModel):
                 "channel": "portal",
                 "portal_visible": True,
                 "submission_key": key,
-                "due_date": fields.Date.context_today(self) + timedelta(days=delivery.complaint_response_days),
+                "due_date": fields.Date.context_today(self) + timedelta(days=days),
             }
         )
         row._event("registered_from_portal")

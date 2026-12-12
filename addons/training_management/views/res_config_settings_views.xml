@@ -22,5 +22,35 @@
         <field name="view_mode">form</field>
         <field name="context">{'module': 'training_management'}</field>
     </record>
-    <menuitem id="menu_training_settings" name="Settings" parent="menu_training_configuration" action="action_training_config_settings" groups="base.group_system" sequence="1"/>
+    <!-- #76: the Training Management administrator sets the options of the application. -->
+    <record id="view_training_settings_form" model="ir.ui.view">
+        <field name="name">training.settings.form</field>
+        <field name="model">training.settings</field>
+        <field name="arch" type="xml">
+            <form string="Training Settings">
+                <sheet>
+                    <group string="Options" name="options">
+                        <field name="tutoring"/>
+                    </group>
+                    <group string="Complaints" name="complaints">
+                        <field name="company_id" invisible="1"/>
+                        <field name="complaint_quality_id" options="{'no_create': True}"/>
+                        <field name="complaint_response_days"/>
+                    </group>
+                    <p class="text-muted">Each session may still set its own complaint reviewer and response target.</p>
+                </sheet>
+                <footer>
+                    <button name="action_save" type="object" string="Save" class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_training_settings" model="ir.actions.act_window">
+        <field name="name">Training Settings</field>
+        <field name="res_model">training.settings</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+    <menuitem id="menu_training_settings" name="Settings" parent="menu_training_configuration" action="action_training_settings" groups="training_management.group_training_manager" sequence="1"/>
 </odoo>

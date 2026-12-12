@@ -111,6 +111,11 @@ class LearningPortal(http.Controller):
     def participant_post(self, enrollment_id, **values):
         return self._post(enrollment_id, values, tutor=False)
 
+    @http.route("/my/trainings/<int:enrollment_id>/learning", type="http", auth="user", website=True, methods=["GET"])
+    def participant_get(self, enrollment_id, **values):
+        # #71: the address of a sent form, opened again, leads back to the training page.
+        return request.redirect(f"/my/trainings/{enrollment_id}#learning-submissions", code=303)
+
     @http.route(
         "/my/training-tutoring/<int:enrollment_id>/learning", type="http", auth="user", website=True, methods=["POST"]
     )

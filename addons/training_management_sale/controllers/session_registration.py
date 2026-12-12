@@ -80,6 +80,8 @@ class TrainingSessionRegistration(TrainingCommercialCatalogue):
             "seats_left": public.get("seats_left"),
             "few_seats": public.get("few_seats", False),
             "limit": delivery._public_registration_limit(),
+            # #99: an unconfirmed priced session closes its online registration seven days before.
+            "closed": delivery._public_registration_closed(),
         }
 
     # schema.org course modes of the public sittings.
@@ -109,9 +111,13 @@ class TrainingSessionRegistration(TrainingCommercialCatalogue):
         cards = [{**self._session_card(row), "id": row.id} for row in rows]
         response.qcontext["public_sessions"] = cards
         # The first session open to requests is preselected.
-        response.qcontext["selected_session"] = next((card["id"] for card in cards if card["limit"]), False)
+        response.qcontext["selected_session"] = next(
+            (card["id"] for card in cards if card["limit"] and not card["closed"]), False
+        )
         if rows:
             response.qcontext["course_schema"]["hasCourseInstance"] = [self._session_schema(row) for row in rows]
+        programs = self._programs().filtered(lambda program: program.course_id.id == course_id)
+        response.qcontext["date_alert_url"] = f"/formations/{programs[0].id}/date-alert" if programs else False
         return response
 
     @http.route(
@@ -225,7 +231,12 @@ class TrainingSessionRegistration(TrainingCommercialCatalogue):
             except ValidationError as exc:
                 error = str(exc)
         else:
-            if not card["limit"]:
+            if card["closed"]:
+                # #99: say why instead of a page not found; no form is shown.
+                error = request.env._(
+                    "This session is not confirmed and opens no more registrations online. Contact us."
+                )
+            elif not card["limit"]:
                 raise request.not_found()
             token = uuid4().hex
             tokens[token] = schedule

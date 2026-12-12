@@ -58,7 +58,9 @@ class AttendancePeriods(models.AbstractModel):
             return self._interval(session, start, end, absent)
         period = self._period(session, key)
         # Signed from the start of the half-day, and later without limit when forgotten.
-        if fields.Datetime.now() < period["start"]:
+        # A half-day of several sessions opens with its first session (#94).
+        opened = self.env.context.get("training_halfday_opened_at") or period["start"]
+        if fields.Datetime.now() < min(opened, period["start"]):
             raise ValidationError(self.env._("Sign once this half-day has started."))
         return (False, False) if absent else (period["start"], period["end"])
 
@@ -131,8 +133,9 @@ class AttendancePeriods(models.AbstractModel):
                         "The session or confirmation text changed. Reload and confirm the displayed information."
                     )
                 )
+            opened = min(self._period(session, key)["start"] for session in sessions)
             for session in sessions:
-                self._declare(
+                self.with_context(training_halfday_opened_at=opened)._declare(
                     enrollment.id,
                     session.id,
                     0,

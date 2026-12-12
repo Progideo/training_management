@@ -5,6 +5,7 @@ from unittest.mock import patch
 
 from lxml import html
 
+from odoo import Command
 from odoo.tests import HttpCase, new_test_user, tagged
 from odoo.tools.translate import load_language
 
@@ -299,6 +300,17 @@ class TestCoursesPage(AttendanceCase, HttpCase):
             "the course name is the title, not the version title",
         )
         self.assertFalse(page.xpath("//section[@id='training-related']"), "no related pages block")
+        # #81: offered only once complaints can be received.
+        self.assertFalse(page.xpath("//section[@id='training-complaint']"))
+        quality = new_test_user(
+            self.env,
+            login="fictional_complaint_reviewer",
+            groups="training_management.group_training_quality",
+            company_ids=[Command.set(delivery.company_id.ids)],
+            company_id=delivery.company_id.id,
+        )
+        delivery.company_id.sudo().training_complaint_quality_id = quality
+        page = html.fromstring(self.url_open(f"/my/trainings/{enrollment.id}").content)
         complaint = page.xpath("//section[@id='training-complaint']//a/@href")
         self.assertEqual(complaint, [f"/my/training-complaints/new?enrollment_id={enrollment.id}"])
         form = html.fromstring(self.url_open(complaint[0]).content)

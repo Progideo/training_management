@@ -123,7 +123,14 @@ class SessionPublicationPortal(http.Controller):
         return self._private(
             request.render(
                 template,
-                {"title": row.public_title, "active": row.active_consent, "done": done, "error": error},
+                {
+                    "title": row.public_title,
+                    "active": row.active_consent,
+                    "done": done,
+                    "error": error,
+                    # #78: the address concerned, known to whoever holds the link sent to it.
+                    "email": row.sudo().email or row.sudo().owner_partner_id.email or "",
+                },
             )
         )
 

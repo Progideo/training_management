@@ -87,3 +87,4 @@ from . import training_delivery_overview
 from . import training_work_queue
 from . import training_enrollment_overview
 from . import training_program_overview
+from . import training_settings

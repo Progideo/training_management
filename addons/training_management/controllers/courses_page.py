@@ -682,14 +682,21 @@ class TrainingCoursesMixin:
                 if row["enrollment_id"] == enrollment.id and row["role"] == "participant"
             ],
             "public_review": env["training.publication"]._participant_review_state(enrollment),
+            # #81: offered only where a complaint can be received, never after typing it.
             "complaint_url": f"/my/training-complaints/new?enrollment_id={enrollment.id}"
             if env["training.enrollment"]
             .sudo()
             .search_count(env["training.quality.service"]._enrollment_domain() + [("id", "=", enrollment.id)], limit=1)
+            and self._complaint_intake_ready(enrollment)
             else False,
         }
         values.update(env["training.portal.navigation"]._training_page_extra(enrollment))
         return values
+
+    @staticmethod
+    def _complaint_intake_ready(enrollment):
+        reviewer, days = enrollment.delivery_id.sudo()._complaint_intake()
+        return bool(reviewer and reviewer.active and days >= 1)
 
     @staticmethod
     def _training_documents(enrollment):

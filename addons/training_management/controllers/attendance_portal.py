@@ -177,7 +177,8 @@ class AttendancePortal(http.Controller):
                 definition=service._day_definition(day_sessions),
                 state=self._group_state(rows),
                 elapsed=all(r["elapsed"] for r in rows),
-                started=all(r["started"] for r in rows),
+                # The half-day opens with its first session (#94).
+                started=any(r["started"] for r in rows),
                 signatures=[sig for r in rows for sig in r["signatures"]],
                 schedule=[part for r in rows for part in r["schedule"]],
                 start_at=min(r["start_at"] for r in rows),

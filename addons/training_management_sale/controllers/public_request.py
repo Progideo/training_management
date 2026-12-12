@@ -49,8 +49,12 @@ class TrainingPublicRequest(http.Controller):
         if request.httprequest.method == "POST":
             token = post.get("submission_token", "")
             tokens = request.session.get("training_request_tokens", [])
-            if token not in tokens:
-                raise request.not_found()
+        if request.httprequest.method == "POST" and token not in tokens:
+            # #71: an expired or replayed form is shown again with a message, not a page not found.
+            error = request.env._("This form has expired. Check your request, then send it again.")
+            token = uuid.uuid4().hex
+            request.session["training_request_tokens"] = (tokens + [token])[-20:]
+        elif request.httprequest.method == "POST":
             try:
                 with request.env.cr.savepoint():
                     request.env["crm.lead"]._submit_public_request(

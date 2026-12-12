@@ -25,6 +25,17 @@ class TrainingDelivery(models.Model):
     _inherit = "training.delivery"  # pylint: disable=consider-merging-classes-inherited  # payment flow kept apart
 
     @api.private
+    def _public_registration_closed(self):
+        """A priced session not confirmed within the release delay takes no online registration (#99)."""
+        self.ensure_one()
+        return bool(
+            self.state != "confirmed"
+            and self.start_at
+            and self.start_at - RELEASE_DELAY <= fields.Datetime.now()
+            and self._public_session_product()
+        )
+
+    @api.private
     def _public_session_product(self):
         """The public inter-company price of the session's course, if any."""
         self.ensure_one()

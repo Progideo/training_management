@@ -9,6 +9,8 @@ class Attempt(models.Model):
     _inherit = "survey.user_input"  # pylint: disable=consider-merging-classes-inherited  # boundary and engine transitions are separate concerns
 
     mock_reader_group_id = fields.Many2one("res.groups", readonly=True, copy=False, ondelete="restrict")
+    # #68: the native print page is closed to training exams; its button is hidden for them.
+    training_exam_course_id = fields.Many2one(related="survey_id.training_course_id", string="Training Exam Course")
     # Capture at the authorized factory. A new stored related field would
     # recompute old native answers and change their audit timestamps on upgrade.
     mock_company_id = fields.Many2one("res.company", readonly=True, copy=False, index=True)

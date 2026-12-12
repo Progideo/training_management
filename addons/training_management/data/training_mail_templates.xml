@@ -52,7 +52,7 @@
     <record id="mail_template_tutoring_notice" model="mail.template">
         <field name="name">Training: tutoring reservation change</field>
         <field name="model_id" ref="model_training_tutoring_notice"/>
-        <field name="subject">Your tutoring reservation has changed</field>
+        <field name="subject">{{ object.notice_state == 'cancelled' and 'Your tutoring reservation is cancelled' or 'Your tutoring reservation is confirmed' }}</field>
         <field name="lang">{{ object.recipient_language }}</field>
         <field name="auto_delete" eval="False"/>
         <field name="description">Sent to the participant and the tutor when a tutoring reservation is confirmed or cancelled.</field>
@@ -137,6 +137,7 @@
 <div>
     <p>Hello,</p>
     <p>New session dates have been published for a training you follow. Consult the current public information before requesting a place.</p>
+    <p><strong t-out="object.delivery_id.program_id.title"/> — <t t-out="format_datetime(object.delivery_id.start_at, tz=object.delivery_id.timezone)"/> (<t t-out="object.delivery_id.timezone"/>)</p>
     <p><a t-att-href="object.delivery_id.get_base_url() + '/formations/%s/sessions' % object.delivery_id.program_id.id">View session dates</a></p>
     <p><a t-att-href="object.training_mail_manage_url()">Manage or unsubscribe from date alerts</a></p>
 </div></field>

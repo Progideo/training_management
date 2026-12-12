@@ -28,7 +28,9 @@ def headers(mime, portal=None, content=None):
                 "default-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; "
                 "style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'none'; "
                 "connect-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; "
-                "frame-ancestors %s %s; sandbox allow-scripts allow-same-origin" % (portal, content),
+                # #95: allow-forms lets a package handle its own form; form-action 'none' still
+                # forbids any form from being sent anywhere.
+                "frame-ancestors %s %s; sandbox allow-scripts allow-same-origin allow-forms" % (portal, content),
             )
         )
     return values
@@ -89,7 +91,7 @@ class Content(http.Controller):
             page += "<span>Tentative %s</span>" % number
         page += '<span id="status" role="status">Chargement…</span></header><main>'
         page += (
-            '<iframe id="content" title="Contenu interactif" sandbox="allow-scripts allow-same-origin" referrerpolicy="no-referrer" src="%s"></iframe>'
+            '<iframe id="content" title="Contenu interactif" sandbox="allow-scripts allow-same-origin allow-forms" referrerpolicy="no-referrer" src="%s"></iframe>'
             % html.escape(source, quote=True)
         )
         if context["save"]:

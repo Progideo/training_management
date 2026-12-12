@@ -315,6 +315,39 @@ class TestQuality(QualityCase):
         with self.assertRaises(AccessError):
             service._receive(enrollment.id, key, "Repeated", "Repeated")
 
+    def test_training_administrator_sets_complaint_defaults_and_tutoring(self):
+        # #76 and #81: the Training Management administrator, without the Odoo settings.
+        admin = new_test_user(
+            self.env,
+            login="fictional_training_settings_admin",
+            groups="training_management.group_training_manager",
+            company_ids=[Command.set(self.company.ids)],
+            company_id=self.company.id,
+        )
+        self.assertFalse(admin.has_group("base.group_system"))
+        with self.assertRaises(AccessError):
+            self.env["training.settings"].with_user(self.coordinator).create({}).action_save()
+        settings = (
+            self.env["training.settings"]
+            .with_user(admin)
+            .with_company(self.company)
+            .create({"tutoring": True, "complaint_quality_id": self.quality.id, "complaint_response_days": 7})
+        )
+        settings.action_save()
+        self.assertTrue(self.coordinator.has_group("training_management.group_training_tutoring"))
+        enrollment = self.opened()
+        self.assertFalse(enrollment.delivery_id.complaint_quality_id)
+        row = (
+            self.env["training.quality.service"]
+            .with_user(self.portal)
+            ._receive(enrollment.id, str(uuid4()), "Fictional complaint", "Kept message")
+        )
+        self.assertEqual(row.sudo().quality_id, self.quality)
+        self.assertEqual(row.sudo().due_date, fields.Date.context_today(row) + timedelta(days=7))
+        settings = self.env["training.settings"].with_user(admin).with_company(self.company).create({"tutoring": False})
+        settings.action_save()
+        self.assertFalse(self.coordinator.has_group("training_management.group_training_tutoring"))
+
     def test_portal_eligibility_expiry_revocation_and_forged_enrollment(self):
         enrollment = self.intake()
         service = self.env["training.quality.service"].with_user(self.portal)

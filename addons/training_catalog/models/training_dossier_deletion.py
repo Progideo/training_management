@@ -2,7 +2,7 @@ from odoo import api, models
 from odoo.exceptions import AccessError
 from odoo.tools import SQL
 
-from .training_deletion import require_evidence_deletion
+from .training_deletion import may_delete_evidence, require_evidence_deletion
 
 # Native models holding training evidence, deleted with their dossier.
 EVIDENCE_NATIVE_MODELS = ("survey.user_input",)
@@ -20,7 +20,7 @@ class TrainingDossierDeletion(models.AbstractModel):
         leads) are never deleted: when one still references the dossier, the database
         refuses and nothing is deleted.
         """
-        if not self.env.user._is_system():
+        if not may_delete_evidence(self.env):
             raise AccessError(self.env._("Only an administrator can delete a dossier."))
         require_evidence_deletion(self, self.env._("Keep this dossier and its evidence."))
         ordered = self.sudo().with_context(active_test=False)._training_dossier_records()
