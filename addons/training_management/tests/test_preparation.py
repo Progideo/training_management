@@ -125,6 +125,38 @@ class TestPreparation(PreparationCase):
         self.assertEqual(str(session.end_at), "2027-01-11 12:00:00")
         self.assertEqual(str(delivery.access_end), "2027-01-16 00:00:00")
 
+    def test_postponement_moves_an_access_counted_in_days(self):
+        # #67: with an access counted in days, an opened access that covered the former date
+        # still covers the moved session; an access already reaching past it is left as is.
+        delivery = self.delivery(
+            kind="session", start_at="2027-01-04 09:00:00", end_at="2027-01-04 12:00:00", timezone="UTC"
+        )
+        self.env["training.session"].with_user(self.coordinator).create(
+            {
+                "name": "Fictional single session",
+                "delivery_id": delivery.id,
+                "instructor_id": self.portal.partner_id.id,
+                "mode": "remote",
+                "meeting_url": "https://example.invalid/room",
+                "start_date": "2027-01-04",
+                "end_date": "2027-01-04",
+                "start_hour": 9,
+                "end_hour": 12,
+            }
+        )
+        enrollment = self.admitted(delivery)
+        enrollment.action_authorize(reason="Fictional commercial decision")
+        enrollment.action_open_access(reason="Fictional opening")
+        enrollment._store({"access_end": fields.Datetime.to_datetime("2027-01-06 00:00:00")}, "Fictional period")
+        delivery.with_user(self.coordinator).action_change_dates(
+            start_at="2027-01-11 09:00:00", end_at="2027-01-11 12:00:00", reason="Fictional postponement"
+        )
+        self.assertEqual(str(enrollment.access_end), "2027-01-13 00:00:00")
+        delivery.with_user(self.coordinator).action_change_dates(
+            start_at="2027-01-12 09:00:00", end_at="2027-01-12 12:00:00", reason="Fictional second move"
+        )
+        self.assertEqual(str(enrollment.access_end), "2027-01-13 00:00:00")
+
     def test_native_forms_batch_and_single_confirmation(self):
         delivery = self.delivery(kind="session", start_at="2027-01-01", end_at="2027-02-01", timezone="UTC")
         action = delivery.action_add_sessions()

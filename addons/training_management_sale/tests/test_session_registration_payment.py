@@ -206,6 +206,10 @@ class TestSessionRegistrationPayment(SessionAlertCase, HttpCase):
         page = html.fromstring(response.content)
         self.assertTrue(page.xpath("//*[@role='alert']"))
         self.assertFalse(page.xpath("//input[@name='submission_token']"))
+        # Only the closure is explained: no payment promise nor "no place left" on free seats.
+        self.assertTrue(page.xpath("//p[@id='training_registration_closed_note']"))
+        self.assertFalse(page.xpath("//p[@id='training_registration_payment_later']"))
+        self.assertNotIn("Il n’y a plus de place disponible", response.text)
         self.assertFalse(self.order_of(late))
 
     def test_session_without_public_price_keeps_the_request(self):

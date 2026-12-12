@@ -113,7 +113,8 @@
                             <div t-if="error" class="alert alert-danger rounded-0" role="alert" t-out="error"/>
                             <section class="o_training_public_block o_training_public_block_main" aria-labelledby="training-registration-title">
                                 <h2 id="training-registration-title">Votre inscription</h2>
-                                <p t-if="session['confirmed']" id="training_registration_payment_now">Cette session est confirmée : vous réglez votre inscription à l’étape suivante pour confirmer votre participation.</p>
+                                <p t-if="session['closed']" id="training_registration_closed_note">Les inscriptions en ligne sont closes pour cette session.</p>
+                                <p t-elif="session['confirmed']" id="training_registration_payment_now">Cette session est confirmée : vous réglez votre inscription à l’étape suivante pour confirmer votre participation.</p>
                                 <p t-else="" id="training_registration_payment_later">Cette session n’est pas encore confirmée. Votre inscription est enregistrée sans paiement : dès la confirmation de la session, vous recevrez une demande de paiement pour confirmer votre participation.</p>
                                 <form t-if="session['limit'] and not session['closed']" method="post" t-att-action="session['url']">
                                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
@@ -129,7 +130,7 @@
                                     </div>
                                     <button type="submit" class="btn btn-primary btn-lg"><t t-if="session['confirmed']">Continuer vers le paiement</t><t t-else="">Confirmer mon inscription</t></button>
                                 </form>
-                                <p t-else="" class="mb-0">Il n’y a plus de place disponible pour cette session.</p>
+                                <p t-elif="not session['closed']" class="mb-0">Il n’y a plus de place disponible pour cette session.</p>
                             </section>
                         </div>
                         <aside class="col-lg-5 d-flex flex-column gap-4">
