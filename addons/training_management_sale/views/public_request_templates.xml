@@ -38,7 +38,7 @@
             <attribute name="t-att-href">'/formations' + ('?kind=' + kind if kind else '')</attribute>
         </xpath>
     </template>
-    <template id="public_request" name="Training request">
+    <template id="public_request" name="Demande de formation">
         <t t-call="portal.frontend_layout">
             <div class="o_training_public_page o_training_public_form o_not_editable" id="wrap">
                 <t t-set="back" t-value="'/formations/catalogue/%s' % course['id'] if course else ('/formations/%s?kind=%s' % (values['program'], values['kind']) if values['program'] else False)"/>
@@ -120,7 +120,7 @@
             </div>
         </t>
     </template>
-    <template id="request_received" name="Request received">
+    <template id="request_received" name="Demande reçue">
         <t t-call="portal.frontend_layout">
             <div class="o_training_public_page o_training_public_form o_not_editable" id="wrap">
                 <t t-call="training_catalog.public_page_banner" crumbs="[('Formations', '/formations'), ('Demande', False)]" title="'Demande reçue'"/>

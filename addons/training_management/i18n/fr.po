@@ -1010,6 +1010,7 @@ msgstr "Modèle"
 #: model:ir.model.fields,field_description:training_management.field_training_tutoring_slot__name
 #: model:ir.model.fields,field_description:training_management.field_training_publication__name
 #: model:ir.model.fields,field_description:training_management.field_training_work_queue__name
+#: model:ir.model.fields,field_description:training_management.field_training_course_activity__name
 msgid "Name"
 msgstr "Nom"
 
@@ -12778,11 +12779,14 @@ msgid "Used Count"
 msgstr "Nombre consommé"
 
 #. module: training_management
-#. odoo-python
-#: code:addons/training_management/models/training_tutoring_notice.py:0
+#. module: training_management
 #: model:mail.template,subject:training_management.mail_template_tutoring_notice
-msgid "Your tutoring reservation has changed"
-msgstr "Votre réservation de tutorat a changé"
+msgid ""
+"{{ object.notice_state == 'cancelled' and 'Your tutoring reservation is "
+"cancelled' or 'Your tutoring reservation is confirmed' }}"
+msgstr ""
+"{{ object.notice_state == 'cancelled' and 'Votre réservation de tutorat est "
+"annulée' or 'Votre réservation de tutorat est confirmée' }}"
 
 #. module: training_management
 #. odoo-python

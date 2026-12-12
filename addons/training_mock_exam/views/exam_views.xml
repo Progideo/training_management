@@ -17,4 +17,17 @@
   <xpath expr="//field[@name='question_type']" position="after"><field name="training_interaction" readonly="1" invisible="not training_course_id"/><button name="%(question_configure_action)d" type="action" string="Configurer appariement / ordre" context="{'default_question_id': id}" groups="training_mock_exam.group_mock_exam_author" invisible="not training_course_id or not id"/></xpath>
   <xpath expr="//field[@name='suggested_answer_ids']" position="before"><field name="training_interaction_solution" string="Solution attendue" invisible="not training_course_id or not training_interaction" groups="training_mock_exam.group_mock_exam_author"/></xpath>
  </field></record>
+    <record id="attempt_form_no_native_print" model="ir.ui.view">
+        <field name="name">survey.user_input.training.no.print</field>
+        <field name="model">survey.user_input</field>
+        <field name="inherit_id" ref="survey.survey_user_input_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_print_answers']" position="attributes">
+                <attribute name="invisible" add="training_exam_course_id" separator=" or "/>
+            </xpath>
+            <xpath expr="//header" position="inside">
+                <field name="training_exam_course_id" invisible="1"/>
+            </xpath>
+        </field>
+    </record>
 </odoo>

@@ -2824,3 +2824,32 @@ msgstr "Une nouvelle session intra ou des places supplémentaires ?"
 #: model_terms:ir.ui.view,arch_db:training_management_sale.company_trainings_request
 msgid "Request a quote"
 msgstr "Demander un devis"
+
+#. module: training_management_sale
+#: model:ir.model.fields,field_description:training_management_sale.field_sale_order__training_registration_delivery_id
+msgid "Registered Session"
+msgstr "Session réservée"
+
+#. module: training_management_sale
+#: model:ir.model.fields,help:training_management_sale.field_sale_order__training_registration_delivery_id
+msgid ""
+"Inter-company session registered online; its payment is open only once the "
+"session is confirmed."
+msgstr ""
+"Session inter-entreprises réservée en ligne ; son paiement n’est ouvert "
+"qu’une fois la session confirmée."
+
+#. module: training_management_sale
+#: model:ir.model.fields,field_description:training_management_sale.field_sale_order__training_payment_requested_at
+msgid "Payment Requested On"
+msgstr "Paiement demandé le"
+
+#. module: training_management_sale
+#: model:ir.model.fields,field_description:training_management_sale.field_sale_order__training_registration_release_at
+msgid "Places Held Until"
+msgstr "Places réservées jusqu’au"
+
+#. module: training_management_sale
+#: code:addons/training_management_sale/controllers/public_request.py:0
+msgid "This form has expired. Check your request, then send it again."
+msgstr "Ce formulaire a expiré. Vérifiez votre demande, puis envoyez-la à nouveau."

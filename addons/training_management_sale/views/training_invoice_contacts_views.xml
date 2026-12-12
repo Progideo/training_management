@@ -1,0 +1,30 @@
+<odoo>
+    <!-- #90: authorize named contacts on training invoices, including posted ones. -->
+    <record id="view_training_invoice_contacts_form" model="ir.ui.view">
+        <field name="name">training.invoice.contacts.form</field>
+        <field name="model">training.invoice.contacts</field>
+        <field name="arch" type="xml">
+            <form string="Authorize Portal Contacts">
+                <group>
+                    <field name="invoice_ids" widget="many2many_tags"/>
+                    <field name="customer_id" invisible="1"/>
+                    <field name="partner_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                </group>
+                <p class="text-muted">Each authorized contact sees these invoices in the portal. Select all the invoices of the company to share them all.</p>
+                <footer>
+                    <button name="action_apply" type="object" string="Authorize" class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_training_invoice_contacts" model="ir.actions.act_window">
+        <field name="name">Authorize Portal Contacts</field>
+        <field name="res_model">training.invoice.contacts</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="binding_model_id" ref="account.model_account_move"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="group_ids" eval="[Command.link(ref('sales_team.group_sale_salesman')), Command.link(ref('account.group_account_invoice'))]"/>
+    </record>
+</odoo>

@@ -28,3 +28,5 @@ rule_crm_session_confirmation_owner,Session assistant owner,training.crm.session
 rule_crm_session_confirmation_line_owner,Session participant assistant owner,training.crm.session.confirmation.line,,crud,"[('create_uid', '=', user.id), ('wizard_id', 'access', 'write')] if user.active else [('id', '=', 0)]"
 access_session_confirmation_notice,Session confirmation emails,training.session.confirmation.notice,training_management.group_training_coordinator,r,"[('lead_id','access','read')]"
 rule_session_confirmation_notice_company,Session confirmation email company,training.session.confirmation.notice,,crud,"[('company_id','in',company_ids)] if user.active else [('id','=',0)]"
+access_training_invoice_contacts_sales,Invoice portal contacts (sales),training.invoice.contacts,sales_team.group_sale_salesman,crud,
+access_training_invoice_contacts_billing,Invoice portal contacts (billing),training.invoice.contacts,account.group_account_invoice,crud,

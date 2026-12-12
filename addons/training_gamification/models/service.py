@@ -11,8 +11,12 @@ recovers nothing: only events dated after the account and the rule start count.
 Extension modules add event types by overriding ``_event_types``.
 """
 
+import logging
+
 from odoo import api, fields, models
 from odoo.exceptions import AccessError
+
+_logger = logging.getLogger(__name__)
 
 
 class GamificationService(models.AbstractModel):
@@ -162,9 +166,18 @@ class GamificationService(models.AbstractModel):
         if not self.env.su and not self.env.user._is_system():
             raise AccessError(self.env._("Only an administrator can apply points rules."))
         Rule = self.env["training.gamification.rule"].sudo()
-        rules = Rule.browse(rules.ids) if rules is not None else Rule.search([("active", "=", True)])
+        rules_given = rules is not None
+        rules = Rule.browse(rules.ids) if rules_given else Rule.search([("active", "=", True)])
         for rule in rules.filtered("active"):
-            self._reconcile_rule(rule)
+            if rules_given:
+                self._reconcile_rule(rule)
+                continue
+            # #102: in the hourly task, one failing rule must not stop the others.
+            try:
+                with self.env.cr.savepoint():
+                    self._reconcile_rule(rule)
+            except Exception:  # noqa: BLE001
+                _logger.exception("Points rule %s could not be applied", rule.id)
 
     @api.model
     def _reconcile_rule(self, rule):
