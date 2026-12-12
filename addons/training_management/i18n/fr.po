@@ -19460,3 +19460,16 @@ msgstr "Paramètres des formations"
 #: model_terms:ir.ui.view,arch_db:training_management.view_training_settings_form
 msgid "Save"
 msgstr "Enregistrer"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_allocation.py:0
+#: model_terms:ir.ui.view,arch_db:training_management.view_training_allocation_form
+msgid "Name a Participant"
+msgstr "Désigner un participant"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_allocation.py:0
+msgid "This allocation has no place left to name."
+msgstr "Ce lot n’a plus de place à désigner."

@@ -41,6 +41,15 @@ class TrainingEnrollment(models.Model):
         "res.users", ondelete="restrict", check_company=True, groups="training_management.group_training_coordinator"
     )
     allocation_id = fields.Many2one("training.seat.allocation", ondelete="restrict", check_company=True)
+
+    @api.onchange("participant_id")
+    def _onchange_participant_account(self):
+        # #69, #72: a contact with a single active account gets it on the enrollment.
+        for enrollment in self.filtered(lambda item: item.participant_id and not item.user_id):
+            users = enrollment.participant_id.user_ids.filtered(lambda user: user.active and not user._is_public())
+            if len(users) == 1:
+                enrollment.user_id = users
+
     free_reason = fields.Text(string="Free Invitation Reason")
     requested_at = fields.Datetime(default=fields.Datetime.now, readonly=True, required=True, copy=False)
     state = fields.Selection(

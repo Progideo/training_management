@@ -269,6 +269,7 @@
                 <header>
                     <button groups="training_management.group_training_coordinator" name="action_confirm" type="object" string="Confirm Allocation" invisible="state != 'reserved'"/>
                     <button groups="training_management.group_training_coordinator" name="action_open_extend" type="object" string="Extend Deadline" invisible="state != 'reserved'"/>
+                    <button groups="training_management.group_training_coordinator" name="action_name_participant" type="object" string="Name a Participant" class="btn-primary" invisible="state not in ('reserved', 'confirmed') or unnamed_seats &lt;= 0"/>
                     <button groups="training_management.group_training_coordinator" name="action_open_release" type="object" string="Release Places" invisible="state not in ('reserved', 'confirmed')"/>
                     <button groups="training_management.group_training_coordinator" name="action_expire" type="object" string="Record Expiry" invisible="state != 'reserved'"/>
                     <button groups="training_management.group_training_coordinator" name="action_open_reason" type="object" string="Cancel Allocation" context="{'reason_action': 'action_cancel'}" invisible="state in ('expired', 'cancelled')"/>

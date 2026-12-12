@@ -64,7 +64,9 @@ class TrainingEnrollmentOperation(models.TransientModel):
             "allocation_id": source.allocation_id.id,
         }
         if not source.allocation_id:
-            values["free_reason"] = self.env._("Replacement of %(name)s: %(reason)s", name=source.participant_id.name, reason=self.reason)
+            values["free_reason"] = self.env._(
+                "Replacement of %(name)s: %(reason)s", name=source.participant_id.name, reason=self.reason
+            )
         return self.env["training.enrollment"].create(values)
 
     def action_apply(self):

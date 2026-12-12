@@ -146,9 +146,20 @@ class NotificationEnrollment(models.Model):
         if changed and self.company_id.sudo().training_notification_template_id:
             kind = "change" if values.get("state") and values["state"] != previous else "access"
             if kind == "access" or values.get("state") != "confirmed":
-                # #73: the changes of one transaction make a single message, not one per change.
-                moment = fields.Datetime.to_string(self.env.cr.now())
-                self.env["training.notification"]._queue(self, kind, "update:%s" % moment)
+                operation = (
+                    self.env["training.operation"]
+                    .sudo()
+                    .search(
+                        [
+                            ("model_name", "=", self._name),
+                            ("record_id", "=", self.id),
+                            ("delivery_id", "=", self.delivery_id.id),
+                        ],
+                        order="id desc",
+                        limit=1,
+                    )
+                )
+                self.env["training.notification"]._queue(self, kind, "%s:%s" % (kind, operation.id))
         return result
 
 

@@ -225,6 +225,21 @@ class TrainingSeatAllocation(models.Model):
             "context": {"default_allocation_id": self.id},
         }
 
+    def action_name_participant(self):
+        """#69: a place still to be named receives its participant, whose requested enrollment is created."""
+        self.ensure_one()
+        self._require_coordinator()
+        if self.state not in ("reserved", "confirmed") or self.unnamed_seats <= 0:
+            raise ValidationError(self.env._("This allocation has no place left to name."))
+        return {
+            "type": "ir.actions.act_window",
+            "name": self.env._("Name a Participant"),
+            "res_model": "training.enrollment",
+            "view_mode": "form",
+            "target": "new",
+            "context": {"default_delivery_id": self.delivery_id.id, "default_allocation_id": self.id},
+        }
+
     def action_open_release(self):
         self.ensure_one()
         self._require_coordinator()

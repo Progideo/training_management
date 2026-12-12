@@ -6,7 +6,7 @@ from psycopg2 import IntegrityError
 
 from odoo import Command, fields, models
 from odoo.exceptions import AccessError, ValidationError
-from odoo.tests import TransactionCase, new_test_user, tagged
+from odoo.tests import Form, TransactionCase, new_test_user, tagged
 from odoo.tools import mute_logger
 
 
@@ -249,8 +249,36 @@ class TestEnrollment(EnrollmentCase):
         wizard.action_apply()
         self.assertEqual(old.state, "replaced")
         new = old.successor_id
-        self.assertEqual((new.participant_id, new.user_id, new.state), (self.portal_b.partner_id, self.portal_b, "requested"))
+        self.assertEqual(
+            (new.participant_id, new.user_id, new.state), (self.portal_b.partner_id, self.portal_b, "requested")
+        )
         self.assertIn("Fictional replacement by a colleague", old.message_ids[0].body)
+
+    def test_unnamed_place_receives_its_participant(self):
+        # #69: the coordinator names the participant of a place still to be named.
+        delivery = self.delivery()
+        lot = (
+            self.env["training.seat.allocation"]
+            .with_user(self.coordinator)
+            .create(
+                {
+                    "delivery_id": delivery.id,
+                    "customer_id": self.portal_b.partner_id.id,
+                    "quantity": 1,
+                    "source_reference": "Fictional lot",
+                    "expires_at": fields.Datetime.now() + timedelta(days=5),
+                }
+            )
+        )
+        self.assertEqual(lot.unnamed_seats, 1)
+        action = lot.with_user(self.coordinator).action_name_participant()
+        self.assertEqual(action["context"]["default_allocation_id"], lot.id)
+        form = Form(self.env["training.enrollment"].with_user(self.coordinator).with_context(**action["context"]))
+        form.participant_id = self.portal_b.partner_id
+        self.assertEqual(form.user_id, self.portal_b)
+        enrollment = form.save()
+        self.assertEqual((enrollment.allocation_id, enrollment.state), (lot, "requested"))
+        self.assertEqual(lot.unnamed_seats, 0)
 
     def test_direct_write_context_and_history_protected(self):
         delivery = self.delivery()
