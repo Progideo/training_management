@@ -231,6 +231,27 @@ class TestEnrollment(EnrollmentCase):
         self.assertEqual(new.successor_id, target)
         self.assertEqual(new.state, "postponed")
 
+    def test_replacement_chosen_directly_with_its_account(self):
+        # #72: the coordinator picks the replacement contact; its enrollment gets its account.
+        old = self.admitted()
+        wizard = (
+            self.env["training.enrollment.operation"]
+            .with_user(self.coordinator)
+            .create(
+                {
+                    "enrollment_id": old.id,
+                    "operation": "replace",
+                    "replacement_partner_id": self.portal_b.partner_id.id,
+                    "reason": "Fictional replacement by a colleague",
+                }
+            )
+        )
+        wizard.action_apply()
+        self.assertEqual(old.state, "replaced")
+        new = old.successor_id
+        self.assertEqual((new.participant_id, new.user_id, new.state), (self.portal_b.partner_id, self.portal_b, "requested"))
+        self.assertIn("Fictional replacement by a colleague", old.message_ids[0].body)
+
     def test_direct_write_context_and_history_protected(self):
         delivery = self.delivery()
         e = self.enrollment(delivery)

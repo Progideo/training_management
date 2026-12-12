@@ -33,6 +33,15 @@ class QualityDelivery(models.Model):
     complaint_response_days = fields.Integer(default=0, string="Complaint Response Target (Days)", groups=COORDINATOR)
     complaint_ids = fields.One2many("training.complaint", "delivery_id", groups=COORDINATOR + "," + QUALITY)
 
+    @api.private
+    def _complaint_intake(self):
+        """Reviewer and response target of the session, else the company defaults (#81)."""
+        self.ensure_one()
+        company = self.company_id.sudo()
+        reviewer = self.sudo().complaint_quality_id or company.training_complaint_quality_id
+        days = self.sudo().complaint_response_days or company.training_complaint_response_days
+        return reviewer, days
+
     @api.constrains("complaint_quality_id", "complaint_response_days")
     def _check_complaint_intake(self):
         for row in self:

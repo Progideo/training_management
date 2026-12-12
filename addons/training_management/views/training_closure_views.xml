@@ -75,7 +75,7 @@
                 </header>
                 <sheet>
                     <div class="alert alert-info" role="status">A complete dossier does not constitute Qualiopi certification.</div>
-                    <div class="alert alert-info" role="note"><strong>Certificate conditions</strong><p>Participation: validated attendance or activity evidence. Completion: controlled completion evidence. Achievement: a validated learning assessment meeting its threshold.</p><p>Complete and validate the missing evidence below before closing the dossier.</p></div>
+                    <div class="alert alert-info" role="note"><strong>Certificate conditions</strong><p>Participation: validated attendance or activity evidence. Completion: controlled completion evidence. Achievement: a validated learning assessment meeting its threshold.</p><p invisible="state != 'open' or not missing">Complete and validate the missing evidence below before closing the dossier.</p></div>
                     <div class="oe_title">
                         <label for="enrollment_id"/>
                         <h1><field name="enrollment_id" options="{'no_open': True}"/></h1>

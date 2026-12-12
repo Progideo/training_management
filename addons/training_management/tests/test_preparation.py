@@ -90,6 +90,41 @@ class PreparationCase(EnrollmentCase):
 
 @tagged("post_install", "-at_install")
 class TestPreparation(PreparationCase):
+    def test_moving_the_delivery_moves_its_sessions_and_fixed_access(self):
+        # #67: one action reschedules the delivery and its sessions; the fixed access follows.
+        delivery = self.delivery(
+            kind="session",
+            start_at="2027-01-04 09:00:00",
+            end_at="2027-01-04 12:00:00",
+            timezone="UTC",
+            access_policy="fixed",
+            access_start="2027-01-01 00:00:00",
+            access_end="2027-01-09 00:00:00",
+        )
+        session = (
+            self.env["training.session"]
+            .with_user(self.coordinator)
+            .create(
+                {
+                    "name": "Fictional single session",
+                    "delivery_id": delivery.id,
+                    "instructor_id": self.portal.partner_id.id,
+                    "mode": "remote",
+                    "meeting_url": "https://example.invalid/room",
+                    "start_date": "2027-01-04",
+                    "end_date": "2027-01-04",
+                    "start_hour": 9,
+                    "end_hour": 12,
+                }
+            )
+        )
+        delivery.with_user(self.coordinator).action_change_dates(
+            start_at="2027-01-11 09:00:00", end_at="2027-01-11 12:00:00", reason="Fictional postponement"
+        )
+        self.assertEqual(str(session.start_at), "2027-01-11 09:00:00")
+        self.assertEqual(str(session.end_at), "2027-01-11 12:00:00")
+        self.assertEqual(str(delivery.access_end), "2027-01-16 00:00:00")
+
     def test_native_forms_batch_and_single_confirmation(self):
         delivery = self.delivery(kind="session", start_at="2027-01-01", end_at="2027-02-01", timezone="UTC")
         action = delivery.action_add_sessions()
@@ -191,6 +226,53 @@ class TestPreparation(PreparationCase):
         line._onchange_delivery_schedule()
         self.assertEqual((str(line.start_date), line.start_hour, line.end_hour), ("2027-01-06", 9, 12))
         self.assertEqual(line.start_at, datetime(2027, 1, 6, 8))
+
+    def test_next_line_after_the_end_extends_a_delivery_in_preparation(self):
+        # #82: the proposed line is the day after the last session, even past the end of the delivery.
+        delivery = self.delivery(
+            kind="session", start_at="2027-01-04 00:00:00", end_at="2027-01-04 18:00:00", timezone="UTC"
+        )
+        delivery.with_user(self.coordinator).write(
+            {
+                "session_ids": [
+                    Command.create(
+                        {
+                            "name": "Fictional first day",
+                            "instructor_id": self.portal.partner_id.id,
+                            "mode": "remote",
+                            "meeting_url": "https://example.invalid/room",
+                            "start_date": "2027-01-04",
+                            "end_date": "2027-01-04",
+                            "start_hour": 13,
+                            "end_hour": 16,
+                        }
+                    )
+                ]
+            }
+        )
+        line = self.env["training.session"].with_user(self.coordinator).new({"delivery_id": delivery.id})
+        line._onchange_delivery_schedule()
+        self.assertEqual((str(line.start_date), line.start_hour, line.end_hour), ("2027-01-05", 13, 16))
+        delivery.with_user(self.coordinator).write(
+            {
+                "session_ids": [
+                    Command.create(
+                        {
+                            "name": "Fictional second day",
+                            "instructor_id": self.portal.partner_id.id,
+                            "mode": "remote",
+                            "meeting_url": "https://example.invalid/room",
+                            "start_date": "2027-01-05",
+                            "end_date": "2027-01-05",
+                            "start_hour": 13,
+                            "end_hour": 16,
+                        }
+                    )
+                ]
+            }
+        )
+        self.assertEqual(str(delivery.end_at), "2027-01-05 16:00:00")
+        self.assertEqual(len(delivery.session_ids), 2)
 
     def test_conflict_refusal_exception_modification_and_unavailability(self):
         first, _session = self.planned()

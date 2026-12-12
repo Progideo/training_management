@@ -137,6 +137,7 @@
 <div>
     <p>Hello,</p>
     <p>New session dates have been published for a training you follow. Consult the current public information before requesting a place.</p>
+    <p><strong t-out="object.delivery_id.program_id.title"/> — <t t-out="format_datetime(object.delivery_id.start_at, tz=object.delivery_id.timezone)"/> (<t t-out="object.delivery_id.timezone"/>)</p>
     <p><a t-att-href="object.delivery_id.get_base_url() + '/formations/%s/sessions' % object.delivery_id.program_id.id">View session dates</a></p>
     <p><a t-att-href="object.training_mail_manage_url()">Manage or unsubscribe from date alerts</a></p>
 </div></field>

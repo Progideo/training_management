@@ -136,9 +136,52 @@ class TrainingDelivery(models.Model):
                 raise ValidationError(self.env._("A session is cancelled with Change Session, never removed."))
 
     def action_change_dates(self, start_at=None, end_at=None, access_start=None, access_end=None, reason=None):
+        self.ensure_one()
+        before = (self.start_at, self.end_at, self.access_end)
         result = super().action_change_dates(start_at, end_at, access_start, access_end, reason)
+        shift = self._date_shift(before)
+        if shift:
+            # #67: moving the delivery as a whole moves its sessions with it, in one action.
+            self._shift_sessions(shift, reason)
+            if self.access_policy == "fixed" and access_end is None and before[2]:
+                self._shift_fixed_access(before[2], shift, reason)
         self.session_ids.filtered(lambda item: not item.cancelled)._check_definition()
         return result
+
+    @api.private
+    def _date_shift(self, before):
+        """Whole days by which the delivery period moved unchanged, if it did."""
+        start, end = before[0], before[1]
+        if not (start and end and self.start_at and self.end_at) or self.start_at == start:
+            return None
+        shift = self.start_at - start
+        if self.end_at - self.start_at != end - start or shift.seconds or shift.microseconds:
+            return None
+        return shift
+
+    @api.private
+    def _shift_sessions(self, shift, reason):
+        for session in self.session_ids.filtered(lambda item: not item.cancelled).sorted(
+            "start_at", reverse=shift.days > 0
+        ):
+            if self.start_at <= session.start_at and session.end_at <= self.end_at:
+                continue
+            session._apply_schedule(
+                {"start_date": session.start_date + shift, "end_date": session.end_date + shift},
+                reason,
+            )
+
+    @api.private
+    def _shift_fixed_access(self, previous_end, shift, reason):
+        """Extend the fixed access period, and the accesses that followed it (#67)."""
+        new_end = previous_end + shift
+        if new_end <= previous_end:
+            return
+        self.action_change_dates(access_end=new_end, reason=reason)
+        for enrollment in self.enrollment_ids.filtered(
+            lambda item: item.state == "confirmed" and item.access_end == previous_end
+        ):
+            enrollment._store({"access_end": new_end}, reason)
 
     def action_add_sessions(self):
         self.ensure_one()

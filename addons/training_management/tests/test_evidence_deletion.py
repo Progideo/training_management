@@ -14,6 +14,15 @@ class TestEvidenceDeletion(ClosureCase):
     def setUpClass(cls):
         super().setUpClass()
         cls.admin = cls.env.ref("base.user_admin")
+        cls.training_admin = cls.env["res.users"].create(
+            {
+                "name": "Fictional training administrator",
+                "login": "fictional.training.admin",
+                "company_id": cls.env.company.id,
+                "company_ids": [(6, 0, cls.env.company.ids)],
+                "group_ids": [(6, 0, [cls.env.ref("training_management.group_training_manager").id])],
+            }
+        )
 
     def test_only_an_administrator_deletes_evidence(self):
         dossier = self.dossier()
@@ -71,3 +80,17 @@ class TestEvidenceDeletion(ClosureCase):
         with self.assertRaisesRegex(ValidationError, "legal hold"):
             enrollment.with_user(self.admin).action_training_delete_dossier()
         self.assertTrue(enrollment.exists())
+
+    def test_training_administrator_deletes_an_unfrozen_finished_dossier(self):
+        # #91: the Training Management administrator, not only the Odoo administrator.
+        enrollment = self.opened()
+        dossier = self.dossier(enrollment)
+        enrollment.action_cancel(reason="Fictional cancellation")
+        with self.assertRaisesRegex(ValidationError, "legal hold"):
+            enrollment.with_user(self.training_admin).action_training_delete_dossier()
+        dossier.with_user(self.quality).frozen = False
+        with self.assertRaises(AccessError):
+            enrollment.with_user(self.coordinator).action_training_delete_dossier()
+        enrollment.with_user(self.training_admin).action_training_delete_dossier()
+        self.assertFalse(enrollment.exists())
+        self.assertFalse(dossier.exists())

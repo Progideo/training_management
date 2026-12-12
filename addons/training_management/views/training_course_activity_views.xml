@@ -17,7 +17,7 @@
                             <field name="optional"/>
                             <field name="due_days"/>
                             <field name="dependency_ids" widget="many2many_tags"/>
-                            <field name="instructions" optional="hide"/>
+                            <field name="instructions" optional="show"/>
                         </list>
                     </field>
                 </page>

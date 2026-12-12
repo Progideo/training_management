@@ -21,6 +21,10 @@ class TrainingEnrollmentOperation(models.TransientModel):
     )
     deadline = fields.Datetime()
     target_id = fields.Many2one("training.enrollment", string="New Requested Enrollment", check_company=True)
+    # #72: the replacement is chosen directly; its requested enrollment is created with its account.
+    replacement_partner_id = fields.Many2one(
+        "res.partner", string="Replacement Participant", check_company=True, domain="[('is_company', '=', False)]"
+    )
     source_delivery_id = fields.Many2one(related="enrollment_id.delivery_id")
     source_participant_id = fields.Many2one(related="enrollment_id.participant_id")
     source_allocation_id = fields.Many2one(related="enrollment_id.allocation_id")
@@ -45,6 +49,23 @@ class TrainingEnrollmentOperation(models.TransientModel):
     @api.onchange("operation")
     def _onchange_operation(self):
         self.target_id = False
+        self.replacement_partner_id = False
+
+    @api.private
+    def _replacement_target(self):
+        """The requested enrollment of the chosen replacement, created in the same place."""
+        source = self.enrollment_id
+        partner = self.replacement_partner_id
+        users = partner.user_ids.filtered(lambda user: user.active and not user._is_public())
+        values = {
+            "delivery_id": source.delivery_id.id,
+            "participant_id": partner.id,
+            "user_id": users.id if len(users) == 1 else False,
+            "allocation_id": source.allocation_id.id,
+        }
+        if not source.allocation_id:
+            values["free_reason"] = self.env._("Replacement of %(name)s: %(reason)s", name=source.participant_id.name, reason=self.reason)
+        return self.env["training.enrollment"].create(values)
 
     def action_apply(self):
         self.ensure_one()
@@ -59,10 +80,19 @@ class TrainingEnrollmentOperation(models.TransientModel):
             elif self.operation == "extend":
                 enrollment.action_extend_access(self.deadline, reason=self.reason)
             else:
+                if self.operation == "replace" and not self.target_id and self.replacement_partner_id:
+                    self.target_id = self._replacement_target()
                 if not self.target_id:
                     raise ValidationError(self.env._("Choose a new requested enrollment."))
                 if self.operation == "replace":
                     enrollment.action_replace(self.target_id.id, reason=self.reason)
+                    enrollment.message_post(
+                        body=self.env._(
+                            "Replaced by %(name)s. Reason: %(reason)s",
+                            name=self.target_id.participant_id.name,
+                            reason=self.reason,
+                        )
+                    )
                 else:
                     enrollment.action_postpone(self.target_id.id, reason=self.reason)
         return {"type": "ir.actions.act_window_close"}

@@ -102,6 +102,27 @@ class TestHalfdayAttendance(AttendanceCase, HttpCase):
             with self.assertRaises(ValidationError):
                 self.sign(session, enrollment, periods[1]["key"])
 
+    def test_halfday_of_two_sessions_opens_with_the_first_one(self):
+        # #94: a participant present at the first session signs during it.
+        delivery = self.delivery(kind="session", start_at="2027-01-01", end_at="2027-01-05")
+        delivery.attendance_mode = "mixed"
+        first = self.scheduled_session(delivery)
+        first.write({"start_date": "2027-01-04", "end_date": "2027-01-04", "start_hour": 13, "end_hour": 14.5})
+        second = self.scheduled_session(delivery)
+        second.write({"start_date": "2027-01-04", "end_date": "2027-01-04", "start_hour": 15, "end_hour": 17})
+        delivery.action_confirm(conflict_reason="Fictional fixture")
+        with patch("odoo.fields.Datetime.now", return_value=first.start_at - timedelta(hours=2)):
+            enrollment = self.opened(delivery)
+        key = self.service()._periods(first)[0]["key"]
+        self.assertEqual(key, self.service()._periods(second)[0]["key"])
+        with patch("odoo.fields.Datetime.now", return_value=first.start_at - timedelta(minutes=1)):
+            with self.assertRaises(ValidationError):
+                self.sign(first, enrollment, key)
+        with patch("odoo.fields.Datetime.now", return_value=first.start_at + timedelta(minutes=5)):
+            self.sign(first, enrollment, key)
+        rows = self.env["training.attendance"].search([("enrollment_id", "=", enrollment.id)])
+        self.assertEqual(rows.session_id, first | second)
+
     def test_historical_evidence_requires_invalidation_before_halfday_replacement(self):
         _, session, enrollment = self.scheduled()
         old = self.declare(session, enrollment)

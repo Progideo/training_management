@@ -1,4 +1,5 @@
 from odoo import http
+from odoo.fields import Domain
 from odoo.http import request
 from odoo.addons.payment.controllers.payment_status import PaymentStatus
 from odoo.addons.account.controllers.portal import PortalAccount
@@ -14,7 +15,19 @@ class TrainingPortalDocumentAccess:
 
 
 class TrainingCustomerPortal(TrainingPortalDocumentAccess, CustomerPortal):
-    pass
+    def _prepare_quotations_domain(self, partner):
+        # #77: a registration waiting for its session to be confirmed stays a draft
+        # order; it is listed, without any payment until the session is confirmed.
+        return Domain.OR(
+            [
+                super()._prepare_quotations_domain(partner),
+                [
+                    ("partner_id", "child_of", [partner.commercial_partner_id.id]),
+                    ("state", "=", "draft"),
+                    ("training_registration_delivery_id", "!=", False),
+                ],
+            ]
+        )
 
 
 class TrainingAccountPortal(TrainingPortalDocumentAccess, PortalAccount):

@@ -12,7 +12,8 @@
                     <field name="source_allocation_id" invisible="1"/>
                     <field name="operation"/>
                     <field name="deadline" invisible="operation not in ('reserve', 'extend')"/>
-                    <field name="target_id" invisible="operation not in ('postpone', 'replace')" options="{'no_create': True}" domain="[('state', '=', 'requested'), ('company_id', '=', company_id), ('id', '!=', enrollment_id)] + ([('delivery_id', '=', source_delivery_id), ('allocation_id', '=', source_allocation_id), ('participant_id', '!=', source_participant_id)] if operation == 'replace' else [('delivery_id', '!=', source_delivery_id), ('participant_id', '=', source_participant_id)])"/>
+                    <field name="target_id" invisible="operation not in ('postpone', 'replace') or replacement_partner_id" options="{'no_create': True}" domain="[('state', '=', 'requested'), ('company_id', '=', company_id), ('id', '!=', enrollment_id)] + ([('delivery_id', '=', source_delivery_id), ('allocation_id', '=', source_allocation_id), ('participant_id', '!=', source_participant_id)] if operation == 'replace' else [('delivery_id', '!=', source_delivery_id), ('participant_id', '=', source_participant_id)])"/>
+                    <field name="replacement_partner_id" invisible="operation != 'replace' or target_id" options="{'no_create': True}"/>
                     <field name="reason"/>
                 </group>
                 <footer>

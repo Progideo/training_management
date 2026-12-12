@@ -10,12 +10,21 @@ portal flow running in sudo stays refused.
 from odoo.exceptions import ValidationError
 
 
+def may_delete_evidence(env):
+    """Odoo administrator, or Training Management administrator once that module is installed."""
+    user = env.user
+    if user._is_system():
+        return True
+    group = env.ref("training_management.group_training_manager", raise_if_not_found=False)
+    return bool(group) and user.active and group in user.all_group_ids
+
+
 def require_evidence_deletion(records, message, error=ValidationError):
     """Refuse the deletion of evidence unless an administrator deletes it outside any hold."""
     if not records:
         return
     env = records.env
-    if not env.user._is_system():
+    if not may_delete_evidence(env):
         raise error(message)
     rows = records.sudo().with_context(active_test=False)
     finished = getattr(type(records), "_training_finished_states", None)

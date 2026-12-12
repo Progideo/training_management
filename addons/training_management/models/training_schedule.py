@@ -188,8 +188,9 @@ class TrainingSession(models.Model):
                 day, start_hour, end_hour = day.date(), 9, 17
             else:
                 continue
-            # Stay inside the delivery: first and last day keep its hours.
-            if delivery.end_at:
+            # Stay inside a confirmed delivery: first and last day keep its hours. In
+            # preparation, the next day is proposed and the delivery grows with it (#82).
+            if delivery.end_at and delivery.state != "preparation":
                 last = fields.Datetime.context_timestamp(delivery.with_context(tz=delivery.timezone), delivery.end_at)
                 if day >= last.date():
                     day, end_hour = last.date(), min(end_hour, last.hour + last.minute / 60)
@@ -397,6 +398,7 @@ class TrainingSession(models.Model):
         # validated input above may define a session; generated values are not
         # allowed to enter through defaults (UTC instants, company, cancellation).
         clean_context = {key: value for key, value in self.env.context.items() if not key.startswith("default_")}
+        self._extend_preparing_deliveries(vals_list)
         records = super(TrainingSession, self.with_context(clean_context)).create(vals_list)  # pylint: disable=super-method-mismatch,context-overridden  # deliberately discard untrusted defaults
         for record in records:
             self.env["training.operation"]._record(
@@ -404,6 +406,30 @@ class TrainingSession(models.Model):
             )
         records.filtered(lambda item: item.delivery_id.state == "confirmed")._reserve(conflict_reason)
         return records
+
+    @api.private
+    def _extend_preparing_deliveries(self, vals_list):
+        """A session planned after the end of a delivery in preparation extends that delivery (#82)."""
+        ends = {}
+        for values in vals_list:
+            delivery = self.env["training.delivery"].browse(values.get("delivery_id")).exists()
+            if delivery.state != "preparation" or not delivery.end_at or not values.get("end_date"):
+                continue
+            try:
+                end = local_instant(
+                    fields.Date.to_date(values["end_date"]),
+                    values.get("end_hour", 17),
+                    delivery.timezone or "UTC",
+                    values.get("end_occurrence"),
+                )
+            except ValueError:
+                continue  # the session's own check reports the invalid schedule
+            if end > delivery.end_at:
+                ends[delivery] = max(end, ends.get(delivery, end))
+        for delivery, end in ends.items():
+            delivery.action_change_dates(
+                end_at=end, reason=self.env._("Delivery extended to include a session added in preparation.")
+            )
 
     @api.private
     def _apply_schedule(self, vals, reason=None, cancel=False, conflict_reason=None):
@@ -462,6 +488,7 @@ class TrainingSession(models.Model):
         self._require_coordinator()
         return {
             "type": "ir.actions.act_window",
+            "name": self.env._("Change Session"),
             "res_model": "training.session.edit",
             "view_mode": "form",
             "target": "new",

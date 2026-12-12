@@ -122,6 +122,8 @@ class TestSessionRegistrationPayment(SessionAlertCase, HttpCase):
         self.assertEqual(
             (order.state, order.partner_id, order.training_attendee_count), ("draft", self.portal.partner_id, 2)
         )
+        # #77: the waiting registration is listed in My account, without payment.
+        self.assertIn(order.name, self.url_open("/my/quotes").text)
         self.assertEqual(order.training_portal_partner_ids, self.portal.partner_id)
         self.assertEqual(order.order_line.product_uom_qty, 2)
         self.assertEqual(order.amount_untaxed, 1800)
@@ -195,10 +197,15 @@ class TestSessionRegistrationPayment(SessionAlertCase, HttpCase):
             self.assertEqual(order.state, "draft")
             self.assertFalse(order.training_payment_requested_at)
             self.assertFalse(order._has_to_be_paid())
-        # Too late to register on an unconfirmed session: no reservation could last.
+        # Too late to register on an unconfirmed session: no reservation could last (#99).
         late = self.published_session(days=5)
-        _page, payload = self.form(late, count="1")
-        self.assertIn('role="alert"', self.url_open(self.url(late), data=payload).text)
+        course = self.url_open(f"/formations/catalogue/{self.course.id}").text
+        self.assertIn("Inscriptions en ligne closes", course)
+        response = self.url_open(self.url(late))
+        self.assertEqual(response.status_code, 200)
+        page = html.fromstring(response.content)
+        self.assertTrue(page.xpath("//*[@role='alert']"))
+        self.assertFalse(page.xpath("//input[@name='submission_token']"))
         self.assertFalse(self.order_of(late))
 
     def test_session_without_public_price_keeps_the_request(self):

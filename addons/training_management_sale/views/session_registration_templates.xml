@@ -8,21 +8,23 @@
                     <div t-foreach="public_sessions" t-as="session"
                          t-attf-class="form-check o_training_course_session #{'o_training_course_session_confirmed' if session['confirmed'] else ''}">
                         <input class="form-check-input" type="radio" name="session" t-att-id="'training_session_%s' % session['id']"
-                               t-att-value="session['id']" t-att-disabled="not session['limit']" t-att-checked="session['id'] == selected_session"/>
+                               t-att-value="session['id']" t-att-disabled="not session['limit'] or session['closed']" t-att-checked="session['id'] == selected_session"/>
                         <label class="form-check-label" t-att-for="'training_session_%s' % session['id']">
                             <span class="o_training_course_session_main">
                                 <span t-if="session['confirmed']" class="badge text-bg-success mb-1">Session confirmée</span>
                                 <strong class="d-block" t-out="session['dates']"/>
                                 <span class="d-block small"><t t-out="session['mode']"/><t t-if="session['location']"> · <t t-out="session['location']"/></t><t t-if="session['hours']"> · <t t-out="session['hours']"/></t></span>
                             </span>
-                            <span t-if="not session['limit']" class="o_training_course_seats">Session complète</span>
+                            <span t-if="session['closed']" class="o_training_course_seats">Inscriptions en ligne closes</span>
+                            <span t-elif="not session['limit']" class="o_training_course_seats">Session complète</span>
                             <span t-elif="session['few_seats']" class="o_training_course_seats o_training_course_seats_low">Plus que <t t-out="session['seats_left']"/> place(s)</span>
-                            <span t-elif="session['seats_left']" class="o_training_course_seats o_training_course_seats_open"><t t-out="session['seats_left']"/> places</span>
                         </label>
                     </div>
                 </fieldset>
                 <button t-if="selected_session" type="submit" class="btn btn-primary btn-lg w-100">S’inscrire à cette session</button>
             </form>
+            <!-- #78: without a session open to registration, the course page offers the date alert. -->
+            <a t-if="not selected_session and date_alert_url" id="training_course_date_alert" class="btn btn-outline-primary w-100 mt-2" t-att-href="date_alert_url">M’alerter des nouvelles dates</a>
         </xpath>
     </template>
 
@@ -56,7 +58,7 @@
                             <div t-if="error" class="alert alert-danger rounded-0" role="alert" t-out="error"/>
                             <section class="o_training_public_block o_training_public_block_main" aria-labelledby="training-registration-title">
                                 <h2 id="training-registration-title">Vos coordonnées</h2>
-                                <form t-if="session['limit']" method="post" t-att-action="session['url']">
+                                <form t-if="session['limit'] and not session['closed']" method="post" t-att-action="session['url']">
                                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                                     <input type="hidden" name="submission_token" t-att-value="token"/>
                                     <div class="row g-3 mb-4">
@@ -113,7 +115,7 @@
                                 <h2 id="training-registration-title">Votre inscription</h2>
                                 <p t-if="session['confirmed']" id="training_registration_payment_now">Cette session est confirmée : vous réglez votre inscription à l’étape suivante pour confirmer votre participation.</p>
                                 <p t-else="" id="training_registration_payment_later">Cette session n’est pas encore confirmée. Votre inscription est enregistrée sans paiement : dès la confirmation de la session, vous recevrez une demande de paiement pour confirmer votre participation.</p>
-                                <form t-if="session['limit']" method="post" t-att-action="session['url']">
+                                <form t-if="session['limit'] and not session['closed']" method="post" t-att-action="session['url']">
                                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                                     <input type="hidden" name="submission_token" t-att-value="token"/>
                                     <p>Inscription au nom de <strong t-out="partner.name"/> (<t t-out="partner.email"/>).</p>
