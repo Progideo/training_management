@@ -8281,6 +8281,7 @@ msgstr ""
 #: code:addons/training_management/models/training_delivery_overview.py:0
 #: model:ir.model.fields,field_description:training_management.field_training_delivery__overview_complaint_count
 #: model_terms:ir.ui.view,arch_db:training_management.view_training_delivery_form
+#: model_terms:ir.ui.view,arch_db:training_management.view_training_settings_form
 msgid "Complaints"
 msgstr "Réclamations"
 
@@ -12779,7 +12780,6 @@ msgid "Used Count"
 msgstr "Nombre consommé"
 
 #. module: training_management
-#. module: training_management
 #: model:mail.template,subject:training_management.mail_template_tutoring_notice
 msgid ""
 "{{ object.notice_state == 'cancelled' and 'Your tutoring reservation is "
@@ -15816,6 +15816,7 @@ msgstr "Tous mes accompagnements"
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.portal_training
 #: model:ir.model.fields,field_description:training_management.field_res_config_settings__group_training_tutoring
+#: model:ir.model.fields,field_description:training_management.field_training_settings__tutoring
 msgid "Tutoring"
 msgstr "Tutorat"
 
@@ -18979,11 +18980,13 @@ msgstr "Parcours suivis"
 
 #. module: training_management
 #: model:ir.model.fields,help:training_management.field_res_config_settings__group_training_tutoring
+#: model:ir.model.fields,help:training_management.field_training_settings__tutoring
 msgid "Show the tutoring slots and included reservations to coordinators."
 msgstr "Affiche aux coordinateurs les créneaux de tutorat et les réservations incluses."
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.res_config_settings_view_form
+#: model_terms:ir.ui.view,arch_db:training_management.view_training_settings_form
 msgid "Options"
 msgstr "Options"
 
@@ -19373,3 +19376,87 @@ msgstr "Début et fin dans le fuseau de référence de la séance."
 #: code:addons/training_management/models/training_preparation.py:0
 msgid "A session is cancelled with Change Session, never removed."
 msgstr "Une séance s'annule avec « Modifier la séance », elle n'est jamais supprimée."
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_settings.py:0
+msgid "Choose a positive response target."
+msgstr "Choisissez un délai de réponse positif."
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_settings.py:0
+msgid "Choose one of your companies."
+msgstr "Choisissez l’une de vos sociétés."
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_settings.py:0
+msgid "Only a Training Management administrator may change these settings."
+msgstr "Seul un administrateur Training Management peut modifier ces paramètres."
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_schedule.py:0
+msgid "Delivery extended to include a session added in preparation."
+msgstr "Session prolongée pour inclure une séance ajoutée en préparation."
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/wizard/training_enrollment_operation.py:0
+msgid "Replaced by %(name)s. Reason: %(reason)s"
+msgstr "Remplacé(e) par %(name)s. Motif : %(reason)s"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/wizard/training_enrollment_operation.py:0
+msgid "Replacement of %(name)s: %(reason)s"
+msgstr "Remplacement de %(name)s : %(reason)s"
+
+#. module: training_management
+#: model:ir.model.fields,field_description:training_management.field_training_enrollment_operation__replacement_partner_id
+msgid "Replacement Participant"
+msgstr "Participant remplaçant"
+
+#. module: training_management
+#: model:ir.model.fields,field_description:training_management.field_res_company__training_complaint_quality_id
+#: model:ir.model.fields,field_description:training_management.field_training_settings__complaint_quality_id
+msgid "Default Complaint Intake Reviewer"
+msgstr "Référent qualité des réclamations par défaut"
+
+#. module: training_management
+#: model:ir.model.fields,field_description:training_management.field_res_company__training_complaint_response_days
+#: model:ir.model.fields,field_description:training_management.field_training_settings__complaint_response_days
+msgid "Default Complaint Response Target (Days)"
+msgstr "Délai de réponse aux réclamations par défaut (jours)"
+
+#. module: training_management
+#: model:ir.model.fields,help:training_management.field_res_company__training_complaint_response_days
+msgid "Used by every session that has no response target of its own."
+msgstr "Utilisé par toute session sans délai de réponse propre."
+
+#. module: training_management
+#: model:ir.model.fields,help:training_management.field_res_company__training_complaint_quality_id
+msgid "Used by every session that has no reviewer of its own."
+msgstr "Utilisé par toute session sans référent propre."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.view_training_settings_form
+msgid "Each session may still set its own complaint reviewer and response target."
+msgstr "Chaque session peut toujours définir son propre référent et son propre délai de réponse aux réclamations."
+
+#. module: training_management
+#: model:ir.model,name:training_management.model_training_settings
+msgid "Training Management Settings"
+msgstr "Paramètres de Training Management"
+
+#. module: training_management
+#: model:ir.actions.act_window,name:training_management.action_training_settings
+#: model_terms:ir.ui.view,arch_db:training_management.view_training_settings_form
+msgid "Training Settings"
+msgstr "Paramètres des formations"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.view_training_settings_form
+msgid "Save"
+msgstr "Enregistrer"

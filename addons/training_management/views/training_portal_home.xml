@@ -16,6 +16,8 @@
                      t-att-aria-valuenow="row['progress']" aria-valuemin="0" aria-valuemax="100" style="height: .4rem; max-width: 24rem;">
                     <div class="progress-bar" t-attf-style="width: #{row['progress']}%"/>
                 </div>
+                <!-- #79: the same percentage as on the course page. -->
+                <div t-if="row['progress'] is not False and row['progress'] is not None" class="small text-muted mt-1"><t t-out="row['progress']"/> %</div>
             </div>
             <a t-att-href="row['url']" t-attf-class="btn rounded-0 #{'btn-primary' if row['primary'] else 'btn-outline-primary'}" t-out="row['button']"/>
         </div>
