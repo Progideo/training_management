@@ -619,6 +619,11 @@ class TestSessionDatesHttp(SessionAlertCase, HttpCase):
         delivery.action_publish_session(reason="Publication fictive")
         notice = self.notices(delivery)
         self.assertEqual(notice.mail_id.subject, "De nouvelles dates de formation sont disponibles")
+        # #78: the French notice keeps the session title, date and timezone of the English model.
+        body = notice.mail_id.body_html
+        self.assertIn("De nouvelles dates sont publiées", body)
+        self.assertIn(delivery.program_id.title, body)
+        self.assertIn("(%s)" % delivery.timezone, body)
 
     def test_visitor_double_opt_in_and_unsubscribe_from_the_email(self):
         from freezegun import freeze_time

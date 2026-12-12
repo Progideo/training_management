@@ -1,6 +1,7 @@
 """ORG01: preparation on the existing delivery/enrollment, private adaptations."""
 
 import json
+from datetime import timedelta
 
 from odoo import Command, api, fields, models
 from odoo.exceptions import AccessError, ValidationError
@@ -145,6 +146,8 @@ class TrainingDelivery(models.Model):
             self._shift_sessions(shift, reason)
             if self.access_policy == "fixed" and access_end is None and before[2]:
                 self._shift_fixed_access(before[2], shift, reason)
+            elif self.access_policy != "fixed" and before[1]:
+                self._shift_open_accesses(before[1], shift, reason)
         self.session_ids.filtered(lambda item: not item.cancelled)._check_definition()
         return result
 
@@ -182,6 +185,16 @@ class TrainingDelivery(models.Model):
             lambda item: item.state == "confirmed" and item.access_end == previous_end
         ):
             enrollment._store({"access_end": new_end}, reason)
+
+    @api.private
+    def _shift_open_accesses(self, previous_end, shift, reason):
+        """Access counted in days or months: an access that covered the former dates moves with them (#67)."""
+        if shift <= timedelta(0):
+            return
+        for enrollment in self.enrollment_ids.filtered(
+            lambda item: item.state == "confirmed" and item.access_end and previous_end <= item.access_end < self.end_at
+        ):
+            enrollment._store({"access_end": enrollment.access_end + shift}, reason)
 
     def action_add_sessions(self):
         self.ensure_one()
