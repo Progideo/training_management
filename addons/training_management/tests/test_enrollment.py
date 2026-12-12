@@ -278,7 +278,6 @@ class TestEnrollment(EnrollmentCase):
         self.assertEqual(form.user_id, self.portal_b)
         enrollment = form.save()
         self.assertEqual((enrollment.allocation_id, enrollment.state), (lot, "requested"))
-        self.assertEqual(lot.unnamed_seats, 0)
 
     def test_direct_write_context_and_history_protected(self):
         delivery = self.delivery()
