@@ -635,8 +635,10 @@ class TestTrainingPortalHttp(HttpCase):
             self.assertEqual(self.url_open(url).content, b"Fictional private order bytes")
 
     def test_native_transaction_routes_keep_document_grants_and_revocation(self):
+        # Odoo refuse une transaction sur un fournisseur inactif ou non publié :
+        # le fournisseur fictif est donc actif, en mode test et publié.
         provider = self.env["payment.provider"].create(
-            {"name": "Fictional Disabled Provider", "code": "none", "active": False}
+            {"name": "Fictional Test Provider", "code": "none", "state": "test", "is_published": True}
         )
         with file_open("web/static/img/placeholder.png", "rb") as image:
             method = self.env["payment.method"].create(
@@ -647,7 +649,6 @@ class TestTrainingPortalHttp(HttpCase):
                     "image": BinaryBytes(image.read()),
                 }
             )
-        self.assertFalse(provider.active)
         payload = {
             "access_token": self.order.access_token,
             "provider_id": provider.id,

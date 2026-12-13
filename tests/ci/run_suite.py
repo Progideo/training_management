@@ -12,7 +12,7 @@ import time
 
 ROOT = Path(__file__).resolve().parents[2]
 PLAN = json.loads((ROOT / "tests/ci/suite.json").read_text())
-IMAGE = "odoo@sha256:61e3c71b0503c5f658e604c3e340bede20b97d05f726179fa006eae50a32fd23"
+IMAGE = "odoo@sha256:d6055b1c76fab523e9e441c8ce89d8392c634a18f28f604ad4b4d89c9dcff11b"
 BAD_LOG = re.compile(r" CRITICAL | [1-9][0-9]* failed,| [1-9][0-9]* error\(s\)")
 
 
