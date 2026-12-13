@@ -67,6 +67,15 @@ Le fichier `release.py` déclare le commit Community
 `49529f034a60e4e9838e08e0a5616e5f2f38c601`. Python 3.12.3, PostgreSQL 18.6.
 Les chemins, empreintes et observations sont dans [native-coverage.md](native-coverage.md).
 
+Mise à jour du 13 décembre 2026 : la CI tourne sur `Odoo Server 20.0-20261203`
+(paquet `20.0.20261203`), image
+`odoo@sha256:d6055b1c76fab523e9e441c8ce89d8392c634a18f28f604ad4b4d89c9dcff11b`.
+Deux changements natifs ont été absorbés : l'archive `/mail/attachment/zip`
+revérifie le droit de lecture ORM des pièces jointes (les supports de formation
+n'en sortent plus, le téléchargement dédié reste la seule voie), et une
+transaction de paiement exige un fournisseur actif et publié. Les empreintes
+citées dans les autres documents restent celles de leur qualification d'origine.
+
 L'addon `addons/training_management/` dépend uniquement de `base` (version
 installée `20.0.1.3`, licence déclarée LGPL-3). Le code spécifique reste
 LGPL-3.0-only selon LICENSE/COPYING ; la valeur de manifest Odoo est `LGPL-3`.

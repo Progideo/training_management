@@ -1,9 +1,7 @@
 """S05 first increment: real restricted identities, native binaries, stable versions."""
 
 from datetime import timedelta
-from io import BytesIO
 from types import SimpleNamespace
-from zipfile import ZipFile
 from unittest.mock import patch
 
 from odoo import Command, fields
@@ -345,23 +343,21 @@ class TestTrainingMaterialHttp(MaterialCase, HttpCase):
         self.assertEqual(self.url_open(file_url).status_code, 200)
 
     def test_native_zip_rechecks_access_and_disables_private_caching(self):
+        # Depuis l'image Odoo 20 de décembre 2026, l'archive native revérifie le droit
+        # de lecture ORM des pièces jointes : un support de formation n'en sort jamais,
+        # même pour un participant autorisé, qui garde son téléchargement dédié.
         material = self.material()
         enrollment = self.opened()
         attachment = self.attachment(material)
         self.authenticate(self.portal.login, self.portal.login)
-        response = self.url_open(
-            "/mail/attachment/zip",
-            data={"file_ids": str(attachment.id), "zip_name": "training.zip", "csrf_token": self.csrf_token()},
-        )
-        self.assertEqual(response.status_code, 200)
-        self.assertIn("no-store", response.headers["Cache-Control"])
-        with ZipFile(BytesIO(response.content)) as archive:
-            self.assertEqual(archive.read(archive.namelist()[0]), PDF)
+        data = {"file_ids": str(attachment.id), "zip_name": "training.zip", "csrf_token": self.csrf_token()}
+        response = self.url_open("/mail/attachment/zip", data=data)
+        self.assertIn(response.status_code, (403, 404))
+        self.assertNotIn(PDF, response.content)
+        self.assertEqual(self.url_open(f"/web/content/{attachment.id}").status_code, 200)
         enrollment.action_suspend_access(reason="Fictional suspension")
-        response = self.url_open(
-            "/mail/attachment/zip",
-            data={"file_ids": str(attachment.id), "zip_name": "training.zip", "csrf_token": self.csrf_token()},
-        )
+        data["csrf_token"] = self.csrf_token()
+        response = self.url_open("/mail/attachment/zip", data=data)
         self.assertIn(response.status_code, (403, 404))
         self.assertNotIn(PDF, response.content)
 
