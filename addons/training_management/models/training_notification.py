@@ -104,7 +104,30 @@ class TrainingNotification(models.Model):
             email_from=enrollment.company_id.partner_id.email_formatted or self.env.user.email_formatted,
         )
         notice._store_evidence({"mail_id": mail.id})
+        notice._group_same_operation()
         return notice
+
+    @api.private
+    def _group_same_operation(self):
+        """#73: one operation sends one lifecycle message to a participant.
+
+        Every journal stays as evidence. The identical messages queued earlier
+        in the same transaction for the same enrollment (for instance the
+        request and the confirmation of a direct registration) are cancelled
+        while still unsent: only the latest one is delivered.
+        """
+        self.ensure_one()
+        earlier = self.sudo().search(
+            [
+                ("enrollment_id", "=", self.enrollment_id.id),
+                ("id", "!=", self.id),
+                ("create_date", "=", self.create_date),
+                ("mail_id.state", "=", "outgoing"),
+            ]
+        )
+        for journal in earlier:
+            journal.mail_id.sudo().write({"state": "cancel"})
+            journal._store_evidence({"failure": self.env._("Grouped with the next message of the same operation.")})
 
     @api.model
     def _cron_deadlines(self):

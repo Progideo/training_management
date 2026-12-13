@@ -64,6 +64,20 @@ class TestNotificationAlerts(AttendanceCase):
         with self.assertRaises(AccessError):
             enrollment.with_user(self.portal).action_open_access(reason="Forbidden")
 
+    def test_one_operation_sends_one_message(self):
+        # Recette #73: a direct registration journals its request and its confirmation
+        # in the same operation; the participant receives one message, both journals stay.
+        enrollment = self.opened(self.delivery())
+        journals = self.env["training.notification"].search([("enrollment_id", "=", enrollment.id)])
+        self.assertGreater(len(journals), 1)
+        sent = journals.filtered(lambda j: j.mail_id.state == "outgoing")
+        self.assertEqual(len(sent), 1)
+        self.assertEqual(sent, journals.sorted("id")[-1])
+        grouped = journals - sent
+        self.assertEqual(set(grouped.mail_id.mapped("state")), {"cancel"})
+        self.assertTrue(all(grouped.mapped("failure")))
+        self.assertFalse(sent.failure)
+
     def test_deleted_journal_takes_its_mail(self):
         # Recette of 23 November 2026: once its journal is gone, nobody could delete the mail.
         enrollment = self.opened(self.delivery())

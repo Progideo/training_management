@@ -7811,6 +7811,12 @@ msgstr "Nouvelle collecte"
 
 #. module: training_management
 #. odoo-python
+#: code:addons/training_management/models/training_notification.py:0
+msgid "Grouped with the next message of the same operation."
+msgstr "Regroupé avec le message suivant de la même opération."
+
+#. module: training_management
+#. odoo-python
 #: code:addons/training_management/models/training_feedback_notice.py:0
 #: code:addons/training_management/models/training_notification.py:0
 #: code:addons/training_management/models/training_operator_notice.py:0
