@@ -17,7 +17,7 @@
                             </span>
                             <span t-if="session['closed']" class="o_training_course_seats">Inscriptions en ligne closes</span>
                             <span t-elif="not session['limit']" class="o_training_course_seats">Session complète</span>
-                            <span t-elif="session['few_seats']" class="o_training_course_seats o_training_course_seats_low">Plus que <t t-out="session['seats_left']"/> place(s)</span>
+                            <span t-elif="session['few_seats']" class="o_training_course_seats o_training_course_seats_low"><t t-if="session['seats_left'] == 1">Plus qu’une place</t><t t-else="">Plus que <t t-out="session['seats_left']"/> places</t></span>
                         </label>
                     </div>
                 </fieldset>

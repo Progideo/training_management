@@ -142,6 +142,20 @@ class TestAttendanceSignatures(AttendanceCase, HttpCase):
         self.authenticate(self.portal.login, self.portal.login)
         self.assertEqual(self.url_open(path).status_code, 404)
 
+    def test_sheet_counts_half_days_not_session_records(self):
+        # Recette #111: a session cut at noon keeps one attendance record per half-day; two
+        # sessions the same morning are still one half-day to settle per participant.
+        _, session, enrollment = self.scheduled()
+        cells = [(enrollment.id, self.service()._periods(session)[0]["key"])]
+        agenda = [
+            {"led": True, "to_review": 1, "review_cells": cells, "attendance_url": "/sheet"},
+            {"led": True, "to_review": 1, "review_cells": list(cells), "attendance_url": "/sheet"},
+        ]
+        todo = (
+            self.env["training.dashboard.service"].with_user(self.portal_b)._sheet_todo(session, agenda, session.end_at)
+        )
+        self.assertEqual(todo[0]["to_review"], 1)
+
     def test_trainer_signs_the_sheet_once_with_a_fresh_signature(self):
         delivery, session, enrollment = self.scheduled()
         self.sign(session, enrollment)

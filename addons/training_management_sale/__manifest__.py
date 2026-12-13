@@ -2,7 +2,7 @@
 {
     "name": "Training Management - Sales",
     "summary": "Link training programmes to native Odoo sales and accounting",
-    "version": "20.0.2.14.5",
+    "version": "20.0.2.14.6",
     "category": "Services/Training",
     "author": "Training Management contributors",
     "website": "https://github.com/Progideo/training_management",

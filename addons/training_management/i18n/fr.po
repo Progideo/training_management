@@ -1530,8 +1530,10 @@ msgid "Version Reference"
 msgstr "Référence de version"
 
 #. module: training_management
+#. odoo-python
 #: model:ir.model.fields.selection,name:training_management.selection__training_program_version__delivery_mode__elearning
 #: model_terms:ir.ui.view,arch_db:training_management.public_catalogue
+#: code:addons/training_management/models/training_public_catalogue.py:0
 msgid "eLearning"
 msgstr "eLearning"
 
@@ -3176,8 +3178,10 @@ msgid "Change"
 msgstr "Modification"
 
 #. module: training_management
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:training_management.view_training_session_form
 #: model_terms:ir.ui.view,arch_db:training_management.view_training_delivery_preparation
+#: code:addons/training_management/models/training_schedule.py:0
 msgid "Change Session"
 msgstr "Modifier la séance"
 
@@ -5696,6 +5700,7 @@ msgstr "Arrivée (minutes après le début)"
 #: model_terms:ir.ui.view,arch_db:training_management.view_training_delivery_form
 #: code:addons/training_management/models/training_enrollment_overview.py:0
 #: model_terms:ir.ui.view,arch_db:training_management.view_training_enrollment_form
+#: model_terms:ir.ui.view,arch_db:training_management.portal_attendance
 msgid "Attendance"
 msgstr "Présences"
 
@@ -7808,6 +7813,12 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:training_management.view_feedback_campaign_form
 msgid "New Collection"
 msgstr "Nouvelle collecte"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_notification.py:0
+msgid "Grouped with the next message of the same operation."
+msgstr "Regroupé avec le message suivant de la même opération."
 
 #. module: training_management
 #. odoo-python
@@ -15046,8 +15057,10 @@ msgid "A valid certificate of this type already exists for this dossier."
 msgstr "Une attestation valide de ce type existe déjà pour ce dossier."
 
 #. module: training_management
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:training_management.view_attendance_delegate
 #: model_terms:ir.ui.view,arch_db:training_management.view_session_attendance
+#: code:addons/training_management/models/training_attendance_delegation.py:0
 msgid "Reassign Attendance Control"
 msgstr "Réaffecter le contrôle des présences"
 
@@ -19475,3 +19488,58 @@ msgstr "Désigner un participant"
 #: code:addons/training_management/models/training_allocation.py:0
 msgid "This allocation has no place left to name."
 msgstr "Ce lot n’a plus de place à désigner."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.tutoring_slots
+msgid "Included reservations:"
+msgstr "Réservations incluses :"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.tutoring_slots
+msgid "Consumed:"
+msgstr "Utilisées :"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.tutoring_slots
+msgid "Duration (minutes):"
+msgstr "Durée (minutes) :"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.tutoring_slots
+msgid "Capacity:"
+msgstr "Capacité :"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.tutoring_slots
+msgid "Quota refunded when cancelled no later than:"
+msgstr "Réservation restituée en cas d’annulation au plus tard le :"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.attendance_matrix_cell
+msgid "Participant declaration signature; trainer review is a separate step."
+msgstr "Signature de la déclaration du participant ; le contrôle du formateur est une étape distincte."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.dashboard_participant
+msgid "· deadline:"
+msgstr "· échéance :"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.publication_public
+msgid "Authorized on:"
+msgstr "Autorisé le :"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.publication_form
+msgid "Exact name:"
+msgstr "Nom exact :"
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.publication_form
+msgid "Verified participation may be partial; it does not certify completion or success."
+msgstr "La participation vérifiée peut être partielle ; elle n’atteste ni l’achèvement ni la réussite."
+
+#. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.company_training
+msgid "participant proposal awaiting coordination."
+msgstr "proposition de participant en attente de la coordination."
