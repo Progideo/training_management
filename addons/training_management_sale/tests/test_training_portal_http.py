@@ -636,9 +636,9 @@ class TestTrainingPortalHttp(HttpCase):
 
     def test_native_transaction_routes_keep_document_grants_and_revocation(self):
         # Odoo refuse une transaction sur un fournisseur inactif ou non publié :
-        # le fournisseur fictif est donc actif, en mode test et publié.
+        # le fournisseur fictif est donc actif, hors production (is_live) et publié.
         provider = self.env["payment.provider"].create(
-            {"name": "Fictional Test Provider", "code": "none", "state": "test", "is_published": True}
+            {"name": "Fictional Test Provider", "code": "none", "is_live": False, "is_published": True}
         )
         with file_open("web/static/img/placeholder.png", "rb") as image:
             method = self.env["payment.method"].create(
