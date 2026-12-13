@@ -249,7 +249,7 @@ def note_absences(rows, marks, drawing=None):
     panel it is recorded alone, like an absence noted on a paper register.
     """
     service = request.env["training.attendance.service"]
-    done = 0
+    done = set()  # #111: half-days, whatever the number of sessions they span
     for enrollment_id, key in marks:
         for row in cell_rows(rows, enrollment_id, key):
             if not (row["controlled"] and row["can_review"]) or row["has_source"] or row["validated"]:
@@ -268,8 +268,8 @@ def note_absences(rows, marks, drawing=None):
                 service._review(session.id, enrollment_id, 0, 0, **options)
             else:
                 service._sign_review(session.id, enrollment_id, 0, 0, drawing=drawing, **options)
-            done += 1
-    return done
+            done.add((enrollment_id, key))
+    return len(done)
 
 
 def invalidate_cell(rows, enrollment_id, key, reason):
@@ -296,7 +296,7 @@ def invalidate_cell(rows, enrollment_id, key, reason):
 def confirm_cells(rows, enrollment_id=None, key=None, signature_version=None, drawing=None):
     """Sign and confirm the participant's own declaration, for the sessions this trainer controls."""
     service = request.env["training.attendance.service"]
-    done = 0
+    done = set()  # #111: half-days, whatever the number of sessions they span
     for row in rows:
         if (
             row["period_key"] == "legacy"
@@ -319,8 +319,8 @@ def confirm_cells(rows, enrollment_id=None, key=None, signature_version=None, dr
             definition=service._definition(session),
             reason="",
         )
-        done += 1
-    return done
+        done.add((row["enrollment_id"], row["period_key"]))
+    return len(done)
 
 
 class AttendanceMatrixPortal(http.Controller):

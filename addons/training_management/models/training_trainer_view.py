@@ -34,7 +34,8 @@ class TrainingDashboardService(models.AbstractModel):
         starts = [
             p["start"] for s in controlled.filtered(lambda s: s.start_at and s.end_at) for p in service._periods(s)
         ]
-        count = sum(row["to_review"] for row in agenda if row["led"])
+        # #111: count half-days per participant, not attendance records of each session.
+        count = len({cell for row in agenda if row["led"] for cell in row["review_cells"]})
         if not starts or now < max(starts) or not count:
             return []
         return [{"to_review": count, "attendance_url": agenda[0]["attendance_url"]}]
@@ -71,6 +72,7 @@ class TrainingDashboardService(models.AbstractModel):
                 label = period["label"] if several_days else (env._("Morning") if morning else env._("Afternoon"))
                 people = expected.get(session.id, set())
                 done = absent = 0
+                pending = []
                 for enrollment_id in people:
                     record = records.get((session.id, period["key"], enrollment_id)) or records.get(
                         (session.id, "legacy", enrollment_id)
@@ -85,6 +87,8 @@ class TrainingDashboardService(models.AbstractModel):
                         code = "review"
                     else:
                         code = "missing"
+                    if period["start"] <= now and not (record and record.state == "validated"):
+                        pending.append((enrollment_id, period["key"]))
                     half_days.setdefault(enrollment_id, []).append(("%s · %s" % (session.name, period["label"]), code))
                 result.append(
                     {
@@ -95,6 +99,7 @@ class TrainingDashboardService(models.AbstractModel):
                         "absent": absent,
                         "expected": len(people),
                         "to_review": len(people) - done if period["start"] <= now else 0,
+                        "review_cells": pending,
                     }
                 )
             return result
@@ -116,6 +121,8 @@ class TrainingDashboardService(models.AbstractModel):
                 "validated": sum(p["validated"] for p in periods),
                 "expected": sum(p["expected"] for p in periods),
                 "to_review": sum(p["to_review"] for p in periods),
+                # #111: a session cut at noon keeps one record per half-day and participant.
+                "review_cells": [cell for p in periods for cell in p["review_cells"]],
                 "review_labels": ", ".join(p["label"] for p in periods if p["to_review"]),
                 # The attendance grid of the training; only the session trainer confirms.
                 "attendance_url": "/my/training-dashboard/%s/attendance" % session.delivery_id.id,

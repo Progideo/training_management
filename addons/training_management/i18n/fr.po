@@ -1530,8 +1530,10 @@ msgid "Version Reference"
 msgstr "Référence de version"
 
 #. module: training_management
+#. odoo-python
 #: model:ir.model.fields.selection,name:training_management.selection__training_program_version__delivery_mode__elearning
 #: model_terms:ir.ui.view,arch_db:training_management.public_catalogue
+#: code:addons/training_management/models/training_public_catalogue.py:0
 msgid "eLearning"
 msgstr "eLearning"
 
@@ -3176,8 +3178,10 @@ msgid "Change"
 msgstr "Modification"
 
 #. module: training_management
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:training_management.view_training_session_form
 #: model_terms:ir.ui.view,arch_db:training_management.view_training_delivery_preparation
+#: code:addons/training_management/models/training_schedule.py:0
 msgid "Change Session"
 msgstr "Modifier la séance"
 
@@ -15053,8 +15057,10 @@ msgid "A valid certificate of this type already exists for this dossier."
 msgstr "Une attestation valide de ce type existe déjà pour ce dossier."
 
 #. module: training_management
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:training_management.view_attendance_delegate
 #: model_terms:ir.ui.view,arch_db:training_management.view_session_attendance
+#: code:addons/training_management/models/training_attendance_delegation.py:0
 msgid "Reassign Attendance Control"
 msgstr "Réaffecter le contrôle des présences"
 

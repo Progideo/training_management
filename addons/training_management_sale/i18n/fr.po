@@ -2283,11 +2283,13 @@ msgstr ""
 "formation."
 
 #. module: training_management_sale
+#. odoo-python
 #: code:addons/training_management_sale/models/account_payment.py:0
 msgid "Historical bank evidence is read-only."
 msgstr "Les preuves bancaires historiques sont en lecture seule."
 
 #. module: training_management_sale
+#. odoo-python
 #: code:addons/training_management_sale/models/account_payment.py:0
 msgid "Historical bank evidence and receipt privacy are read-only."
 msgstr ""
@@ -2295,6 +2297,7 @@ msgstr ""
 " seule."
 
 #. module: training_management_sale
+#. odoo-python
 #: code:addons/training_management_sale/models/training_public_request.py:0
 msgid "Choose a country and an active currency independently of the language."
 msgstr "Choisissez un pays et une devise active indépendamment de la langue."
@@ -2311,15 +2314,20 @@ msgid "Claimed Currency"
 msgstr "Devise déclarée"
 
 #. module: training_management_sale
+#. odoo-python
 #: code:addons/training_management_sale/models/bank_transfer_notice.py:0
 msgid "The claimed invoice must belong to the order."
 msgstr "La facture déclarée doit appartenir à la commande."
 
 #. module: training_management_sale
+#. odoo-python
+#: code:addons/training_management_sale/models/training_public_request.py:0
 msgid "Too many requests were received. Please try again in an hour."
 msgstr "Trop de demandes ont été reçues. Veuillez réessayer dans une heure."
 
 #. module: training_management_sale
+#. odoo-python
+#: code:addons/training_management_sale/models/training_public_request.py:0
 msgid "Too many files were received. Please try again in an hour."
 msgstr "Trop de fichiers ont été reçus. Veuillez réessayer dans une heure."
 
@@ -2340,21 +2348,25 @@ msgid "Requested Session"
 msgstr "Session demandée"
 
 #. module: training_management_sale
+#. odoo-python
 #: code:addons/training_management_sale/models/session_registration.py:0
 msgid "Inter-company registration request — %s"
 msgstr "Demande d’inscription inter-entreprises — %s"
 
 #. module: training_management_sale
+#. odoo-python
 #: code:addons/training_management_sale/models/session_registration.py:0
 msgid "Enter your name."
 msgstr "Indiquez votre nom."
 
 #. module: training_management_sale
+#. odoo-python
 #: code:addons/training_management_sale/models/session_registration.py:0
 msgid "A field exceeds 254 characters."
 msgstr "Un champ dépasse 254 caractères."
 
 #. module: training_management_sale
+#. odoo-python
 #: code:addons/training_management_sale/models/session_registration.py:0
 msgid "Choose a participant count within the current availability."
 msgstr "Choisissez un nombre de participants compatible avec les places disponibles."
@@ -2365,31 +2377,37 @@ msgid "Confirmed Session Participants"
 msgstr "Participants confirmés à la session"
 
 #. module: training_management_sale
+#. odoo-python
 #: code:addons/training_management_sale/models/crm_session_confirmation.py:0
 msgid "Use the session confirmation assistant."
 msgstr "Utilisez la fenêtre de confirmation des participants."
 
 #. module: training_management_sale
+#. odoo-python
 #: code:addons/training_management_sale/models/crm_session_confirmation.py:0
 msgid "Only a training coordinator may confirm session participants."
 msgstr "Seul un coordinateur des formations peut confirmer les participants à une session."
 
 #. module: training_management_sale
+#. odoo-python
 #: code:addons/training_management_sale/models/crm_session_confirmation.py:0
 msgid "Use a request in your active operating companies."
 msgstr "Choisissez une demande dans vos sociétés actives."
 
 #. module: training_management_sale
+#. odoo-python
 #: code:addons/training_management_sale/models/crm_session_confirmation.py:0
 msgid "Choose a session registration request for one to five participants."
 msgstr "Choisissez une demande d’inscription à une session pour une à cinq personnes."
 
 #. module: training_management_sale
+#. odoo-python
 #: code:addons/training_management_sale/models/crm_session_confirmation.py:0
 msgid "A confirmed session request keeps its session and participant count."
 msgstr "La session et le nombre de participants sont figés après confirmation des inscriptions."
 
 #. module: training_management_sale
+#. odoo-python
 #: code:addons/training_management_sale/models/crm_session_confirmation.py:0
 #: model_terms:ir.ui.view,arch_db:training_management_sale.view_crm_session_confirmation_form
 msgid "Confirm Session Participants"
@@ -2401,6 +2419,7 @@ msgid "Confirm Session Places"
 msgstr "Confirmer les places de la session"
 
 #. module: training_management_sale
+#. odoo-python
 #: code:addons/training_management_sale/models/crm_session_confirmation.py:0
 #: model_terms:ir.ui.view,arch_db:training_management_sale.view_crm_lead_form_training
 msgid "Session Participants"
@@ -2467,51 +2486,61 @@ msgid "Admission Reason"
 msgstr "Motif de validation des prérequis"
 
 #. module: training_management_sale
+#. odoo-python
 #: code:addons/training_management_sale/wizard/crm_session_confirmation.py:0
 msgid "Open a new assistant for another request."
 msgstr "Ouvrez une nouvelle fenêtre pour une autre demande."
 
 #. module: training_management_sale
+#. odoo-python
 #: code:addons/training_management_sale/wizard/crm_session_confirmation.py:0
 msgid "Enter the reason for the free invitation."
 msgstr "Renseignez le motif de gratuité."
 
 #. module: training_management_sale
+#. odoo-python
 #: code:addons/training_management_sale/wizard/crm_session_confirmation.py:0
 msgid "Choose a confirmed allocation for this session."
 msgstr "Choisissez un lot de places confirmé pour cette session."
 
 #. module: training_management_sale
+#. odoo-python
 #: code:addons/training_management_sale/wizard/crm_session_confirmation.py:0
 msgid "Choose a confirmed order line for this session programme and company."
 msgstr "Choisissez une ligne de commande confirmée pour ce programme et cette société."
 
 #. module: training_management_sale
+#. odoo-python
 #: code:addons/training_management_sale/wizard/crm_session_confirmation.py:0
 msgid "Enter exactly one distinct contact for each requested participant."
 msgstr "Renseignez un contact distinct pour chaque participant demandé."
 
 #. module: training_management_sale
+#. odoo-python
 #: code:addons/training_management_sale/wizard/crm_session_confirmation.py:0
 msgid "Choose individual contacts shared or belonging to the operating company."
 msgstr "Choisissez des contacts individuels actifs, partagés ou appartenant à la société exploitante."
 
 #. module: training_management_sale
+#. odoo-python
 #: code:addons/training_management_sale/wizard/crm_session_confirmation.py:0
 msgid "This request already has participants. Open their enrollments."
 msgstr "Des participants sont déjà confirmés pour cette demande. Ouvrez leurs inscriptions."
 
 #. module: training_management_sale
+#. odoo-python
 #: code:addons/training_management_sale/wizard/crm_session_confirmation.py:0
 msgid "The session has changed or no longer accepts participants. Reopen the assistant."
 msgstr "La session a changé ou n’accepte plus de participants. Ouvrez à nouveau la fenêtre."
 
 #. module: training_management_sale
+#. odoo-python
 #: code:addons/training_management_sale/wizard/crm_session_confirmation.py:0
 msgid "Check all participants' prerequisites and enter the admission reason."
 msgstr "Vérifiez les prérequis de tous les participants et renseignez le motif de validation."
 
 #. module: training_management_sale
+#. odoo-python
 #: code:addons/training_management_sale/wizard/crm_session_confirmation.py:0
 msgid "Session places confirmed for %s participant(s)."
 msgstr "Places confirmées pour %s participant(s)."
@@ -2542,6 +2571,7 @@ msgid "Session Information"
 msgstr "Informations de la session"
 
 #. module: training_management_sale
+#. odoo-python
 #: code:addons/training_management_sale/models/crm_session_confirmation.py:0
 #: model_terms:ir.ui.view,arch_db:training_management_sale.view_crm_lead_confirmation_email
 msgid "Confirmation Emails"
@@ -2552,31 +2582,37 @@ msgid "This session confirmation is already prepared for this address."
 msgstr "La confirmation de cette session est déjà préparée pour cette adresse."
 
 #. module: training_management_sale
+#. odoo-python
 #: code:addons/training_management_sale/models/session_confirmation_notice.py:0
 msgid "Join the remote session"
 msgstr "Rejoindre la session à distance"
 
 #. module: training_management_sale
+#. odoo-python
 #: code:addons/training_management_sale/models/session_confirmation_notice.py:0
 msgid "Practical access information will be provided before the session."
 msgstr "Les informations pratiques d’accès vous seront communiquées avant la session."
 
 #. module: training_management_sale
+#. odoo-python
 #: code:addons/training_management_sale/models/session_confirmation_notice.py:0
 msgid "Enter a valid email address for the requester."
 msgstr "Renseignez une adresse email valide pour le demandeur."
 
 #. module: training_management_sale
+#. odoo-python
 #: code:addons/training_management_sale/models/session_confirmation_notice.py:0
 msgid "Enter a valid email address for every participant."
 msgstr "Renseignez une adresse email valide pour chaque participant."
 
 #. module: training_management_sale
+#. odoo-python
 #: code:addons/training_management_sale/models/session_confirmation_notice.py:0
 msgid "Confirm the participants before preparing the confirmation emails."
 msgstr "Confirmez les participants avant de préparer les emails de confirmation."
 
 #. module: training_management_sale
+#. odoo-python
 #: code:addons/training_management_sale/models/session_confirmation_notice.py:0
 msgid "This session confirmation is no longer authorized for this recipient."
 msgstr "Cette confirmation n’est plus autorisée pour ce destinataire."
@@ -2850,6 +2886,7 @@ msgid "Places Held Until"
 msgstr "Places réservées jusqu’au"
 
 #. module: training_management_sale
+#. odoo-python
 #: code:addons/training_management_sale/controllers/public_request.py:0
 msgid "This form has expired. Check your request, then send it again."
 msgstr "Ce formulaire a expiré. Vérifiez votre demande, puis envoyez-la à nouveau."

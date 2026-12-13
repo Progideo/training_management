@@ -96,6 +96,7 @@ msgid "The result is declared by the browser. By default a human evidence decide
 msgstr "Le résultat est déclaré par le navigateur. Par défaut, une preuve humaine détermine l’attestation."
 
 #. module: training_management_interactive
+#. odoo-python
 #: code:addons/training_management_interactive/wizard/editorial.py:0
 msgid "Select at least one delivery."
 msgstr "Sélectionnez au moins une session."
@@ -106,51 +107,61 @@ msgid "Interactive Content Author"
 msgstr "Auteur de contenus interactifs"
 
 #. module: training_management_interactive
+#. odoo-python
 #: code:addons/training_management_interactive/wizard/editorial.py:0
 msgid "Interactive activities"
 msgstr "Activités interactives"
 
 #. module: training_management_interactive
+#. odoo-python
 #: code:addons/training_management_interactive/models/assignment.py:0
 msgid "Keep the interactive adapter while interactive activities exist."
 msgstr "Conservez l’adaptateur interactif tant que des activités interactives existent."
 
 #. module: training_management_interactive
+#. odoo-python
 #: code:addons/training_management_interactive/models/assignment.py:0
 msgid "Validate the draft through the publication action."
 msgstr "Validez le brouillon avec l’action de validation."
 
 #. module: training_management_interactive
+#. odoo-python
 #: code:addons/training_management_interactive/models/assignment.py:0
 msgid "Preserve validated assignments; create a new assignment."
 msgstr "Conservez les affectations validées ; créez une nouvelle affectation."
 
 #. module: training_management_interactive
+#. odoo-python
 #: code:addons/training_management_interactive/models/assignment.py:0
 msgid "Select a published version of an active resource."
 msgstr "Sélectionnez une version publiée d’une ressource active."
 
 #. module: training_management_interactive
+#. odoo-python
 #: code:addons/training_management_interactive/models/assignment.py:0
 msgid "Explicit cross-company sharing is not supported."
 msgstr "Le partage explicite entre sociétés n’est pas pris en charge."
 
 #. module: training_management_interactive
+#. odoo-python
 #: code:addons/training_management_interactive/models/assignment.py:0
 msgid "Coordination required."
 msgstr "Une habilitation de coordination est requise."
 
 #. module: training_management_interactive
+#. odoo-python
 #: code:addons/training_management_interactive/models/assignment.py:0
 msgid "Use a validated assignment with an available version."
 msgstr "Utilisez une affectation validée dont la version est disponible."
 
 #. module: training_management_interactive
+#. odoo-python
 #: code:addons/training_management_interactive/models/assignment.py:0
 msgid "The delivery must use the assigned programme."
 msgstr "La session doit utiliser le programme de l’affectation."
 
 #. module: training_management_interactive
+#. odoo-python
 #: code:addons/training_management_interactive/models/assignment.py:0
 msgid "Keep validated assignments."
 msgstr "Conservez les affectations validées."
@@ -171,16 +182,19 @@ msgid "This assignment is already applied."
 msgstr "Cette affectation est déjà appliquée."
 
 #. module: training_management_interactive
+#. odoo-python
 #: code:addons/training_management_interactive/models/assignment.py:0
 msgid "Select an available validated assignment and a compatible interactive activity."
 msgstr "Sélectionnez une affectation validée disponible et une activité interactive compatible."
 
 #. module: training_management_interactive
+#. odoo-python
 #: code:addons/training_management_interactive/models/assignment.py:0
 msgid "Keep historical content usages."
 msgstr "Conservez les usages historiques des contenus."
 
 #. module: training_management_interactive
+#. odoo-python
 #: code:addons/training_management_interactive/models/assignment.py:0
 msgid "Preserve the activity and its content usage."
 msgstr "Conservez l’activité et son usage de contenu."
