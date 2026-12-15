@@ -252,34 +252,6 @@ class TestTrainingMaterial(MaterialCase):
         e.action_revoke_access(reason="Fictional revoke")
         self.assertFalse(policy._can_read(group))
 
-    def test_session_contents_open_the_pdf_with_the_native_grant(self):
-        material, delivery = self.material(), self.delivery()
-        # A programme PDF is assigned to the new delivery automatically.
-        assignment = delivery.material_assignment_ids
-        self.assertEqual(assignment.material_id, material)
-        arch = self.env["training.delivery"].with_user(self.coordinator).get_view(view_type="form")["arch"]
-        self.assertIn('name="action_open_pdf"', arch)
-        action = assignment.with_user(self.coordinator).action_open_pdf()
-        self.assertEqual((action["type"], action["target"]), ("ir.actions.act_url", "new"))
-        self.authenticate(self.coordinator.login, self.coordinator.login)
-        response = self.url_open(action["url"])
-        self.assertEqual((response.status_code, response.content), (200, PDF))
-        self.assertEqual(response.headers["Content-Type"], "application/pdf")
-        self.assertTrue(response.headers["Content-Disposition"].startswith("inline"))
-        self.assertIn("no-store", response.headers["Cache-Control"])
-        for user in (self.reader, self.internal, self.portal):
-            with self.subTest(user=user.login), self.assertRaises(AccessError):
-                assignment.with_user(user).action_open_pdf()
-        self.authenticate(self.reader.login, self.reader.login)
-        self.assertEqual(self.url_open(action["url"]).status_code, 404)
-        self.coordinator.write(
-            {"company_ids": [Command.set(self.other_company.ids)], "company_id": self.other_company.id}
-        )
-        with self.assertRaises(AccessError):
-            assignment.with_user(self.coordinator).action_open_pdf()
-        self.authenticate(self.coordinator.login, self.coordinator.login)
-        self.assertEqual(self.url_open(action["url"]).status_code, 404)
-
     def test_trainer_assignment_and_native_company_boundaries(self):
         material = self.material()
         delivery = self.delivery(kind="session", start_at="2027-01-01", end_at="2027-02-01", timezone="UTC")
@@ -369,6 +341,34 @@ class TestTrainingMaterialHttp(MaterialCase, HttpCase):
         self.assertEqual(self.url_open(file_url).status_code, 404)
         self.authenticate(self.portal.login, self.portal.login)
         self.assertEqual(self.url_open(file_url).status_code, 200)
+
+    def test_session_contents_open_the_pdf_with_the_native_grant(self):
+        material, delivery = self.material(), self.delivery()
+        # A programme PDF is assigned to the new delivery automatically.
+        assignment = delivery.material_assignment_ids
+        self.assertEqual(assignment.material_id, material)
+        arch = self.env["training.delivery"].with_user(self.coordinator).get_view(view_type="form")["arch"]
+        self.assertIn('name="action_open_pdf"', arch)
+        action = assignment.with_user(self.coordinator).action_open_pdf()
+        self.assertEqual((action["type"], action["target"]), ("ir.actions.act_url", "new"))
+        self.authenticate(self.coordinator.login, self.coordinator.login)
+        response = self.url_open(action["url"])
+        self.assertEqual((response.status_code, response.content), (200, PDF))
+        self.assertEqual(response.headers["Content-Type"], "application/pdf")
+        self.assertTrue(response.headers["Content-Disposition"].startswith("inline"))
+        self.assertIn("no-store", response.headers["Cache-Control"])
+        for user in (self.reader, self.internal, self.portal):
+            with self.subTest(user=user.login), self.assertRaises(AccessError):
+                assignment.with_user(user).action_open_pdf()
+        self.authenticate(self.reader.login, self.reader.login)
+        self.assertEqual(self.url_open(action["url"]).status_code, 404)
+        self.coordinator.write(
+            {"company_ids": [Command.set(self.other_company.ids)], "company_id": self.other_company.id}
+        )
+        with self.assertRaises(AccessError):
+            assignment.with_user(self.coordinator).action_open_pdf()
+        self.authenticate(self.coordinator.login, self.coordinator.login)
+        self.assertEqual(self.url_open(action["url"]).status_code, 404)
 
     def test_native_zip_rechecks_access_and_disables_private_caching(self):
         # Depuis l'image Odoo 20 de décembre 2026, l'archive native revérifie le droit
