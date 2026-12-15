@@ -7846,6 +7846,11 @@ msgid "Occurrence"
 msgstr "Occurrence"
 
 #. module: training_management
+#: model_terms:ir.ui.view,arch_db:training_management.view_training_delivery_materials
+msgid "Open PDF"
+msgstr "Ouvrir le PDF"
+
+#. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.view_feedback_campaign_form
 msgid "Open Campaign"
 msgstr "Ouvrir la campagne"

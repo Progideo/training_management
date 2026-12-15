@@ -45,7 +45,7 @@
             <button name="action_add_material" type="object" string="Add Group PDF" class="btn-primary"/>
             <button name="action_add_programme_materials" type="object" string="Add Programme PDFs"/>
             <button name="action_assign_material" type="object" string="Assign PDF Version"/>
-            <field name="material_assignment_ids" readonly="1"><list create="false" delete="false"><field name="sequence"/><field name="material_id"/><field name="withdrawn"/><field name="create_date"/></list></field>
+            <field name="material_assignment_ids" readonly="1"><list create="false" delete="false"><field name="sequence"/><field name="material_id"/><button name="action_open_pdf" type="object" string="Open PDF" icon="fa-file-pdf-o"/><field name="withdrawn"/><field name="create_date"/></list></field>
         </xpath></field>
     </record>
 </odoo>
