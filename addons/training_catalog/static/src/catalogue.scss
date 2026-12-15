@@ -648,7 +648,8 @@
         box-shadow: none;
     }
 
-    .o_training_catalogue_card:focus-within {
+    // Keyboard focus only: a mouse click on a card must not leave a frame around it.
+    .o_training_catalogue_card:has(:focus-visible) {
         outline: 3px solid var(--o-training-accent);
         outline-offset: 2px;
     }
