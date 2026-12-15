@@ -81,6 +81,8 @@ Suivi.
 - Dossier de clôture : inscription en titre, deux colonnes ; réaffectation et
   exports dans le menu Actions.
 - Campagne de satisfaction : période ouverture–échéance en un seul sélecteur.
+- Session, onglet Contenus : « Ouvrir le PDF » sur chaque support l'affiche dans
+  un nouvel onglet du navigateur ; le droit du coordinateur est revérifié.
 - Version de programme : boutons Sessions et Supports PDF privés ; « Créer un
   examen blanc » dans le menu Actions.
 - Présences : état en couleur, minutes sans décimales.

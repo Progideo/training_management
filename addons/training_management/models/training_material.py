@@ -236,6 +236,17 @@ class TrainingMaterialAssignment(models.Model):
         self.mapped("delivery_id")._require_coordinator()
         return super().write({"withdrawn": True})  # pylint: disable=super-method-mismatch  # checked withdrawal preserves the record
 
+    def action_open_pdf(self):
+        """Show the private PDF in a new browser tab; the native file route checks the grant again."""
+        self.ensure_one()
+        self.check_access("read")
+        self.env["training.document.policy"]._check_read(self.material_id)
+        return {
+            "type": "ir.actions.act_url",
+            "url": f"/web/content/training.material/{self.material_id.id}/data?filename_field=filename",
+            "target": "new",
+        }
+
     def _export_rows(self, fields, *, _is_toplevel_call=True):  # pylint: disable=method-required-super  # includes nested native exports from deliveries
         self.check_access("read")
         raise UserError(
