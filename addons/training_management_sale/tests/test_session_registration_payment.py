@@ -1,6 +1,7 @@
 """Online registration to a priced inter-company session (decision of 21 November 2026)."""
 
 from datetime import timedelta
+from pathlib import Path
 
 from freezegun import freeze_time
 from lxml import html
@@ -220,6 +221,9 @@ class TestSessionRegistrationPayment(SessionAlertCase, HttpCase):
             "training_management_sale.mail_template_session_confirmation",
         ):
             self.assertNotIn("object.company_id.name", str(self.env.ref(xmlid).body_html), xmlid)
+        # The French bodies come from the translation file: they must not bring the signature back.
+        po = Path(__file__).resolve().parents[1] / "i18n" / "fr.po"
+        self.assertNotIn('t-out=\\"object.company_id.name\\"></p>', po.read_text(encoding="utf-8"))
 
     def test_session_without_public_price_keeps_the_request(self):
         self.tariff.training_public_session_price = False
