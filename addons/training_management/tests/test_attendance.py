@@ -280,6 +280,26 @@ class TestAttendance(AttendanceCase):
             with self.assertRaises(ValidationError):
                 self.review(presence)
 
+    def test_correcting_a_historical_presence_keeps_its_interval(self):
+        """TM-031: the assistant no longer offers a duration; a correction keeps the recorded one."""
+        _, session, enrollment = self.scheduled()
+        with patch("odoo.fields.Datetime.now", return_value=session.end_at):
+            presence = self.declare(session, enrollment)
+            self.review(presence)
+            self.assertEqual(presence.minutes, 90)
+            with Form(
+                self.env["training.attendance.edit"]
+                .with_user(self.coordinator)
+                .with_context(default_session_id=session.id, default_filename="check.pdf")
+            ) as form:
+                form.enrollment_id = enrollment
+                form.operation = "correction"
+                form.reason = "Fictional evidence added to a historical presence"
+                form.data = BinaryBytes(PDF)
+                self.assertEqual(form.halfday, "legacy")
+            form.record.action_apply()
+            self.assertEqual(presence.minutes, 90)
+
     def test_window_anomaly_requires_explanation_and_keeps_server_time(self):
         """C06 supersedes the old window: late signatures retain their real timestamp."""
         _, session, enrollment = self.scheduled()

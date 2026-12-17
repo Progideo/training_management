@@ -212,6 +212,15 @@ class TestSessionRegistrationPayment(SessionAlertCase, HttpCase):
         self.assertNotIn("Il n’y a plus de place disponible", response.text)
         self.assertFalse(self.order_of(late))
 
+    def test_registration_mails_carry_no_signature_in_their_body(self):
+        """No signature in the body of the emails (decision of 25 November 2026, TM-057)."""
+        for xmlid in (
+            "training_management_sale.mail_template_session_registration_waiting",
+            "training_management_sale.mail_template_session_registration_payment",
+            "training_management_sale.mail_template_session_confirmation",
+        ):
+            self.assertNotIn("object.company_id.name", str(self.env.ref(xmlid).body_html), xmlid)
+
     def test_session_without_public_price_keeps_the_request(self):
         self.tariff.training_public_session_price = False
         delivery = self.published_session()
