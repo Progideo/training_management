@@ -10393,11 +10393,20 @@ msgid "Verifiable indicators"
 msgstr "Indicateurs vérifiables"
 
 #. module: training_management
-#. odoo-python
-#: code:addons/training_management/models/training_notification.py:0
 #: model:mail.template,subject:training_management.mail_template_training_notification
-msgid "Your training space has been updated"
-msgstr "Votre espace de formation a été mis à jour"
+msgid ""
+"{{ {'request': 'Your enrollment request has been received', "
+"'confirmation': 'Your enrollment is confirmed', 'evaluation': 'An "
+"evaluation is waiting for you', 'deadline': 'An evaluation deadline is "
+"approaching', 'document': 'A document is available in your training "
+"space'}.get(object.kind, 'Your training space has been updated') }}"
+msgstr ""
+"{{ {'request': 'Votre demande d’inscription a bien été reçue', "
+"'confirmation': 'Votre inscription est confirmée', 'evaluation': 'Une "
+"évaluation vous attend', 'deadline': 'L’échéance d’une évaluation "
+"approche', 'document': 'Un document est disponible dans votre espace "
+"de formation'}.get(object.kind, 'Votre espace de formation a été mis à "
+"jour') }}"
 
 #. module: training_management
 #: model_terms:ir.ui.view,arch_db:training_management.portal_dashboard

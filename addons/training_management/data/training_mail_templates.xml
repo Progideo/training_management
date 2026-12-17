@@ -6,7 +6,7 @@
     <record id="mail_template_training_notification" model="mail.template">
         <field name="name">Training: enrollment update</field>
         <field name="model_id" ref="model_training_notification"/>
-        <field name="subject">Your training space has been updated</field>
+        <field name="subject">{{ {'request': 'Your enrollment request has been received', 'confirmation': 'Your enrollment is confirmed', 'evaluation': 'An evaluation is waiting for you', 'deadline': 'An evaluation deadline is approaching', 'document': 'A document is available in your training space'}.get(object.kind, 'Your training space has been updated') }}</field>
         <field name="lang">{{ object.recipient_language }}</field>
         <field name="auto_delete" eval="False"/>
         <field name="description">Sent to the participant when the enrollment, an evaluation deadline, a document or the learning access changes.</field>

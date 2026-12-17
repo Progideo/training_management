@@ -18,6 +18,16 @@ TEMPLATES = {
     "training_management.mail_template_session_invitation": "training.invitation",
 }
 
+FRENCH_SUBJECTS = {
+    "request": "Votre demande d’inscription a bien été reçue",
+    "confirmation": "Votre inscription est confirmée",
+    "evaluation": "Une évaluation vous attend",
+    "deadline": "L’échéance d’une évaluation approche",
+    "document": "Un document est disponible dans votre espace de formation",
+    "access": "Votre espace de formation a été mis à jour",
+    "change": "Votre espace de formation a été mis à jour",
+}
+
 
 @tagged("post_install", "-at_install")
 class TestMailTemplates(AttendanceCase):
@@ -56,7 +66,30 @@ class TestMailTemplates(AttendanceCase):
         self.env["res.lang"]._activate_lang("fr_FR")
         self.env["ir.module.module"]._load_module_terms(["training_management"], ["fr_FR"], overwrite=True)
         self.portal.lang = "fr_FR"
-        mail = self.lifecycle_mail().mail_id
-        self.assertEqual(mail.subject, "Votre espace de formation a été mis à jour")
+        journal = self.lifecycle_mail()
+        mail = journal.mail_id
+        self.assertEqual(mail.subject, FRENCH_SUBJECTS[journal.kind])
         self.assertIn("Bonjour,", mail.body_html)
         self.assertTrue(mail._prepare_outgoing_list())
+
+    def test_each_lifecycle_event_has_its_own_subject(self):
+        # TM-023: the request and the confirmation of a registration reach the
+        # participant as two messages; their subjects tell them apart.
+        self.env["res.lang"]._activate_lang("fr_FR")
+        self.env["ir.module.module"]._load_module_terms(["training_management"], ["fr_FR"], overwrite=True)
+        template = self.env.ref("training_management.mail_template_training_notification")
+        journal = self.lifecycle_mail()
+        subjects = {}
+        for kind in FRENCH_SUBJECTS:
+            # Journals are immutable evidence: change the kind in SQL for this rendering only.
+            self.env.cr.execute("UPDATE training_notification SET kind = %s WHERE id = %s", (kind, journal.id))
+            journal.invalidate_recordset(["kind"])
+            for lang in ("en_US", "fr_FR"):
+                rendered = template.with_context(lang=lang)._render_field("subject", journal.ids, compute_lang=False)
+                subjects[kind, lang] = rendered[journal.id]
+        for kind, subject in FRENCH_SUBJECTS.items():
+            self.assertEqual(subjects[kind, "fr_FR"], subject, kind)
+        self.assertEqual(subjects["request", "en_US"], "Your enrollment request has been received")
+        self.assertEqual(subjects["confirmation", "en_US"], "Your enrollment is confirmed")
+        self.assertEqual(subjects["access", "en_US"], "Your training space has been updated")
+        self.assertEqual(len({subjects[kind, "fr_FR"] for kind in ("request", "confirmation", "access")}), 3)
