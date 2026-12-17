@@ -14,7 +14,6 @@
     <p t-if="object.participant_ids">Participant(s) receiving this message: <t t-out="', '.join(object.participant_ids.mapped('name'))"/>.</p>
     <t t-out="object.details_html"/>
     <p>If you have any questions, you can reply to this message.</p>
-    <p t-out="object.company_id.name"/>
 </div></field>
     </record>
 </odoo>

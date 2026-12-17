@@ -88,6 +88,9 @@
                     <field name="period_date" invisible="halfday == 'legacy'" required="halfday != 'legacy'"/>
                     <field name="halfday"/>
                     <field name="period_key" invisible="1" force_save="1"/>
+                    <!-- Kept from the recorded presence: a correction no longer offers a duration to type (TM-031). -->
+                    <field name="start_minutes" invisible="1" force_save="1"/>
+                    <field name="end_minutes" invisible="1" force_save="1"/>
                     <field name="reason"/>
                     <field name="filename" invisible="1"/>
                     <field name="data" filename="filename" invisible="operation == 'invalidation'" required="operation != 'invalidation'"/>
