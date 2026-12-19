@@ -26,6 +26,8 @@
             <!-- #78: without a session open to registration, the course page offers the date alert. -->
             <a t-if="not selected_session and date_alert_url" id="training_course_date_alert" class="btn btn-outline-primary w-100 mt-2" t-att-href="date_alert_url">M’alerter des nouvelles dates</a>
         </xpath>
+        <!-- The registration block above already offers the date alert: the catalogue's own button would repeat it. -->
+        <xpath expr="//p[@id='training_course_catalog_date_alert']" position="replace"/>
     </template>
 
     <!-- Summary card of a public session request or registration (dates, hours, place, price). -->
