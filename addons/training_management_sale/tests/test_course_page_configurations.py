@@ -189,7 +189,10 @@ class TestCoursePageConfigurations(SessionAlertCase, HttpCase):
         inter = self.text(root, "//div[@id='training_booking_inter']")
         self.assertIn("HT par participant", inter)
         self.assertIn("Aucune session programmée", inter)
-        self.assertTrue(root.xpath(f"//div[@id='training_booking_inter']//a[@href='/formations/{live.id}/date-alert']"))
+        # A single date alert button: the catalogue's own one is not repeated.
+        self.assertEqual(len(root.xpath("//div[@id='training_booking_inter']//a[contains(@href, '/date-alert')]")), 1)
+        self.assertTrue(root.xpath(f"//a[@id='training_course_date_alert'][@href='/formations/{live.id}/date-alert']"))
+        self.assertNotIn("Être alerté des nouvelles dates", inter)
         self.assertFalse(root.xpath("//input[@name='session']"))
         compared = self.comparison(root)
         self.assertEqual(compared["Dates"], ["Aucune date programmée", "À convenir avec vous"])

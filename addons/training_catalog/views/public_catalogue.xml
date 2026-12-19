@@ -224,7 +224,7 @@
                         <li t-elif="not course.get('next_session')">Aucune session programmée pour le moment.</li>
                       </ul>
                       <div id="training_booking_inter_actions"/>
-                      <p t-if="alert_url and not course.get('next_session')"><a class="btn btn-outline-primary w-100" t-att-href="alert_url">Être alerté des nouvelles dates</a></p>
+                      <p t-if="alert_url and not course.get('next_session')" id="training_course_catalog_date_alert"><a class="btn btn-outline-primary w-100" t-att-href="alert_url">Être alerté des nouvelles dates</a></p>
                       <p t-if="sessions_url" class="small text-center mb-0 mt-3"><a t-att-href="sessions_url">Toutes les dates et disponibilités</a></p>
                     </div>
                     <div t-if="formats['intra']" id="training_booking_intra" role="tabpanel" tabindex="0" aria-labelledby="training_booking_intra_tab"
