@@ -104,6 +104,7 @@ class TrainingPublicProgramme(models.Model):
 
     @api.private
     def _catalogue_sections(self):
+        """Filled sections of the programme PDF as (label, value, field name); an empty one is not shown."""
         self.ensure_one()
         labels = [
             ("objectives", self.env._("Objectives")),
@@ -122,25 +123,17 @@ class TrainingPublicProgramme(models.Model):
             ("preparation_details", self.env._("Exam preparation")),
             ("mock_exam_details", self.env._("Mock exam (not an official certification)")),
             ("official_exam_details", self.env._("Official exam and inclusion")),
+            ("unconfirmed_information", self.env._("Information awaiting confirmation")),
         ]
-        pending = [label for name, label in labels[8:] if not self[name]]
-        sections = [
+        return [
             (
                 label,
-                Markup(self.content_formatted)
-                if name == "content" and self.content_formatted
-                else self[name] or self.env._("Not confirmed"),
+                Markup(self.content_formatted) if name == "content" and self.content_formatted else self[name],
+                name,
             )
             for name, label in labels
+            if (self[name] or "").strip()
         ]
-        if pending or self.unconfirmed_information:
-            sections.append(
-                (
-                    self.env._("Information awaiting confirmation"),
-                    "\n".join(pending + [self.unconfirmed_information or ""]),
-                )
-            )
-        return sections
 
 
 class TrainingPreviewQuestion(models.Model):

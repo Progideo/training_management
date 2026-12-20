@@ -42,6 +42,43 @@ class TestProgrammePdf(CatalogueCase):
         self.assertIn("<h3>", clone.content_formatted)
         self.assertFalse(clone.pdf_attachment_id)
 
+    def test_empty_sections_are_hidden_and_filled_ones_are_kept(self):
+        labels = {
+            "expected_outcomes": "Expected outcomes",
+            "practice_deliverables": "Exercises and deliverables",
+            "instructor_profiles": "Instructor profiles",
+            "material_access_duration": "Material access duration",
+            "included_services": "Included training services",
+            "preparation_details": "Exam preparation",
+            "mock_exam_details": "Mock exam (not an official certification)",
+            "official_exam_details": "Official exam and inclusion",
+            "unconfirmed_information": "Information awaiting confirmation",
+        }
+        empty = self.new_program()
+        partial = self.new_program(version="PARTIAL", included_services="Fictional lunch", mock_exam_details="  \n ")
+        filled = self.new_program(version="FILLED", **{name: f"Fictional {name}" for name in labels})
+        (empty | partial | filled).action_validate()
+        texts = {program: self.text(program._reference_pdf().raw) for program in empty | partial | filled}
+        for text in texts.values():
+            self.assertNotIn("Not confirmed", text)
+            for label in ("Objectives", "Programme content", "Evaluation"):
+                self.assertIn(label, text)
+        for name, label in labels.items():
+            self.assertNotIn(label, texts[empty])
+            self.assertIn(label, texts[filled])
+            self.assertIn(f"Fictional {name}", texts[filled])
+            (self.assertIn if name == "included_services" else self.assertNotIn)(label, texts[partial])
+        self.assertIn("Fictional lunch", texts[partial])
+        # The order is unchanged.
+        self.assertEqual([name for _label, _value, name in filled._catalogue_sections()][-len(labels) :], list(labels))
+        # An incomplete draft keeps its formatted content, whatever its position.
+        draft = self.new_program(version="DRAFT", objectives=False, content="<h3>Draft chapter</h3><p>Detail</p>")
+        self.assertEqual(draft._catalogue_sections()[2][2], "content")
+        preview = self.text(draft._render_program_pdf(draft=True))
+        self.assertIn("Draft chapter", preview)
+        self.assertNotIn("<h3>", preview)
+        self.assertNotIn("Objectives", preview)
+
     def test_html_content_sanitized_for_editor_and_public_projection(self):
         from lxml import html
 

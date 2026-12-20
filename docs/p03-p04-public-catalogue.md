@@ -11,8 +11,8 @@ courante borne la projection. Les visiteurs n’obtiennent aucun droit ORM méti
 
 Sur un brouillon, le coordinateur renseigne les compléments P03 et coche
 l’approbation publique. Validation puis publication figent le contenu, l’extrait
-PDF et les questions de démonstration. Les informations manquantes sont affichées
-comme non confirmées dans la fiche et le PDF. Les versions déjà validées gardent
+PDF et les questions de démonstration. Une rubrique vide n’apparaît
+ni dans la fiche ni dans le PDF. Les versions déjà validées gardent
 leur PDF historique ; créer une nouvelle version pour enrichir leur programme.
 La distinction entre examen blanc et certification officielle figure dans les
 rubriques consacrées aux examens, sans avertissement générique en tête de fiche.
@@ -30,7 +30,7 @@ La correction est calculée à la demande sans persistance.
    inclusions, préparation, examen blanc et statut explicite de l’examen officiel.
 2. Ajouter un extrait PDF et des questions de démonstration. Approuver la diffusion
    publique, valider puis publier ; comparer version, modalités et inclusions du
-   PDF et de la fiche. Vérifier les informations non confirmées et le texte qui
+   PDF et de la fiche. Vérifier qu’aucune rubrique vide n’apparaît et le texte qui
    distingue examen blanc et certification officielle.
 3. En visiteur, rechercher par texte/catégorie/modalité ; télécharger le programme
    et l’extrait, répondre au mini-quiz et lire la correction. Vérifier qu’aucune

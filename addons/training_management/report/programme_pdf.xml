@@ -55,8 +55,8 @@
                                 Reconstructed from preserved programme content on <span t-out="generated_at"/> (UTC).
                                 This does not reproduce a historical document sent to a customer.
                             </p>
-                            <section t-att-class="'section programme-content' if section_index == 3 else 'section'" t-foreach="o._catalogue_sections()" t-as="section">
-                                <div t-if="section_index == 3" class="text" t-out="o._pdf_content_html(section[0])"/>
+                            <section t-att-class="'section programme-content' if section[2] == 'content' else 'section'" t-foreach="o._catalogue_sections()" t-as="section">
+                                <div t-if="section[2] == 'content'" class="text" t-out="o._pdf_content_html(section[0])"/>
                                 <t t-else=""><h2 t-out="section[0]"/><div class="text" t-out="section[1]"/></t>
                             </section>
                             <p t-out="o.accessibility_contact_id.name"/>

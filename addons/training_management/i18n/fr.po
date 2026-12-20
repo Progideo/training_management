@@ -10714,12 +10714,6 @@ msgstr "L’extrait public doit être un PDF de 10 Mo au maximum."
 #. module: training_management
 #. odoo-python
 #: code:addons/training_management/models/training_public_catalogue.py:0
-msgid "Not confirmed"
-msgstr "Non confirmé"
-
-#. module: training_management
-#. odoo-python
-#: code:addons/training_management/models/training_public_catalogue.py:0
 msgid "Information awaiting confirmation"
 msgstr "Informations à confirmer"
 
