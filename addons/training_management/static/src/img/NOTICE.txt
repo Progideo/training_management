@@ -1,0 +1,2 @@
+portal-courses.svg — Odoo S.A. and contributors, LGPL-3.0.
+https://github.com/odoo/odoo/blob/20.0/addons/website_slides/static/src/img/courses.svg

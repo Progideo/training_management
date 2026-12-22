@@ -83,6 +83,12 @@
   },
   "migrations": [
     {
+      "id": "portal_icons",
+      "script": "tests/ci/run_portal_icons.sh",
+      "args": [],
+      "steps": ["baseline", "before", "upgrade", "after", "replay", "preserved"]
+    },
+    {
       "id": "incremental",
       "script": "tests/ci/run_odoo_scenario.sh",
       "args": [

@@ -147,3 +147,5 @@ Le verdict utilise `needs` et `always()`, sans `continue-on-error`.
 4. Vérifier **Validation CI Odoo** et sa synthèse. Les tests locaux injectent aussi
    des pannes et des preuves manquantes ; ils ne remplacent pas les exécutions
    Odoo réelles sur GitHub.
+
+Le parcours `portal_icons` installe la version 20.0.3.19.5, contrôle les deux images du portail après mise à jour et vérifie la conservation d’une personnalisation au second passage.
