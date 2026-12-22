@@ -1,12 +1,13 @@
 from io import BytesIO
 from urllib.parse import urlencode
+from unittest.mock import patch
 from uuid import uuid4
 
 from lxml import html
 from werkzeug.datastructures import FileStorage
 
 from odoo import Command
-from odoo.exceptions import AccessError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import HttpCase, new_test_user, tagged
 
 from odoo.addons.training_management.tests.test_catalogue import CatalogueCase
@@ -188,6 +189,39 @@ class TestPublicRequest(CatalogueCase, HttpCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn('role="alert"', response.text)
         self.assertFalse(self.env["crm.lead"].search([("training_submission_key", "=", "forged")]))
+
+    def test_anti_robot_check_guards_the_public_request(self):
+        """The website's anti-robot check runs before any request is recorded."""
+        page = self.url_open("/formations/demande?kind=group")
+        form = html.fromstring(page.content)
+        self.assertEqual(form.xpath("//form[@data-captcha]/@data-captcha"), ["training_request"])
+        self.assertEqual(form.xpath("//form[@data-captcha]//button/@type"), ["submit"])
+        payload = {
+            "csrf_token": form.xpath("//input[@name='csrf_token']/@value")[0],
+            "submission_token": form.xpath("//input[@name='submission_token']/@value")[0],
+            **self.request_values(contact="Robot Requester"),
+        }
+        actions = []
+
+        def refuse(model, action):
+            actions.append(action)
+            raise UserError("The CloudFlare human validation failed.")
+
+        http_model = type(self.env["ir.http"])
+        with patch.object(http_model, "_verify_request_recaptcha_token", refuse, create=True):
+            response = self.url_open("/formations/demande", data=payload)
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('role="alert"', response.text)
+        self.assertIn("human validation failed", response.text)
+        self.assertEqual(actions, ["training_request"])
+        self.assertFalse(self.env["crm.lead"].search([("training_submission_key", "=", payload["submission_token"])]))
+        # The same form goes through once the check accepts the visitor.
+        with patch.object(http_model, "_verify_request_recaptcha_token", lambda model, action: True, create=True):
+            response = self.url_open("/formations/demande", data=payload)
+        self.assertIn("Demande reçue", response.text)
+        self.assertEqual(
+            len(self.env["crm.lead"].search([("training_submission_key", "=", payload["submission_token"])])), 1
+        )
 
     def test_server_rejects_missing_foreign_or_invalid_values_and_upload(self):
         cases = [
