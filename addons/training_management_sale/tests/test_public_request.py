@@ -205,7 +205,7 @@ class TestPublicRequest(CatalogueCase, HttpCase):
 
         def refuse(model, action):
             actions.append(action)
-            raise UserError("The CloudFlare human validation failed.")
+            raise UserError(model.env._("The CloudFlare human validation failed."))
 
         http_model = type(self.env["ir.http"])
         with patch.object(http_model, "_verify_request_recaptcha_token", refuse, create=True):
