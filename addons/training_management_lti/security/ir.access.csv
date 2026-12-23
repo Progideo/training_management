@@ -1,0 +1,5 @@
+id,name,model_id,group_id/id,operation,domain
+binding_admin,Association atelier TM,training.lti.binding,training_lti.group_lti_admin,cr,
+binding_company,Sociétés des ateliers,training.lti.binding,,crud,"[('company_id','in',company_ids)] if user.active else [('id','=',0)]"
+binding_coordinator,Ateliers de session,training.lti.binding,training_management.group_training_coordinator,cru,
+deployment_coordinator,Choix des ateliers de session,training.lti.deployment,training_management.group_training_coordinator,r,"[('enabled','=',True),('tool_id.enabled','=',True),('tool_id.issuer_id.enabled','=',True)]"

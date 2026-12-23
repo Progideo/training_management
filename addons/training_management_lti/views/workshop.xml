@@ -1,0 +1,71 @@
+<odoo>
+  <record id="binding_form" model="ir.ui.view">
+    <field name="name">training.lti.binding.form</field>
+    <field name="model">training.lti.binding</field>
+    <field name="arch" type="xml">
+      <form delete="0" duplicate="0">
+        <sheet>
+          <group>
+            <field name="company_id" readonly="1" string="Société"/>
+            <field name="activity_id" readonly="1" string="Activité"/>
+            <field name="deployment_id" string="Atelier" readonly="id != False"
+                   domain="[('company_id','=',company_id), ('enabled','=',True)]" options="{'no_create': True, 'no_open': True}"/>
+            <field name="enabled"/>
+            <field name="link" string="Identifiant du lien LTI" invisible="not id"/>
+          </group>
+          <p>Une fois enregistré, le lien reste attaché à cette activité. Vous pouvez suspendre son ouverture. Précisez les consignes et la solution de repli dans l’activité.</p>
+        </sheet>
+      </form>
+    </field>
+  </record>
+  <record id="activity_form" model="ir.ui.view">
+    <field name="name">training.learning.activity.form.lti</field>
+    <field name="model">training.learning.activity</field>
+    <field name="inherit_id" ref="training_management.view_learning_activity_form"/>
+    <field name="arch" type="xml">
+      <xpath expr="//field[@name='instructions']" position="after">
+        <button name="action_lti_workshop" type="object" string="Configurer l’atelier LTI"
+                groups="training_management.group_training_coordinator" invisible="not id or criterion == 'evaluation'"/>
+      </xpath>
+    </field>
+  </record>
+  <template id="participant_workshop" inherit_id="training_management.portal_learning_content" name="Atelier du participant">
+    <xpath expr="//div[@t-as='a']/a[@t-att-href=&quot;a['material_url']&quot;]" position="after">
+      <div t-if="not is_tutor and a['available'] and a.get('lti_workshop')" class="my-3">
+        <form t-if="a['lti_workshop'] == 'ready'" method="post" target="_blank" rel="noopener noreferrer"
+              t-att-action="'/my/trainings/%s/lti/%s/start' % (learning['id'], a['id'])">
+          <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+          <button class="btn btn-primary" type="submit">Ouvrir l’atelier</button>
+          <p class="small mt-2">L’atelier s’ouvre dans un nouvel onglet. Revenez ici pour suivre les consignes de l’activité.</p>
+        </form>
+        <p t-else="" role="status">Atelier indisponible. Consultez les consignes ou contactez votre organisme de formation.</p>
+        <div class="o_lti_handoff alert alert-info mt-2" t-if="a['criterion'] in ('submission', 'validation')">
+          <strong>Remettre votre travail</strong>
+          <p class="mb-1">L’enregistrement dans l’atelier ne transmet rien à votre tuteur. Exportez votre travail au format demandé, puis joignez le fichier au formulaire de remise de cette activité et envoyez-le.</p>
+          <p class="mb-0">Vérifiez votre envoi dans l’historique des échanges. Chaque nouvel envoi conserve la version précédente.</p>
+        </div>
+      </div>
+    </xpath>
+  </template>
+  <template id="tutor_workshop" inherit_id="training_management.portal_learning_tutor" name="Démonstration du tuteur">
+    <xpath expr="//section[@id='training-activities']/ul" position="before">
+      <t t-set="lti_visible_work" t-value="{item['activity_id']: item['id'] for item in learning['entries'] if item['review_activity']}"/>
+    </xpath>
+    <xpath expr="//section[@id='training-activities']//li[@t-as='a']" position="inside">
+      <div t-if="a.get('lti_demo')" class="w-100 mt-2">
+        <form t-if="a['lti_demo'] == 'ready'" method="post" target="_blank" rel="noopener noreferrer"
+              t-att-action="'/my/training-tutoring/%s/lti/%s/demo' % (learning['id'], a['id'])">
+          <button class="btn btn-outline-primary" type="submit">Ouvrir l’atelier de démonstration</button>
+          <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+          <p class="small mt-2 mb-0">Votre espace personnel s’ouvre dans un nouvel onglet. Vous retrouvez le même espace pour tous les participants de cette activité. Seules les remises envoyées dans Odoo sont consultables ici.</p>
+        </form>
+        <p t-else="" role="status">Atelier de démonstration indisponible.</p>
+        <div class="o_lti_review mt-2" t-if="a['available'] and a['criterion'] in ('submission', 'validation')">
+          <a t-if="a['latest_submission'] and lti_visible_work.get(a['id']) == a['latest_submission']"
+             t-att-href="'#learning-entry-%s' % a['latest_submission']" class="btn btn-outline-secondary">Consulter la dernière remise de ce participant</a>
+          <span t-elif="not a['latest_submission']" class="small">Aucune remise pour cette activité.</span>
+        </div>
+      </div>
+    </xpath>
+  </template>
+</odoo>

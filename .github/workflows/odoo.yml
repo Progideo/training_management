@@ -35,6 +35,8 @@ jobs:
         run: python3 -m unittest discover -s tests -v
       - name: Style et règles Odoo
         run: pre-commit run --all-files --show-diff-on-failure
+      - name: LTI Odoo 20 — installation et mise à jour (TM)
+        run: python3 -IB tests/ci/lti/run.py
       - name: J1 — Catalogue autonome, droits et conservation TM
         run: python3 tests/ci/run_j1.py
       - uses: actions/upload-artifact@v4
