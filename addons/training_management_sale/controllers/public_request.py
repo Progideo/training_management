@@ -1,7 +1,7 @@
 import uuid
 
 from odoo import http
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
 from odoo.http import request
 
 from odoo.addons.training_management.controllers.public_catalogue import TrainingPublicCatalogue
@@ -56,6 +56,7 @@ class TrainingPublicRequest(http.Controller):
             request.session["training_request_tokens"] = (tokens + [token])[-20:]
         elif request.httprequest.method == "POST":
             try:
+                self._check_request_captcha()
                 with request.env.cr.savepoint():
                     request.env["crm.lead"]._submit_public_request(
                         company,
@@ -66,7 +67,7 @@ class TrainingPublicRequest(http.Controller):
                 return TrainingParticipantPortal._private(
                     request.render("training_management_sale.request_received", {})
                 )
-            except ValidationError as exc:
+            except (UserError, ValidationError) as exc:
                 error = str(exc)
         else:
             token = uuid.uuid4().hex
@@ -95,6 +96,17 @@ class TrainingPublicRequest(http.Controller):
                 },
             )
         )
+
+    @staticmethod
+    def _check_request_captcha():
+        """Apply the website's anti-robot check (Turnstile or reCAPTCHA) when one is installed.
+
+        The native check is inactive until its keys are set, and it raises a user
+        error when the visitor's token is missing or rejected.
+        """
+        ir_http = request.env["ir.http"]
+        if hasattr(ir_http, "_verify_request_recaptcha_token"):
+            ir_http._verify_request_recaptcha_token("training_request")
 
 
 class TrainingCommercialCatalogue(TrainingPublicCatalogue):
