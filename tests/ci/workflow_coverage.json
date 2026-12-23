@@ -413,6 +413,17 @@
         "rectification_preserved",
         "concurrency"
       ]
+    },
+    "portal_icons": {
+      "script": "tests/ci/run_portal_icons.sh",
+      "steps": [
+        "baseline",
+        "before",
+        "upgrade",
+        "after",
+        "replay",
+        "preserved"
+      ]
     }
   }
 }

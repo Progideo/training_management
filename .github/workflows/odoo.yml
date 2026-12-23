@@ -23,9 +23,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           fetch-depth: 0
+          persist-credentials: false
+      - name: Verify checkout ${{ github.sha }} run ${{ github.run_id }} attempt ${{ github.run_attempt }}
+        run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
       - name: Installer les outils de contrôle
         run: python3 -m pip install -r tests/ci/requirements.txt pre-commit
       - name: Vérifier couverture, erreurs et verdict final
@@ -151,7 +154,11 @@ jobs:
     env:
       TM_CI_ID: ${{ github.run_id }}_${{ github.run_attempt }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify checkout ${{ github.sha }} run ${{ github.run_id }} attempt ${{ github.run_attempt }}
+        run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
       - name: Exécuter toute la suite pour cette configuration
         run: python3 tests/ci/run_suite.py "$CONFIGURATION"
         env:
@@ -170,9 +177,12 @@ jobs:
     env:
       TM_CI_ID: ${{ github.run_id }}_${{ github.run_attempt }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           fetch-depth: 0
+          persist-credentials: false
+      - name: Verify checkout ${{ github.sha }} run ${{ github.run_id }} attempt ${{ github.run_attempt }}
+        run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
       - name: Installer le lecteur de journaux des migrations
         run: |
           if ! command -v rg >/dev/null; then
@@ -195,7 +205,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify checkout ${{ github.sha }} run ${{ github.run_id }} attempt ${{ github.run_attempt }}
+        run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
       - uses: actions/download-artifact@v4
         with:
           pattern: "*-results"
