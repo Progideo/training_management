@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Native, editable templates of the training emails. Only subject and body are used:
      recipients, sender, attachments and reports are set by the journal that queues the mail.
-     The texts stay generic: no participant name, private title, result or file. -->
+     The texts stay generic: no participant name, private title, result or file. Only the staff
+     alert names its subject, for an internal recipient whose access is checked. -->
 <odoo noupdate="1">
     <record id="mail_template_training_notification" model="mail.template">
         <field name="name">Training: enrollment update</field>
@@ -97,15 +98,17 @@
     <record id="mail_template_operator_notice" model="mail.template">
         <field name="name">Training: staff alert</field>
         <field name="model_id" ref="model_training_operator_notice"/>
-        <field name="subject">A training action needs your attention</field>
+        <field name="subject">{{ object.training_alert()['title'] }}</field>
         <field name="lang">{{ object.recipient_language }}</field>
         <field name="auto_delete" eval="False"/>
         <field name="description">Alerts the training manager or the assigned trainer.</field>
         <field name="body_html" type="html">
 <div>
-    <p>Hello,</p>
-    <p>Sign in to review the information you are authorized to access.</p>
-    <p><a t-att-href="object.training_mail_url()">Open training space</a></p>
+    <t t-set="alert" t-value="object.training_alert()"/>
+    <p>Hello <t t-out="object.recipient_id.name or ''"/>,</p>
+    <p><strong t-out="alert['title']"/></p>
+    <p t-if="alert['lines']"><t t-foreach="alert['lines']" t-as="line"><strong t-out="line[0]"/>: <t t-out="line[1]"/><br/></t></p>
+    <p><a t-att-href="object.training_mail_url()" t-out="alert['action']"/></p>
 </div></field>
     </record>
 

@@ -51,7 +51,7 @@ assert company.training_alert_address=='alerts@example.invalid'
 env['res.lang']._activate_lang('fr_FR')
 env['ir.module.module']._load_module_terms(['training_management'],['fr_FR'],overwrite=True)
 localized=env.ref('training_management.mail_template_operator_notice').with_context(lang='fr_FR')
-assert localized.subject=='Une action de formation nécessite votre attention'
+assert 'training_alert' in localized.subject and 'Bonjour' in localized.body_html
 print('C06_NOTIFICATION_FRENCH_RENDER_OK')
 try:
     apply_notifications(env,dict(profile,database='wrong_database'))
