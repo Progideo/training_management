@@ -12,7 +12,9 @@ modèles Odoo standard (`mail.template`), rédigés en anglais et traduits en fr
   rapports et abonnés restent fixés par le journal ; l’expéditeur suit l’identité de la
   société (`training_notification_template_id`).
 - Les textes restent génériques : aucun nom, titre privé, résultat ni fichier ; un lien vers
-  l’espace authentifié.
+  l’espace authentifié. Exception (23 décembre 2026) : l’alerte de l’équipe, réservée à un
+  destinataire interne dont l’accès est vérifié, nomme l’événement, donne l’essentiel de la demande
+  et ouvre la fiche. Le texte d’une réclamation ou d’une déclaration de présence n’y figure pas.
 - Une empreinte de l’objet et du corps mis en file est conservée à part (`training.mail.digest`) : un email modifié
   après sa mise en file est refusé au transport, comme les droits du destinataire.
 - La langue est celle du destinataire, enregistrée dans le journal.

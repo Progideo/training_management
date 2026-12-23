@@ -2341,6 +2341,8 @@ msgid "Operation history is immutable."
 msgstr "L’historique des opérations est immuable."
 
 #. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_operator_notice.py:0
 #: model:ir.model.fields,field_description:training_management.field_training_enrollment__participant_id
 #: model:ir.model.fields,field_description:training_management.field_training_enrollment_operation__source_participant_id
 #: model:ir.model.fields.selection,name:training_management.selection__training_feedback_recipient__role__participant
@@ -5338,6 +5340,8 @@ msgid "Progress"
 msgstr "Progression"
 
 #. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_operator_notice.py:0
 #: model:ir.model.fields,field_description:training_management.field_training_practice_notice__recipient_id
 #: model:ir.model.fields,field_description:training_management.field_training_learning_notice__recipient_id
 #: model:ir.model.fields,field_description:training_management.field_training_feedback_campaign__recipient_ids
@@ -11664,17 +11668,8 @@ msgstr "Notifications de formation"
 #. module: training_management
 #. odoo-python
 #: code:addons/training_management/models/training_operator_notice.py:0
-#: model:mail.template,subject:training_management.mail_template_operator_notice
 msgid "A training action needs your attention"
 msgstr "Une action de formation nécessite votre attention"
-
-#. module: training_management
-#. odoo-python
-#: code:addons/training_management/models/training_operator_notice.py:0
-msgid "Sign in to review the information you are authorized to access."
-msgstr ""
-"Connectez-vous pour consulter les informations auxquelles vous êtes autorisé"
-" à accéder."
 
 #. module: training_management
 #: model:ir.model.fields.selection,name:training_management.selection__training_notification__kind__access
@@ -15308,15 +15303,19 @@ msgstr ""
 #: model:mail.template,body_html:training_management.mail_template_operator_notice
 msgid ""
 "<div>\n"
-"    <p>Hello,</p>\n"
-"    <p>Sign in to review the information you are authorized to access.</p>\n"
-"    <p><a t-att-href=\"object.training_mail_url()\">Open training space</a></p>\n"
+"    <t t-set=\"alert\" t-value=\"object.training_alert()\"/>\n"
+"    <p>Hello <t t-out=\"object.recipient_id.name or ''\"/>,</p>\n"
+"    <p><strong t-out=\"alert['title']\"/></p>\n"
+"    <p t-if=\"alert['lines']\"><t t-foreach=\"alert['lines']\" t-as=\"line\"><strong t-out=\"line[0]\"/>: <t t-out=\"line[1]\"/><br/></t></p>\n"
+"    <p><a t-att-href=\"object.training_mail_url()\" t-out=\"alert['action']\"/></p>\n"
 "</div>"
 msgstr ""
 "<div>\n"
-"    <p>Bonjour,</p>\n"
-"    <p>Connectez-vous pour consulter les informations auxquelles vous êtes autorisé à accéder.</p>\n"
-"    <p><a t-att-href=\"object.training_mail_url()\">Ouvrir l’espace formation</a></p>\n"
+"    <t t-set=\"alert\" t-value=\"object.training_alert()\"/>\n"
+"    <p>Bonjour <t t-out=\"object.recipient_id.name or ''\"/>,</p>\n"
+"    <p><strong t-out=\"alert['title']\"/></p>\n"
+"    <p t-if=\"alert['lines']\"><t t-foreach=\"alert['lines']\" t-as=\"line\"><strong t-out=\"line[0]\"/> : <t t-out=\"line[1]\"/><br/></t></p>\n"
+"    <p><a t-att-href=\"object.training_mail_url()\" t-out=\"alert['action']\"/></p>\n"
 "</div>"
 
 #. module: training_management
@@ -19551,3 +19550,92 @@ msgstr "La participation vérifiée peut être partielle ; elle n’atteste ni l
 #: model_terms:ir.ui.view,arch_db:training_management.company_training
 msgid "participant proposal awaiting coordination."
 msgstr "proposition de participant en attente de la coordination."
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_operator_notice.py:0
+msgid "Sign in"
+msgstr "Se connecter"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_operator_notice.py:0
+msgid "Session concerned"
+msgstr "Session"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_operator_notice.py:0
+msgid "New complaint to process"
+msgstr "Nouvelle réclamation à traiter"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_operator_notice.py:0
+msgid "Open the complaint"
+msgstr "Ouvrir la réclamation"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_operator_notice.py:0
+msgid "New improvement action to review"
+msgstr "Nouvelle action d’amélioration à examiner"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_operator_notice.py:0
+msgid "Open the improvement action"
+msgstr "Ouvrir l’action d’amélioration"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_operator_notice.py:0
+msgid "Attendance to validate"
+msgstr "Présence à valider"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_operator_notice.py:0
+msgid "Attendance invalidated"
+msgstr "Présence invalidée"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_operator_notice.py:0
+msgid "Attendance anomaly to review"
+msgstr "Anomalie de présence à vérifier"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_operator_notice.py:0
+msgid "Open the attendance"
+msgstr "Ouvrir les présences"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_operator_notice.py:0
+msgid "Open the session"
+msgstr "Ouvrir la session"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_operator_notice.py:0
+msgid "A training email could not be sent"
+msgstr "Un email de formation n’a pas pu être envoyé"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_operator_notice.py:0
+msgid "Open the record concerned"
+msgstr "Ouvrir la fiche concernée"
+
+#. module: training_management
+#. odoo-python
+#: code:addons/training_management/models/training_operator_notice.py:0
+msgid "Email subject"
+msgstr "Objet de l’email"
+
+#. module: training_management
+#: model:mail.template,subject:training_management.mail_template_operator_notice
+msgid "{{ object.training_alert()['title'] }}"
+msgstr "{{ object.training_alert()['title'] }}"

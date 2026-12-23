@@ -124,13 +124,99 @@ class OperatorNotice(models.Model):
 
     @api.private
     def training_mail_url(self):
-        """Sign-in link of the alert email: the trainer reviews attendance from the portal."""
+        """Sign-in link of the alert email: the record concerned, or the portal attendance of the trainer."""
         self.ensure_one()
         source = self._source()
         path = "/odoo"
         if self.role == "trainer" and source and source._name == "training.attendance.event":
             path = "/my/training-sessions/%s/attendance" % source.attendance_id.session_id.id
+        elif source:
+            record = self._alert_record(source)
+            if record:
+                path = "/odoo/%s/%s" % (record._name, record.id)
         return self.company_id.get_base_url() + path
+
+    @api.private
+    def _alert_record(self, source):
+        """Back-office form that explains the alert: the dossier itself, or the session concerned."""
+        if source._name in ("training.complaint", "training.improvement"):
+            return source
+        delivery = self._alert_delivery(source)
+        return delivery if delivery else self.browse()
+
+    @api.private
+    def _alert_delivery(self, source):
+        if source._name == "training.attendance.event":
+            return source.attendance_id.session_id.delivery_id
+        for name in ("delivery_id", "enrollment_id"):
+            if name in source._fields and source[name]:
+                return source[name] if name == "delivery_id" else source[name].delivery_id
+        return self.env["training.delivery"]
+
+    @api.private
+    def training_alert(self):
+        """Title, action and (label, value) lines of the alert email, in the language of the rendering.
+
+        The recipient's own read access to the source is checked before queueing and again at
+        transport. Confidential texts (complaint, declaration reason, learning content) stay out.
+        """
+        self.ensure_one()
+        source = self._source()
+        alert = {
+            "title": self.env._("A training action needs your attention"),
+            "action": self.env._("Sign in"),
+            "lines": [],
+        }
+        if source:
+            alert.update(self._alert_values(source.with_env(source.env(context=self.env.context))))
+            alert["lines"] = [(label, value) for label, value in alert["lines"] if value]
+        return alert
+
+    @api.private
+    def _alert_values(self, source):
+        delivery = self._alert_delivery(source)
+        lines = [(self.env._("Session concerned"), delivery.display_name if delivery else "")]
+        if source._name == "training.complaint":
+            return {
+                "title": self.env._("New complaint to process"),
+                "action": self.env._("Open the complaint"),
+                "lines": lines,
+            }
+        if source._name == "training.improvement":
+            return {
+                "title": self.env._("New improvement action to review"),
+                "action": self.env._("Open the improvement action"),
+                "lines": lines,
+            }
+        if source._name == "training.attendance.event":
+            participant = source.attendance_id.enrollment_id.participant_id.name
+            if self.role == "trainer":
+                title = self.env._("Attendance to validate")
+            elif source.kind == "invalidation":
+                title = self.env._("Attendance invalidated")
+            else:
+                title = self.env._("Attendance anomaly to review")
+            return {
+                "title": title,
+                "action": self.env._("Open the attendance")
+                if self.role == "trainer"
+                else self.env._("Open the session"),
+                "lines": [*lines, (self.env._("Participant"), participant)],
+            }
+        return self._alert_failure_values(source, lines)
+
+    @api.private
+    def _alert_failure_values(self, source, lines):
+        """The remaining sources are the journals of an email that could not be sent."""
+        return {
+            "title": self.env._("A training email could not be sent"),
+            "action": self.env._("Open the record concerned"),
+            "lines": [
+                (self.env._("Email subject"), source.mail_id.subject),
+                (self.env._("Recipient"), source.mail_id.email_to),
+                *lines,
+            ],
+        }
 
     @api.private
     def _queue(self, source, key, role="manager"):

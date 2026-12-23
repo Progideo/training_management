@@ -1,7 +1,10 @@
 """Generic acknowledgement of a training CRM request, through native mail.mail."""
 
+from textwrap import shorten
+
 from odoo import api, fields, models
 from odoo.exceptions import ValidationError
+from odoo.tools import format_date
 
 
 class TrainingRequestNotice(models.Model):
@@ -113,3 +116,54 @@ class RequestOperatorNotice(models.Model):
         ):
             return False
         return super()._authorized()
+
+    @api.private
+    def _alert_record(self, source):
+        if source._name == "crm.lead":
+            return source
+        if source._name == "training.request.notice":
+            return source.lead_id
+        return super()._alert_record(source)
+
+    @api.private
+    def _alert_values(self, source):
+        if source._name != "crm.lead":
+            return super()._alert_values(source)
+        course = (
+            source.training_requested_course_id.display_name
+            or source.training_program_id.title
+            or source.training_requested_delivery_id.display_name
+        )
+        count = source.training_attendee_count
+        if course:
+            title = self.env._("New training request: %s", course)
+        else:
+            title = self.env._("New training request")
+        if count == 1:
+            title = self.env._("%s (1 participant)", title)
+        elif count:
+            title = self.env._("%(title)s (%(count)s participants)", title=title, count=count)
+        labels = [
+            dict(source._fields[name]._description_selection(source.env)).get(source[name])
+            for name in ("training_request_kind", "training_request_type")
+        ]
+        dates = [
+            format_date(source.env, day, date_format="long")
+            for day in (source.training_date_from, source.training_date_to)
+            if day
+        ]
+        return {
+            "title": title,
+            "action": self.env._("Open the request"),
+            "lines": [
+                (self.env._("Training"), course),
+                (self.env._("Request type"), ", ".join(label for label in labels if label)),
+                (self.env._("Participants"), str(count) if count else ""),
+                (self.env._("Company"), source.partner_name),
+                (self.env._("Contact"), source.contact_name),
+                (self.env._("Email address"), source.email_from),
+                (self.env._("Phone"), source.phone),
+                (self.env._("Preferred dates"), " – ".join(dict.fromkeys(dates))),
+                (self.env._("Objectives"), shorten(source.training_objectives or "", 500, placeholder="…")),
+            ],
+        }

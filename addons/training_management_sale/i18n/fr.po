@@ -812,6 +812,8 @@ msgstr ""
 "est choisie sur chaque ligne de devis."
 
 #. module: training_management_sale
+#. odoo-python
+#: code:addons/training_management_sale/models/request_notice.py:0
 #: model:ir.model.fields,field_description:training_management_sale.field_training_bank_transfer_notice__company_id
 #: model:ir.model.fields,field_description:training_management_sale.field_training_request_notice__company_id
 #: model:ir.model.fields,field_description:training_management_sale.field_training_path_quote__company_id
@@ -2955,3 +2957,81 @@ msgstr "Accès au portail accordé à : %s"
 #: model_terms:ir.ui.view,arch_db:training_management_sale.report_saleorder_path
 msgid "Training path:"
 msgstr "Parcours de formation :"
+
+#. module: training_management_sale
+#. odoo-python
+#: code:addons/training_management_sale/models/request_notice.py:0
+msgid "New training request: %s"
+msgstr "Nouvelle demande de formation : %s"
+
+#. module: training_management_sale
+#. odoo-python
+#: code:addons/training_management_sale/models/request_notice.py:0
+msgid "New training request"
+msgstr "Nouvelle demande de formation"
+
+#. module: training_management_sale
+#. odoo-python
+#: code:addons/training_management_sale/models/request_notice.py:0
+msgid "%s (1 participant)"
+msgstr "%s (1 participant)"
+
+#. module: training_management_sale
+#. odoo-python
+#: code:addons/training_management_sale/models/request_notice.py:0
+msgid "%(title)s (%(count)s participants)"
+msgstr "%(title)s (%(count)s participants)"
+
+#. module: training_management_sale
+#. odoo-python
+#: code:addons/training_management_sale/models/request_notice.py:0
+msgid "Open the request"
+msgstr "Ouvrir la demande"
+
+#. module: training_management_sale
+#. odoo-python
+#: code:addons/training_management_sale/models/request_notice.py:0
+msgid "Training"
+msgstr "Formation"
+
+#. module: training_management_sale
+#. odoo-python
+#: code:addons/training_management_sale/models/request_notice.py:0
+msgid "Request type"
+msgstr "Type de demande"
+
+#. module: training_management_sale
+#. odoo-python
+#: code:addons/training_management_sale/models/request_notice.py:0
+msgid "Participants"
+msgstr "Participants"
+
+#. module: training_management_sale
+#. odoo-python
+#: code:addons/training_management_sale/models/request_notice.py:0
+msgid "Contact"
+msgstr "Contact"
+
+#. module: training_management_sale
+#. odoo-python
+#: code:addons/training_management_sale/models/request_notice.py:0
+msgid "Email address"
+msgstr "Email"
+
+#. module: training_management_sale
+#. odoo-python
+#: code:addons/training_management_sale/models/request_notice.py:0
+msgid "Phone"
+msgstr "Téléphone"
+
+#. module: training_management_sale
+#. odoo-python
+#: code:addons/training_management_sale/models/request_notice.py:0
+msgid "Preferred dates"
+msgstr "Dates souhaitées"
+
+#. module: training_management_sale
+#. odoo-python
+#: code:addons/training_management_sale/models/request_notice.py:0
+msgid "Objectives"
+msgstr "Objectifs"
