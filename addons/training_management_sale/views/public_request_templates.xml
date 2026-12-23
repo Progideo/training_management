@@ -47,7 +47,7 @@
                     <div class="row g-4 g-lg-5">
                         <div class="col-lg-8">
                             <div t-if="error" class="alert alert-danger rounded-0 o_training_feedback" role="alert" t-out="error" tabindex="-1"/>
-                            <form method="post" enctype="multipart/form-data" class="d-flex flex-column gap-4">
+                            <form method="post" enctype="multipart/form-data" class="d-flex flex-column gap-4" data-captcha="training_request">
                                 <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/><input type="hidden" name="submission_token" t-att-value="token"/>
                                 <fieldset class="o_training_public_block">
                                     <legend>Vos coordonnées</legend>
@@ -94,7 +94,7 @@
                                         </div>
                                     </fieldset>
                                 </details>
-                                <div><button class="btn btn-primary btn-lg">Transmettre ma demande</button></div>
+                                <div><button type="submit" class="btn btn-primary btn-lg">Transmettre ma demande</button></div>
                             </form>
                         </div>
                         <aside class="col-lg-4 d-flex flex-column gap-4">
