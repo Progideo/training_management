@@ -1,10 +1,16 @@
 """Check installed portal images and a hidden card across two upgrades."""
+# ruff: noqa: F821 -- env is provided by the disposable Odoo shell.
 
+import os
 from hashlib import sha256
 
 from odoo.tools import file_open
 
-assert env.cr.dbname == "tm_suite_test"
+if env.cr.dbname != "tm_s01_test_portal_icons":
+    raise RuntimeError("Disposable portal icons database only")
+phase = os.environ["PORTAL_ICONS_PHASE"]
+if phase not in ("before", "after", "preserved"):
+    raise RuntimeError(f"Unknown portal icons phase: {phase}")
 cards = (
     (
         "training_management.portal_entry_courses",

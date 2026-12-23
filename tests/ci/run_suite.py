@@ -235,6 +235,7 @@ def migration(entry, results):
             "S11",
             "P01P06",
             "P09",
+            "PORTAL_ICONS",
         ):
             env[f"TM_{prefix}_NETWORK"] = database.name
             env[f"TM_{prefix}_DB_HOST"] = "postgres"
