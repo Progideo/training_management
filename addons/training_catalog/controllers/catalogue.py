@@ -27,6 +27,16 @@ class StructuredData(dict):
         return text.replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
 
 
+def sitemap_courses(env, rule, query_string):
+    """Published courses only, at their canonical address: the same rows as the catalogue."""
+    website = env.website
+    slug = env["ir.http"]._slug
+    for row in env["training.course"]._catalogue_rows(website.company_id if website else env.company):
+        url = "/formations/catalogue/" + slug((row["id"], row["name"]))
+        if not query_string or query_string.lower() in url.lower():
+            yield {"loc": url}
+
+
 class TrainingCatalogue(http.Controller):
     @staticmethod
     def _rows():
@@ -502,6 +512,7 @@ class TrainingCatalogue(http.Controller):
         auth="public",
         website=True,
         methods=["GET"],
+        sitemap=sitemap_courses,
     )
     def course(self, course_id, slug=None, **kwargs):
         # A catalogue editor may preview an unpublished course of the website operator.

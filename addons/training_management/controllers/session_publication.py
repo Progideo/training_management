@@ -14,6 +14,8 @@ class SessionPublicationPortal(http.Controller):
         response.headers["Cache-Control"] = "no-store, max-age=0"
         response.headers["Pragma"] = "no-cache"
         response.headers["X-Content-Type-Options"] = "nosniff"
+        # Service pages of a course: search engines keep the course page, not these.
+        response.headers["X-Robots-Tag"] = "noindex"
         return response
 
     @http.route("/formations/<int:program_id>/sessions", type="http", auth="public", website=True, methods=["GET"])

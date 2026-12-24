@@ -3,7 +3,7 @@
 import json
 from urllib.parse import parse_qs, urlencode, urlsplit
 
-from lxml import html
+from lxml import etree, html
 
 from odoo.exceptions import AccessError
 from odoo.tests import HttpCase, tagged
@@ -320,3 +320,18 @@ class TestGeneralCatalogue(SharedCatalogCase, HttpCase):
         self.assertEqual(summary, "Filtrer (4)")
         clear = root.xpath("//ul[@aria-label='Filtres actifs']//a[normalize-space()='Tout effacer']/@href")[0]
         self.assertEqual(parse_qs(urlsplit(clear).query), {})
+
+    def test_sitemap_lists_published_courses_at_their_canonical_address(self):
+        self.course.with_user(self.editor).write({"public_catalogue": True})
+        unpublished, foreign = self.env["training.course"].create(
+            [
+                {"name": "Fictional unpublished sitemap", "company_id": self.course.company_id.id},
+                {"name": "Fictional foreign sitemap", "company_id": self.other_company.id, "public_catalogue": True},
+            ]
+        )
+        self.authenticate(None, None)
+        root = etree.fromstring(self.url_open("/sitemap.xml").content)
+        paths = [urlsplit(loc.text).path for loc in root.iterfind(".//{*}loc")]
+        self.assertEqual(paths.count(self.course_path(self.course)), 1)
+        self.assertNotIn(self.course_path(unpublished), paths)
+        self.assertNotIn(self.course_path(foreign), paths)
