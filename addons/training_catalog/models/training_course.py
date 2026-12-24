@@ -203,9 +203,8 @@ class TrainingCourse(models.Model):
 
     @api.private
     def _catalogue_tags(self):
-        return {
-            course.id: [{"label": course.category_id.name, "color": 0}] if course.category_id else [] for course in self
-        }
+        """Adapters add the public tags of each course; the category is presented on its own."""
+        return {course.id: [] for course in self}
 
     @api.private
     def _catalogue_facts(self, company):
@@ -276,7 +275,11 @@ class TrainingCourse(models.Model):
                 "objectives": course.general_objectives or "",
                 "category_id": course.category_id.id,
                 "category": course.category_id.name or "",
-                "tags": tags_by_course[course.id],
+                "tags": [
+                    tag
+                    for tag in tags_by_course[course.id]
+                    if tag["label"].strip().casefold() != (course.category_id.name or "").strip().casefold()
+                ],
                 "offers": [offer for offer in offers if offer["course_id"] == course.id],
             }
             for course in courses
