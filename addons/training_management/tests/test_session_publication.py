@@ -542,11 +542,13 @@ class TestSessionDatesHttp(SessionAlertCase, HttpCase):
         self.assertNotIn(delivery.name, response.text)
         self.assertNotIn(self.portal.partner_id.name, response.text)
         self.assertIn("no-store", response.headers["Cache-Control"])
+        self.assertEqual(response.headers["X-Robots-Tag"], "noindex")
         self.assertNotIn("Départ garanti sur décision", response.text)
         self.authenticate(self.portal.login, self.portal.login)
         consent_url = "/formations/%s/date-alert" % self.public_program.id
         response = self.url_open(consent_url)
         self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.headers["X-Robots-Tag"], "noindex")
         tree = html.fromstring(response.content)
         self.assertFalse(tree.xpath("//input[@name='accepted']/@checked"))
         for private_text in (self.policy.purpose, self.policy.archive_policy, self.policy.deletion_policy):
