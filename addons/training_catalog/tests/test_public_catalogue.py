@@ -1,6 +1,7 @@
 """General pages work with the catalogue alone; public ORM grants stay closed."""
 
 import json
+from unittest.mock import patch
 from urllib.parse import parse_qs, urlencode, urlsplit
 
 from lxml import etree, html
@@ -151,6 +152,27 @@ class TestGeneralCatalogue(SharedCatalogCase, HttpCase):
         loose = html.fromstring(self.url_open("/formations?search=Fictional+facet&level=x&sort=x&format=x").content)
         self.assertEqual(len(loose.xpath("//article//h2/a")), 2)
         self.assertFalse(loose.xpath("//ul[@aria-label='Filtres actifs']"))
+
+    def test_category_is_not_repeated_among_the_tags(self):
+        model = self.env["training.course"]
+        self.course.with_user(self.editor).public_catalogue = True
+        path = self.course_path(self.course)
+        tags = "//ul[contains(@class, 'o_training_catalogue_tags')]/li/text()"
+        self.authenticate(None, None)
+        for url in ("/formations?search=Fictional+shared+course", path):
+            root = html.fromstring(self.url_open(url).content)
+            self.assertIn("Methods", root.text_content())
+            self.assertFalse(root.xpath(tags))
+        # The category stays searchable without being a tag.
+        found = html.fromstring(self.url_open("/formations?search=methods").content)
+        self.assertIn(path, found.xpath("//article//h2/a/@href"))
+        # A tag named after the category is dropped; another one, even another category, is kept.
+        self.env["training.category"].create({"name": "Other methods"})
+        added = [{"label": "methods ", "color": 1}, {"label": "Other methods", "color": 2}]
+        with patch.object(type(model), "_catalogue_tags", lambda courses: {course.id: added for course in courses}):
+            for url in ("/formations?search=Fictional+shared+course", path):
+                root = html.fromstring(self.url_open(url).content)
+                self.assertEqual(root.xpath(tags), ["Other methods"])
 
     def test_course_page_has_one_address_and_presents_the_course_facts(self):
         company = self.course.sudo().company_id

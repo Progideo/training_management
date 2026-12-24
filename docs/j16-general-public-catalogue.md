@@ -14,7 +14,8 @@ La grille affiche jusqu’à douze fiches par page et conserve la recherche, la
 catégorie et la modalité dans les liens de pagination.
 Le site courant natif Odoo 20 (`env.website`) fixe la société exploitante.
 La présentation générale et les étiquettes appartiennent à la fiche commune.
-Les étiquettes s’affichent sous le résumé, dans la grille et sur la fiche. Le catalogue seul affiche la catégorie. Quand
+Les étiquettes s’affichent sous le résumé, dans la grille et sur la fiche. La catégorie, déjà affichée à part, n’est jamais répétée parmi les
+étiquettes ; la recherche la trouve toujours. Quand
 eLearning est installé, le champ « Étiquettes publiques » permet de sélectionner
 les étiquettes natives et reprend leur libellé traduit et leur couleur. Les
 étiquettes sans couleur restent internes selon la règle native d’Odoo.
