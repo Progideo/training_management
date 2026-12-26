@@ -4,7 +4,7 @@ import logging
 from uuid import uuid4
 
 from odoo import http
-from odoo.exceptions import AccessError, LockError, MissingError, ValidationError
+from odoo.exceptions import AccessError, ConcurrencyError, LockError, MissingError, ValidationError
 from odoo.http import request
 
 
@@ -14,6 +14,14 @@ from ..transfer import form_page
 
 _logger = logging.getLogger(__name__)
 DENIED = (AccessError, LockError, MissingError, ValidationError, Refused)
+
+
+def retry_lock(error, tries=3):
+    """Let Odoo restart the request on a passing lock; the caller refuses it after the last try."""
+    environ = request.httprequest.environ
+    environ["training.lock_tries"] = environ.get("training.lock_tries", 0) + 1
+    if environ["training.lock_tries"] < tries:
+        raise ConcurrencyError("Access is being updated; retry with a fresh snapshot") from error
 
 
 def private(response):
@@ -70,6 +78,8 @@ def exchange(step, operation):
                 )
             )
     except DENIED as exc:
+        if isinstance(exc, LockError):
+            retry_lock(exc)
         code = (
             "busy"
             if isinstance(exc, LockError)
