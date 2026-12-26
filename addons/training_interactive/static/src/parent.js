@@ -4,8 +4,21 @@
     const frame=document.getElementById('content'),status=document.getElementById('status');
     const retry=document.createElement('button');retry.textContent='Réessayer la sauvegarde';retry.hidden=true;
     status.after(retry);
-    let revision=cfg.revision, queue=[], busy=false, failed=false;
+    let revision=cfg.revision, queue=[], busy=false, failed=false, dropped=false;
     const seen=new Set();
+    // A newer report supersedes a waiting one only when neither its state nor its best result is lost.
+    function covers(next,old) {
+        if(old.state&&!next.state) return false;
+        if(!old.result) return true;
+        const a=next.result, b=old.result;
+        return !!a&&(a.completed||!b.completed)&&a.maximum===b.maximum&&a.score>=b.score;
+    }
+    function enqueue(item) {
+        // An item with a revision may already be stored: keep its key and content.
+        while(queue.length&&!queue[queue.length-1].revision&&covers(item.data,queue[queue.length-1].data)) queue.pop();
+        if(queue.length>=100) {dropped=true;return;}
+        queue.push(item);
+    }
     async function flush() {
         if(busy||failed||!queue.length) return;
         busy=true;
@@ -15,14 +28,24 @@
         const timeout=setTimeout(()=>controller.abort(),15000);
         try {
             const form=new URLSearchParams({csrf_token:cfg.csrf,payload:JSON.stringify({key:item.key,revision:item.revision,data:item.data})});
-            const response=await fetch(cfg.save,{method:'POST',body:form,credentials:'same-origin',signal:controller.signal});
+            let response;
+            // Only a rolled-back lock refusal is retryable. Keep key, revision and body unchanged.
+            for(let n=0;n<4;n++){
+                response=await fetch(cfg.save,{method:'POST',body:form,credentials:'same-origin',signal:controller.signal});
+                if(response.redirected||response.status!==503||n===3) break;
+                const reason=await response.json().catch(()=>null);
+                if(reason?.retry!=='lock') break;
+                await new Promise(resolve=>setTimeout(resolve,100*2**n+Math.random()*90));
+            }
             if(!response.ok||response.redirected) throw new Error('Sauvegarde refusée ('+response.status+').');
             const receipt=await response.json();
             if(!receipt.ok) throw new Error('Sauvegarde non confirmée.');
             revision=receipt.revision;queue.shift();
             const receiver=frame.contentWindow;
             const time=new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
-            status.textContent='✓ Enregistré à '+time+(receiver?'':' · rechargez le lecteur pour reprendre');
+            status.textContent=dropped?'Des réponses récentes ne sont pas enregistrées. Rechargez le lecteur avant de continuer.'
+                :queue.length?'Enregistrement en cours…'
+                :'✓ Enregistré à '+time+(receiver?'':' · rechargez le lecteur pour reprendre');
             if(receiver) receiver.postMessage({type:'saved',nonce:cfg.nonce,revision},cfg.origin);
         } catch(error) {
             failed=true;retry.hidden=false;
@@ -41,8 +64,10 @@
         if(message.type==='error') status.textContent='Le lecteur signale une erreur. Rechargez ou contactez la coordination.';
         if(message.type==='report'&&cfg.attempt&&typeof message.key==='string'&&message.key.length<=80
                 &&message.data&&typeof message.data==='object'&&!seen.has(message.key)) {
-            if(queue.length>=100){status.textContent='Trop de sauvegardes en attente. Attendez leur confirmation.';return;}
-            seen.add(message.key);queue.push({key:message.key,data:message.data});flush();
+            seen.add(message.key);enqueue({key:message.key,data:message.data});
+            if(dropped) status.textContent='Trop de sauvegardes en attente. Attendez leur confirmation.';
+            else if(queue.length>1&&!failed) status.textContent='Enregistrement en cours…';
+            flush();
         }
     });
     setInterval(async()=>{
