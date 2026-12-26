@@ -15,7 +15,15 @@
         const timeout=setTimeout(()=>controller.abort(),15000);
         try {
             const form=new URLSearchParams({csrf_token:cfg.csrf,payload:JSON.stringify({key:item.key,revision:item.revision,data:item.data})});
-            const response=await fetch(cfg.save,{method:'POST',body:form,credentials:'same-origin',signal:controller.signal});
+            let response;
+            // Only a rolled-back lock refusal is retryable. Keep key, revision and body unchanged.
+            for(let n=0;n<4;n++){
+                response=await fetch(cfg.save,{method:'POST',body:form,credentials:'same-origin',signal:controller.signal});
+                if(response.redirected||response.status!==503||n===3) break;
+                const reason=await response.json().catch(()=>null);
+                if(reason?.retry!=='lock') break;
+                await new Promise(resolve=>setTimeout(resolve,100*2**n+Math.random()*90));
+            }
             if(!response.ok||response.redirected) throw new Error('Sauvegarde refusée ('+response.status+').');
             const receipt=await response.json();
             if(!receipt.ok) throw new Error('Sauvegarde non confirmée.');
