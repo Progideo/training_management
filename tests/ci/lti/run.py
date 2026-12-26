@@ -34,7 +34,7 @@ def require(ok, message):
 def plan(tm, el):
     if el:
         names = (el / "ci/lti/cases.txt").read_text().splitlines()
-        require(len(set(names)) == len(names) == 16, "EL inventory")
+        require(len(set(names)) == len(names) == 21, "EL inventory")
         sales = ["TestLtiActivity.test_d01_order", "TestLtiActivity.test_d01_seat"]
         return [("-i", EL, names), ("-i", SALE, []), ("-u", EL, names + sales)]
     names = (tm / "tests/ci/lti/cases.txt").read_text().splitlines()
