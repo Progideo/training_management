@@ -1,7 +1,7 @@
 # pylint: disable=manifest-required-author  # Independent project, not an OCA module.
 {
     "name": "Training LTI",
-    "version": "20.0.1.3.0",
+    "version": "20.0.1.3.1",
     "summary": "Plateforme LTI et intégrations pédagogiques",
     "category": "Services/Training",
     "author": "Training Management contributors",
