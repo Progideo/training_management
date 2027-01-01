@@ -38,6 +38,8 @@
         });
         setInterval(saveState,3000);
     } else {
+        // Read-only: what the same learner saved in the other SCORM contents of this course.
+        window.TMCourse=Object.freeze({states:Object.freeze((cfg.course||[]).map(String))});
         window.API=new Scorm12API({autocommit:false,logLevel:5});
         if(Object.keys(cfg.state).length) {window.API.loadFromJSON(cfg.state);window.API.cmi.core.entry='resume';}
         const commit=()=>{

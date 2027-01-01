@@ -161,6 +161,8 @@ class Content(http.Controller):
             "version": version.id,
             "entrypoint": version.entrypoint,
             "state": snapshot["state"],
+            # Read-only states of the same learner in the other contents of the course.
+            "course": snapshot.get("course", []),
             "nonce": lease.nonce,
             "portal": portal,
         }
