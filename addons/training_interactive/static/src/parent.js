@@ -86,6 +86,11 @@
         if(size>131072) return;
         if(message.type==='ready'&&!queue.length&&!failed) status.textContent=cfg.save?'Prêt · enregistrement automatique':'Aperçu · rien n’est enregistré';
         if(message.type==='error') status.textContent='Le lecteur signale une erreur. Rechargez ou contactez la coordination.';
+        if(message.type==='place'&&typeof message.place==='string'&&/\D/.test(message.place)) {
+            // Where the learner is in the content: only joined to a remark, never saved as progress. A bare number says nothing to the author.
+            const remark=document.getElementById('remark');
+            if(remark) remark.dataset.remarkPlace=message.place.slice(0,200);
+        }
         if(message.type==='report'&&cfg.attempt&&typeof message.key==='string'&&message.key.length<=80
                 &&message.data&&typeof message.data==='object'&&!seen.has(message.key)) {
             seen.add(message.key);enqueue({key:message.key,data:message.data});

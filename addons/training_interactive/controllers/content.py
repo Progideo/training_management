@@ -103,6 +103,14 @@ class Content(http.Controller):
                 html.escape(following["label"]),
                 "" if opened else "<small>Terminez cette activité pour ouvrir la suite</small>",
             )
+        remark = context.get("remark")
+        if remark:
+            # Supplied by the learner context: the remark goes to the author without leaving the content.
+            page += '<button id="remark" type="button" data-remark-url="%s" data-remark-page="%s" data-remark-csrf="%s">Une remarque ?</button>' % (
+                html.escape(remark["url"], quote=True),
+                html.escape(remark["page"], quote=True),
+                html.escape(config["csrf"], quote=True),
+            )
         page += "</header><main>"
         page += (
             '<iframe id="content" title="Contenu interactif" sandbox="allow-scripts allow-same-origin allow-forms" referrerpolicy="no-referrer" src="%s"></iframe>'
@@ -117,8 +125,11 @@ class Content(http.Controller):
             page += "<p>Aperçu : rien n’est enregistré.</p>"
         page += "</main>"
         page += (
-            '<script id="config" type="application/json">%s</script><script src="/training_interactive/static/src/parent.js"></script></html>'
-            % json.dumps(config).replace("<", "\\u003c")
+            '<script id="config" type="application/json">%s</script><script src="/training_interactive/static/src/parent.js"></script>%s</html>'
+            % (
+                json.dumps(config).replace("<", "\\u003c"),
+                '<script src="/training_interactive/static/src/remark.js"></script>' if remark else "",
+            )
         )
         return request.make_response(
             page,

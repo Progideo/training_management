@@ -48,6 +48,8 @@
                 score:Number(core.score.raw)||0,maximum:Number(core.score.max)||100,
                 completed:['passed','completed'].includes(core.lesson_status)}});
         };
+        // The content names its current step with the standard SCORM location.
+        window.API.on('LMSSetValue.cmi.core.lesson_location',(element,value)=>notify('place',{place:String(value).slice(0,200)}));
         window.API.on('LMSCommit',commit);window.API.on('LMSFinish',commit);
         const iframe=document.createElement('iframe');iframe.title='Activité SCORM 1.2';
         iframe.style='width:100%;height:90vh;border:0';iframe.src=base+'/file/'+cfg.entrypoint;
