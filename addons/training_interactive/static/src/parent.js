@@ -4,7 +4,8 @@
     const frame=document.getElementById('content'),status=document.getElementById('status');
     const retry=document.createElement('button');retry.textContent='Réessayer la sauvegarde';retry.hidden=true;
     status.after(retry);
-    let revision=cfg.revision, queue=[], busy=false, failed=false, dropped=false;
+    const next=document.getElementById('next');
+    let revision=cfg.revision, queue=[], busy=false, failed=false, dropped=false, leaving=false;
     const seen=new Set();
     // A newer report supersedes a waiting one only when neither its state nor its best result is lost.
     function covers(next,old) {
@@ -41,6 +42,7 @@
             const receipt=await response.json();
             if(!receipt.ok) throw new Error('Sauvegarde non confirmée.');
             revision=receipt.revision;queue.shift();
+            if(next&&item.data.result?.completed) next.classList.add('ready');
             const receiver=frame.contentWindow;
             const time=new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
             status.textContent=dropped?'Des réponses récentes ne sont pas enregistrées. Rechargez le lecteur avant de continuer.'
@@ -50,8 +52,27 @@
         } catch(error) {
             failed=true;retry.hidden=false;
             status.textContent=error.message+' Les données en attente restent dans cet onglet. En cas de conflit, rechargez le lecteur.';
-        } finally {clearTimeout(timeout);busy=false;if(!failed) flush();}
+        } finally {clearTimeout(timeout);busy=false;if(!failed) flush();if(leaving) follow();}
     }
+    // The next activity opens only once every answer is stored.
+    async function follow() {
+        if(failed||dropped) {leaving=false;return;}
+        if(busy||queue.length) {leaving=true;status.textContent='Enregistrement en cours…';return;}
+        leaving=false;next.disabled=true;
+        const controller=new AbortController();
+        const timeout=setTimeout(()=>controller.abort(),15000);
+        try {
+            const response=await fetch(cfg.next.url,{method:'POST',credentials:'same-origin',signal:controller.signal,
+                body:new URLSearchParams({csrf_token:cfg.csrf})});
+            if(!response.ok||response.redirected) throw new Error();
+            const answer=await response.json();
+            if(answer.ok) {location.assign(answer.url);return;}
+            status.textContent=answer.error;
+        } catch(error) {status.textContent='La suite ne peut pas être ouverte. Réessayez ou quittez le module.';}
+        finally {clearTimeout(timeout);}
+        next.disabled=false;
+    }
+    if(next) next.onclick=follow;
     retry.onclick=()=>{failed=false;retry.hidden=true;flush();};
     window.addEventListener('message',event=>{
         const receiver=frame.contentWindow;

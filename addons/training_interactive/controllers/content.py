@@ -72,7 +72,7 @@ class Content(http.Controller):
         config = {"origin": content, "nonce": lease.nonce, "csrf": request.csrf_token(), "lease": lease.id, **context}
         source = content + "/tm-content/" + token + "/launch"
         number = attempt.sudo().number if attempt else None
-        # One bar above the content: leave, what is open, which attempt and whether it is saved.
+        # One bar above the content: leave, what is open, which attempt, whether it is saved and what follows.
         page = (
             '<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             "<title>%s</title><style>"
@@ -80,6 +80,7 @@ class Content(http.Controller):
             "header{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;align-items:center;padding:.75rem 1.25rem;background:#0b2545;color:#fff}"
             "header a{color:#fff;font-weight:700;text-decoration:none;white-space:nowrap}header a:hover,header a:focus{text-decoration:underline}"
             "h1{flex:1 1 16rem;margin:0;font-size:1.1rem}header span{font-size:.9rem;white-space:nowrap}#status{color:#d9f2e3}"
+            "#next{white-space:normal;text-align:left}#next.ready{background:#ffc20e;border-color:#ffc20e;color:#081b33}"
             "button{font:inherit;font-weight:700;padding:.3rem .8rem;border:2px solid #fff;background:none;color:#fff;cursor:pointer}"
             "main{padding:1rem 1.25rem}iframe{display:block;width:100%%;height:calc(100vh - 9rem);min-height:24rem;border:1px solid #d5deea;background:#fff}"
             "p{margin:.75rem 0 0;font-size:.9rem}</style><header>" % html.escape(version.resource_id.name)
@@ -89,7 +90,15 @@ class Content(http.Controller):
         page += "<h1>%s</h1>" % html.escape(version.resource_id.name)
         if number:
             page += "<span>Tentative %s</span>" % number
-        page += '<span id="status" role="status">Chargement…</span></header><main>'
+        page += '<span id="status" role="status">Chargement…</span>'
+        following = context.get("next")
+        if following:
+            # The next activity opens from here: discreet during the work, highlighted once it is done.
+            page += '<button id="next" type="button"%s>Suivant : %s →</button>' % (
+                ' class="ready"' if context.get("completed") else "",
+                html.escape(following["label"]),
+            )
+        page += "</header><main>"
         page += (
             '<iframe id="content" title="Contenu interactif" sandbox="allow-scripts allow-same-origin allow-forms" referrerpolicy="no-referrer" src="%s"></iframe>'
             % html.escape(source, quote=True)
