@@ -42,7 +42,10 @@
             const receipt=await response.json();
             if(!receipt.ok) throw new Error('Sauvegarde non confirmée.');
             revision=receipt.revision;queue.shift();
-            if(next&&item.data.result?.completed) next.classList.add('ready');
+            if(next&&item.data.result?.completed) {
+                // The server has the last word when the link is followed.
+                next.disabled=false;next.querySelector('small')?.remove();next.classList.add('ready');
+            }
             const receiver=frame.contentWindow;
             const time=new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
             status.textContent=dropped?'Des réponses récentes ne sont pas enregistrées. Rechargez le lecteur avant de continuer.'

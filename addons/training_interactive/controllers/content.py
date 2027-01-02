@@ -80,7 +80,8 @@ class Content(http.Controller):
             "header{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;align-items:center;padding:.75rem 1.25rem;background:#0b2545;color:#fff}"
             "header a{color:#fff;font-weight:700;text-decoration:none;white-space:nowrap}header a:hover,header a:focus{text-decoration:underline}"
             "h1{flex:1 1 16rem;margin:0;font-size:1.1rem}header span{font-size:.9rem;white-space:nowrap}#status{color:#d9f2e3}"
-            "#next{white-space:normal;text-align:left}#next.ready{background:#ffc20e;border-color:#ffc20e;color:#081b33}"
+            "#next{white-space:normal;text-align:left}#next small{display:block;font-weight:400}"
+            "#next:disabled{border-color:#8fa3bd;color:#c6d4e6;cursor:not-allowed}#next.ready{background:#ffc20e;border-color:#ffc20e;color:#081b33}"
             "button{font:inherit;font-weight:700;padding:.3rem .8rem;border:2px solid #fff;background:none;color:#fff;cursor:pointer}"
             "main{padding:1rem 1.25rem}iframe{display:block;width:100%%;height:calc(100vh - 9rem);min-height:24rem;border:1px solid #d5deea;background:#fff}"
             "p{margin:.75rem 0 0;font-size:.9rem}</style><header>" % html.escape(version.resource_id.name)
@@ -94,9 +95,13 @@ class Content(http.Controller):
         following = context.get("next")
         if following:
             # The next activity opens from here: discreet during the work, highlighted once it is done.
-            page += '<button id="next" type="button"%s>Suivant : %s →</button>' % (
-                ' class="ready"' if context.get("completed") else "",
+            # While it is locked, the link is disabled and says why.
+            opened = following["open"]
+            page += '<button id="next" type="button"%s%s>Suivant : %s →%s</button>' % (
+                ' class="ready"' if opened and context.get("completed") else "",
+                "" if opened else " disabled",
                 html.escape(following["label"]),
+                "" if opened else "<small>Terminez cette activité pour ouvrir la suite</small>",
             )
         page += "</header><main>"
         page += (
